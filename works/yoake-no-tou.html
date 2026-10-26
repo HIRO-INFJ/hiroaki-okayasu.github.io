@@ -1104,7 +1104,7 @@ defCard('gardshield', { name: 'ガルドの盾', cost: 1, type: 'skl', rar: 'spe
   txt: u => `ブロック${u ? 16 : 12}`, fx: (b, u) => b.gainBlock(u ? 16 : 12) });
 defCard('miovoice', { name: 'ミオの声', cost: 0, type: 'skl', rar: 'special', exhaust: true,
   txt: u => `${u ? 3 : 2}枚引く\n灯+1\n廃棄`, fx: (b, u) => { b.drawCards(u ? 3 : 2); b.addLight(1); } });
-defCard('dawn', { name: '夜明け', cost: 0, type: 'skl', rar: 'special', noUpgrade: true,
+defCard('dawn', { name: '夜明け', cost: 0, type: 'skl', rar: 'special', noUpgrade: true, need: 10,
   txt: u => `夜を、\n終わらせる`, fx: (b) => b.triggerDawn() });
 
 const REWARD_POOL = {
