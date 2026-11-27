@@ -521,7 +521,7 @@
       { id: 'stringing', name: 'ガット張り管理', cat: 'web', kind: 'Web App', ic: 'tennis', c: ['#34d399', '#059669'], url: 'https://tennis-stringing-tracker.vercel.app/', desc: 'ラケットのガット張り履歴を管理するモバイル対応 Web アプリ。Next.js + Supabase 構成。', tech: ['Next.js', 'Supabase', 'Capacitor'] },
       { id: 'match-editor', name: '試合動画エディタ', cat: 'web', kind: 'Web App', ic: 'video', c: ['#d9e54b', '#2d6450'], url: 'works/tennis-match-editor.html', desc: 'テニスの試合動画にサーブの時刻を打刻して、ポイントだけをつないだスコアボード入りの動画を作るツール。動画は端末の外に出ない。', tech: ['HTML', 'JavaScript', 'Web Audio API'] },
       { id: 'score', name: 'テニススコア', cat: 'web', kind: 'Web App', ic: 'chart', c: ['#60a5fa', '#2563eb'], url: 'https://tennis-scoring-app-six.vercel.app/', desc: '試合中のスコアをリアルタイムで記録・表示できるテニス専用スコアアプリ。', tech: ['React', 'Vercel'] },
-      { id: 'tennis-log', name: 'テニス活動記録', cat: 'web', kind: 'Dashboard', ic: 'chart', c: ['#7aa2ff', '#f0b85a'], url: 'https://kosoren-otennis.vercel.app/activity_log', desc: '【メンバー専用・合言葉が必要】仲間とのテニスの記録（Google スプレッドシート）を、月別・年比較・曜日×時間帯・個人別のグラフで見るダッシュボード。スプシを更新すると自動で反映。', tech: ['HTML', 'JavaScript', 'SVG', 'Vercel'] },
+      { id: 'tennis-log', name: 'テニス活動記録', cat: 'web', kind: 'Dashboard', ic: 'chart', c: ['#7aa2ff', '#f0b85a'], url: 'https://kosoren-otennis.vercel.app/activity_log', pass: 'tennislog', desc: '【メンバー専用・合言葉が必要】仲間とのテニスの記録（Google スプレッドシート）を、月別・年比較・曜日×時間帯・個人別のグラフで見るダッシュボード。スプシを更新すると自動で反映。', tech: ['HTML', 'JavaScript', 'SVG', 'Vercel'] },
       { id: 'puzzle', name: 'ぷるっと連鎖', cat: 'game', kind: 'Puzzle', ic: 'blob', c: ['#ff7b7b', '#2550c8'], url: 'works/purutto-rensa.html', desc: '同じ色を4つつなげて消す、ぷよぷよ風の落ち物パズル。連鎖でハイスコアをめざす「とことん」、3段階の強さのCPU対戦、部屋と合言葉で友だちと遊べるオンライン対戦。', tech: ['HTML', 'JavaScript', 'Canvas'] },
       { id: 'tower-defense', name: '影喰いの砦', cat: 'game', kind: 'Tower Defense', ic: 'bolt', c: ['#86efac', '#166534'], url: 'works/shadow-fort-td.html', desc: '塔を建てて影の魔物から砦を守る、ローグライトのタワーディフェンス。上級職・予知・呪文を集めて強くなる。', tech: ['HTML', 'JavaScript'] },
       { id: 'deckbuilder', name: '夜明けに崩れる塔', cat: 'game', kind: 'Deckbuilder', ic: 'cards', c: ['#fbbf24', '#9a3412'], url: 'works/yoake-no-tou.html', desc: 'カードバトルで塔を登る、ループ型のRPG。負けても“知ったこと”だけは次の夜へ持ち越せる。', tech: ['HTML', 'JavaScript'] },
@@ -574,6 +574,7 @@
       trash:    { name: 'Trash', ic: 'trash', c: ['#d4d4d8', '#71717a'], w: 460, h: 400 },
       memo:     { name: 'Memo', ic: 'note', c: ['#ffe066', '#f7b500'], w: 470, h: 540 },
       dialog:   { name: '', ic: 'file', c: ['#d4d4d8', '#71717a'], w: 360, h: 260 },
+      worklock: { name: '', ic: 'folder', c: ['#5ac8fa', '#1e88e5'], w: 420, h: 330 },
       b221:     { name: '221B', ic: 'door', c: ['#4b4b55', '#18181d'], w: 440, h: 400 },
       casebook: { name: 'Watson の手帳', ic: 'note', c: ['#c99a6b', '#7c4a24'], w: 520, h: 600 },
     };
@@ -1094,6 +1095,18 @@
         $$('[data-design]', rec.body).forEach(b => b.addEventListener('click', () => window.DesignSwitcher && window.DesignSwitcher.go(b.dataset.design)));
       },
 
+      worklock(rec, o) {
+        const w = o.work;
+        rec.body.innerHTML = `<div class="secret"><div>${icon('lock', '#fcd34d', '#f59e0b')}<b>“${esc(w.name)}” はメンバー専用です</b><br><input type="password" placeholder="合言葉" aria-label="合言葉" /><small>合言葉を入れて Enter</small></div></div>`;
+        const inp = $('input', rec.body), box = $('.secret', rec.body);
+        inp.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          if (WORK_PASS[w.pass].includes(passHash(inp.value))) { store.set('os-pass-' + w.pass, '1'); close(rec.key); launchWork(w); }
+          else { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); inp.value = ''; }
+        });
+        setTimeout(() => inp.focus(), 50);
+      },
+
       dialog(rec, o) {
         rec.body.innerHTML = `<div class="dialog">${icon(o.ic, o.c[0], o.c[1])}<b>${esc(o.head)}</b><p>${esc(o.msg)}</p><div class="btnrow">${(o.actions || []).map((a, i) => `<button class="btn primary" data-i="${i}">${a[0]}</button>`).join('')}<button class="btn" data-x>${esc(o.cancel || 'OK')}</button></div></div>`;
         $$('[data-i]', rec.body).forEach(b => b.addEventListener('click', () => { o.actions[b.dataset.i][1](); close(rec.key); }));
@@ -1194,7 +1207,11 @@
       return openApp('dialog', { key: 'dialog' + (++dlgN), title, head, msg, ic, c, actions, w: 380, h: 280 });
     }
 
+    // 合言葉つきの作品（pass あり）。合言葉そのものはソースに書かず、ハッシュだけ持つ
+    const WORK_PASS = { tennislog: ['1ca6qfv', 'g70g05'] };  // コソ練 / おテニス
+    const passHash = (s) => { let h = 0x811c9dc5; for (const c of s.normalize('NFKC').trim()) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
     function launchWork(w) {
+      if (w.pass && store.get('os-pass-' + w.pass) !== '1') return openApp('worklock', { key: 'worklock-' + w.id, title: w.name, work: w });
       if (!w.url) return dialog(w.name, w.name + '（非公開）', 'このプロジェクトはソース・デモ非公開です。詳しくはお問い合わせください。', w.ic, w.c, [['Mail を開く', () => openApp('mail')]]);
       if (w.url.startsWith('http')) { window.open(w.url, '_blank', 'noopener'); notify('Browser', `${w.name} を新しいタブで開きました`, 'globe', APPS.browser.c); return; }
       const rec = openApp('browser', { key: 'browser', url: w.url, title: w.name, onReuse: (r) => r.load(w.url, w.name) });
