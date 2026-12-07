@@ -145,8 +145,7 @@ button.gold{background:linear-gradient(180deg,#e0a93a,#b47a12);border-color:#ffd
 // ================================================================
 const SAVE_KEY = 'rune-sweeper/meta';
 const RUN_KEY = 'rune-sweeper/run';
-const LAST_FLOOR = 9;
-const TORCH_MAX = 40;
+const LAST_FLOOR = 12;
 
 const RARITY = [
   { name: 'コモン', mult: 1, color: '#c8c8c8' },
@@ -199,8 +198,8 @@ const PERKS = [
   { id: 'sixth', name: '第六感', icon: '👁️', max: 3, desc: '各階のはじめに魔物が2体見える（レベルも）' },
   { id: 'dodge', name: '身かわし', icon: '💨', max: 2, desc: '不意打ちの一撃を30%でかわす' },
   { id: 'trapper', name: '罠師', icon: '🪤', max: 1, desc: '空振りの罠を受けず、かわりに金貨を拾う' },
-  { id: 'lamp', name: '夜目', icon: '🦉', max: 3, desc: '各階でもらえるたいまつ +3' },
-  { id: 'miser', name: '倹約', icon: '🪙', max: 1, desc: '数字のマスでまとめて掘るとき、たいまつを使わない' },
+  { id: 'nose', name: '宝の匂い', icon: '👃', max: 1, desc: '各階の宝箱の場所がうっすら見える' },
+  { id: 'tidy', name: '几帳面', icon: '🧹', max: 1, desc: '完全踏破の報酬が2倍、HPも全回復' },
   { id: 'learn', name: '学び上手', icon: '📘', max: 3, desc: '経験値 +25%' },
   { id: 'vamp', name: '吸血', icon: '🩸', max: 3, desc: '魔物を倒すとHP +2' },
   { id: 'thorns', name: '棘の鎧', icon: '🌵', max: 2, desc: '受けたダメージの40%を相手に返す' },
@@ -213,7 +212,7 @@ const PERKS = [
   { id: 'undying', name: '不死身', icon: '🛡️', max: 1, desc: '冒険中1回だけ、HP1で踏みとどまる' },
   { id: 'crit', name: '会心', icon: '⚡', max: 3, desc: '会心率 +15%（ダメージ2倍）' },
   { id: 'chain', name: '誘爆', icon: '🧨', max: 1, desc: '火薬こぞうの爆発に巻き込まれず、威力も2倍' },
-  { id: 'reader', name: '読みの達人', icon: '🧠', max: 2, desc: '旗で見抜いて倒したときのたいまつ +2' },
+  { id: 'scout', name: '斥候', icon: '🧭', max: 1, desc: '各階のはじめに階段の場所が分かる' },
 ];
 const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 // 階の種類（階段で選ぶ）
@@ -262,20 +261,19 @@ const MONS = [
   { id: 'ghost', name: 'さまよう亡霊', icon: '👻', area: 3, hp: 0.8, atk: 1.5 },
 ];
 const BOSSES = {
-  3: { id: 'ogre', name: '洞窟の主オーガ', icon: '👹', hp: 65, atk: 10, def: 1, xp: 30, gold: 40, shards: 10 },
-  6: { id: 'lich', name: '遺跡の王リッチ', icon: '☠️', hp: 170, atk: 21, def: 4, xp: 70, gold: 90, shards: 20 },
-  9: { id: 'dragon', name: '深淵竜ニーズ', icon: '🐉', hp: 360, atk: 33, def: 7, xp: 0, gold: 0, shards: 40 },
+  4: { id: 'ogre', name: '洞窟の主オーガ', icon: '👹', hp: 70, atk: 10, def: 1, xp: 30, gold: 40, shards: 10 },
+  8: { id: 'lich', name: '遺跡の王リッチ', icon: '☠️', hp: 180, atk: 22, def: 5, xp: 70, gold: 90, shards: 20 },
+  12: { id: 'dragon', name: '深淵竜ニーズ', icon: '🐉', hp: 400, atk: 36, def: 8, xp: 0, gold: 0, shards: 40 },
 };
 const AREAS = [null,
   { name: 'ひかり苔の洞窟', icon: '🕯️' },
   { name: '忘れられた遺跡', icon: '🏛️' },
   { name: '星喰いの深淵', icon: '🌌' }];
 const FLOORS = [null,
-  { w: 8, h: 8, m: 9 }, { w: 8, h: 9, m: 11 }, { w: 9, h: 9, m: 11, boss: 1 },
-  { w: 9, h: 10, m: 14 }, { w: 9, h: 10, m: 15 }, { w: 10, h: 10, m: 14, boss: 1 },
-  { w: 10, h: 11, m: 18 }, { w: 10, h: 11, m: 19 }, { w: 10, h: 12, m: 18, boss: 1 }];
-const areaOf = f => f <= 3 ? 1 : f <= 6 ? 2 : 3;
-const depth = f => Math.round(f * 4 / 3);   // 魔物の強さ・宝のレア度の目安（9階で12段ぶん伸びる）
+  { w: 8, h: 8, m: 8 }, { w: 9, h: 9, m: 10 }, { w: 9, h: 10, m: 12 }, { w: 10, h: 10, m: 11, boss: 1 },
+  { w: 10, h: 11, m: 15 }, { w: 10, h: 12, m: 17 }, { w: 11, h: 12, m: 19 }, { w: 11, h: 12, m: 17, boss: 1 },
+  { w: 11, h: 13, m: 21 }, { w: 12, h: 13, m: 23 }, { w: 12, h: 14, m: 26 }, { w: 12, h: 14, m: 23, boss: 1 }];
+const areaOf = f => f <= 4 ? 1 : f <= 8 ? 2 : 3;
 
 const RELICS = [
   { id: 'bombbag', name: '爆弾袋', icon: '💣', cost: 25, desc: '爆弾を2つ持って出発する' },
@@ -293,11 +291,10 @@ const RELICS = [
   { id: 'hawk', name: '鷹の目', icon: '🦅', cost: 30, desc: '各階で魔物が1体、最初から見えている' },
   { id: 'xpbook', name: '経験の書', icon: '📖', cost: 30, desc: '経験値 +30%' },
   { id: 'ambush', name: '先手必勝', icon: '⚡', cost: 30, desc: '旗を立てた魔物への最初の一撃が2倍' },
-  { id: 'sweep', name: '倹約家の財布', icon: '👛', cost: 30, desc: '階段を降りるとき、残ったたいまつ1本につき金貨 +3' },
+  { id: 'sweep', name: '踏破者の誇り', icon: '🏳️', cost: 30, desc: '完全踏破（安全なマスを全部開ける）の報酬が2倍' },
   { id: 'spring', name: '生命の泉', icon: '⛲', cost: 35, desc: '階段を降りるたびにHPが25%回復' },
   { id: 'soul', name: '吸魂の護符', icon: '👁️', cost: 35, desc: '魔物を倒すたびにHP +2' },
-  { id: 'cartographer', name: '地図職人のコンパス', icon: '🧭', cost: 45, desc: '各階でもらえるたいまつ +2' },
-  { id: 'oil', name: '油壺', icon: '🏺', cost: 20, desc: 'たいまつを6本多く持って出発する' },
+  { id: 'cartographer', name: '地図職人のコンパス', icon: '🧭', cost: 45, desc: '階段の場所が最初から分かる' },
   { id: 'smith', name: '鍛冶師の加護', icon: '⚒️', cost: 60, desc: '宝箱からレア以上の装備が出やすい' },
   { id: 'ancestor', name: '祖先の剣', icon: '🗡️', cost: 60, desc: 'レアの「銅の剣」を装備して出発する' },
   { id: 'star', name: '星の導き', icon: '⭐', cost: 70, desc: '持ち帰る星のかけら +25%' },
@@ -344,7 +341,7 @@ function loadMeta() {
 let meta = loadMeta();
 function saveMeta() { try { store.setItem(SAVE_KEY, JSON.stringify(meta)); } catch (e) {} }
 function saveRun(run) { try { if (run && !run.over) store.setItem(RUN_KEY, JSON.stringify(run)); else store.removeItem(RUN_KEY); } catch (e) {} }
-function loadRun() { try { const r = JSON.parse(store.getItem(RUN_KEY)); if (r && r.v === 3 && !r.over) return r; } catch (e) {} return null; }
+function loadRun() { try { const r = JSON.parse(store.getItem(RUN_KEY)); if (r && r.v === 4 && !r.over) return r; } catch (e) {} return null; }
 const has = id => !!meta.relics[id];
 const pk = (run, id) => (run && run.perks && run.perks[id]) || 0;
 const fmod = (run, k, d) => { const v = FTYPES[run.ftype || 'normal'][k]; return v == null ? d : v; };
@@ -410,7 +407,7 @@ function genItem(floor, opts = {}) {
   if (!opts.tier && tier < 3 && Math.random() < 0.15) tier++;
   const slot = opts.slot || pick(['weapon', 'armor', 'charm']);
   const b = pick(BASES.filter(x => x.slot === slot && x.tier === tier));
-  const it = { b: b.id, r: opts.r != null ? opts.r : rollRarity(depth(floor), (has('smith') ? 1 : 0) + (opts.luck || 0)), plus: 0 };
+  const it = { b: b.id, r: opts.r != null ? opts.r : rollRarity(floor, (has('smith') ? 1 : 0) + (opts.luck || 0)), plus: 0 };
   it.af = shuffle(AFFIXES.slice()).slice(0, it.r).map(a => [a.k, a.roll(b.tier)]);
   return it;
 }
@@ -455,9 +452,9 @@ const xpNeed = lvl => 4 + lvl * 12 + lvl * lvl;
 
 function newRun(asc) {
   const run = {
-    v: 3, asc, floor: 0, p: { lvl: 1, xp: 0, hp: 28, mhp: 28, atk: 3, def: 0 },
+    v: 4, asc, floor: 0, p: { lvl: 1, xp: 0, hp: 20, mhp: 20, atk: 3, def: 0 },
     eq: { weapon: null, armor: null, charm: null }, potions: has('potionbag') ? 2 : 0, scrolls: 0,
-    bombs: has('bombbag') ? 2 : 0, bestDig: 0, perks: {}, perkQ: 0, offer: null, ftype: 'normal', lastShop: 0, torch: has('oil') ? 6 : 0,
+    bombs: has('bombbag') ? 2 : 0, bestDig: 0, perks: {}, perkQ: 0, offer: null, ftype: 'normal', lastShop: 0,
     gold: 0, shards: 0, kills: 0, sweeps: 0, bosses: 0, used: { phoenix: false, endure: false },
     time: 0, last: Date.now(), pending: [], fx: [], log: '', stage: 'board', over: false, won: false,
   };
@@ -467,12 +464,12 @@ function newRun(asc) {
   run.p.hp = pstats(run).mhp;
   return run;
 }
-const ascMul = run => (1 + 0.2 * run.asc) * 1.12;
+const ascMul = run => (1 + 0.2 * run.asc) * 1.25;
 function makeMon(run) {
   const area = areaOf(run.floor);
   const sp = Math.random() < 0.16 ? SPECIALS.filter(x => x.from <= run.floor) : [];
   const t = sp.length ? pick(sp) : pick(MONS.filter(m => m.area === area));
-  const lvl = depth(run.floor) + rnd(0, run.floor === 1 ? 1 : 2);
+  const lvl = run.floor + rnd(0, 2);
   const am = ascMul(run);
   return { id: t.id, name: t.name, icon: t.icon, lvl, sp: sp.length ? t.id : undefined,
     hp: Math.max(1, Math.round((3 + lvl * 2.8) * t.hp * am)),
@@ -480,14 +477,14 @@ function makeMon(run) {
     def: Math.floor(lvl / 4), xp: lvl + 1, gold: Math.ceil(lvl / 3) };
 }
 function makeElite(run) {
-  const t = pick(MONS.filter(m => m.area === areaOf(run.floor))), f = depth(run.floor), am = ascMul(run);
+  const t = pick(MONS.filter(m => m.area === areaOf(run.floor))), f = run.floor, am = ascMul(run);
   const hp = Math.round((22 + f * 11) * am);
   return { id: t.id, name: `強敵 ${t.name}`, icon: t.icon, lvl: f + 3, boss: 1, elite: 1, hp, mhp: hp,
     atk: Math.round((3 + f * 2.4) * am), def: Math.floor(f / 3), xp: f * 4 + 6, gold: f * 4 };
 }
 function makeBoss(run) {
   const B = BOSSES[run.floor], am = ascMul(run);
-  return { id: B.id, name: B.name, icon: B.icon, lvl: depth(run.floor) + 3, boss: 1,
+  return { id: B.id, name: B.name, icon: B.icon, lvl: run.floor + 3, boss: 1,
     hp: Math.round(B.hp * am), mhp: Math.round(B.hp * am), atk: Math.round(B.atk * am), def: B.def,
     xp: B.xp, gold: B.gold, shards: B.shards };
 }
@@ -504,42 +501,38 @@ function nextFloor(run, type) {
     const i = rnd(2, h - 3) * w + rnd(2, w - 3);
     cells[i].m = makeElite(run); cells[i].o = 1; run.b.bossI = i;
   }
-  run.torch = Math.min(TORCH_MAX, (run.torch || 0) + torchGain(run));
-  placeItems(run);
   const ft = FTYPES[run.ftype];
   addLog(run, `<b>${run.floor}階 ${ft.icon}${ft.name}</b>${cfg.boss ? ' ── ボスの気配がする…' : ft.desc ? `　${ft.desc}` : ''}`);
 }
-const torchGain = run => 8 + 3 * pk(run, 'lamp') + (has('cartographer') ? 2 : 0);
-// 宝と階段は階のはじめに置き、最初から見せる（地図を見て掘る道を決める）
-function placeItems(run) {
+function placeFloor(run, first) {
   const b = run.b, { w, h, cells } = b, cfg = FLOORS[run.floor];
-  const free = shuffle([...cells.keys()].filter(i => !cells[i].m && !(b.bossI >= 0 && neighbors(b.bossI, w, h).includes(i))));
-  const put = (it, a) => { if (!free.length) return -1; const i = free.pop(); cells[i].it = it; cells[i].a = a || 0; cells[i].known = 1; return i; };
-  const f = depth(run.floor);
-  if (!cfg.boss) b.stairs = put('stairs');
+  const banned = new Set([first, ...neighbors(first, w, h)]);
+  const cand = shuffle([...cells.keys()].filter(i => !banned.has(i) && !cells[i].m));
+  const mcount = Math.round(cfg.m * fmod(run, 'm', 1));
+  for (let k = 0; k < mcount && k < cand.length; k++) cells[cand[k]].m = makeMon(run);
+  for (let i = 0; i < cells.length; i++) cells[i].n = neighbors(i, w, h).filter(j => cells[j].m).length;
+  const safe = shuffle([...cells.keys()].filter(i => !cells[i].m && i !== first));
+  const far = safe.filter(i => !banned.has(i));
+  const take = list => { const i = list.pop(); const k = safe.indexOf(i); if (k >= 0) safe.splice(k, 1); return i; };
+  if (!cfg.boss) { const s = take(far.length ? far : safe); cells[s].it = 'stairs'; b.stairs = s; }
+  const put = (it, a) => { if (!safe.length) return; const i = safe.pop(); cells[i].it = it; cells[i].a = a || 0; };
+  const f = run.floor;
   const gp = 3 + Math.floor(f / 3);
   for (let k = 0; k < gp; k++) put('gold', rnd(1, 3) + f);
   const chests = 1 + (Math.random() < 0.5 ? 1 : 0) + (has('map') ? 1 : 0) + fmod(run, 'chest', 0);
   for (let k = 0; k < chests; k++) put('chest');
   if (fmod(run, 'spring', 0)) put('spring');
   put('potion'); if (Math.random() < 0.35) put('potion');
-  put('torch', 3); if (Math.random() < 0.4) put('torch', 3);
   if (Math.random() < 0.4) put('scroll');
   if (Math.random() < 0.45) put('bomb');
-}
-function placeFloor(run, first) {
-  const b = run.b, { w, h, cells } = b, cfg = FLOORS[run.floor];
-  const banned = new Set([first, ...neighbors(first, w, h)]);
-  const cand = shuffle([...cells.keys()].filter(i => !banned.has(i) && !cells[i].m && !cells[i].it));
-  const mcount = Math.round(cfg.m * fmod(run, 'm', 1));
-  for (let k = 0; k < mcount && k < cand.length; k++) cells[cand[k]].m = makeMon(run);
-  for (let i = 0; i < cells.length; i++) cells[i].n = neighbors(i, w, h).filter(j => cells[j].m).length;
   b.placed = true;
   // 見えている魔物
   const s = pstats(run);
   const mons = shuffle([...cells.keys()].filter(i => cells[i].m && !cells[i].m.boss));
   const sight = s.sight + 2 * pk(run, 'sixth');
   for (let k = 0; k < sight && k < mons.length; k++) { cells[mons[k]].f = 1; cells[mons[k]].seen = 1; }
+  if ((has('cartographer') || pk(run, 'scout')) && b.stairs >= 0) cells[b.stairs].known = 1;
+  if (pk(run, 'nose')) for (const c of cells) if (c.it === 'chest') c.nose = 1;
   if (fmod(run, 'dark', 0)) for (const c of cells) if (!c.m && c.n > 0 && Math.random() < 0.3) c.dk = 1;
 }
 function addLog(run, t) { run.log = t; }
@@ -552,26 +545,21 @@ function act(run, i, mode) {
   if (mode === 'flag') { if (!c.o) { c.f = c.f ? 0 : 1; fx(run, { t: 'flag' }); } return; }
   if (mode === 'scan') return scan(run, i);
   if (mode === 'bomb') return useBomb(run, i);
-  let free = false;
   if (!b.placed) {
     if (c.m) { addLog(run, 'まずは周りのマスを掘ってみよう'); return; }
-    placeFloor(run, i); free = true;
+    placeFloor(run, i);
   }
   if (c.o) {
     if (c.m && c.m.boss && c.m.hp > 0) return bossRound(run, i);
     if (c.it === 'stairs') { fx(run, { t: 'stairs' }); return; }
-    if (c.n > 0 && !c.m && chordReady(run, i)) {
-      if (!pk(run, 'miser') && !spendTorch(run, i)) return;
-      const n = chord(run, i); if (n) fx(run, { t: 'dig', n }); combo(run, n);
-    }
+    if (c.n > 0 && !c.m) { const n = chord(run, i); if (n) fx(run, { t: 'dig', n }); combo(run, n); }
     after(run);
     return;
   }
   let opened = 0;
-  if (c.f && c.m) { c.o = 1; c.f = 0; fight(run, i, true); after(run); return; }   // 見抜いた魔物はたいまつ不要
-  if (!free && !spendTorch(run, i)) return;
   if (c.f) {
-    {
+    if (c.m) { c.o = 1; c.f = 0; fight(run, i, true); }
+    else {
       c.f = 0;
       if (pk(run, 'trapper')) { const g = 2 + run.floor * 2; run.gold += g; fx(run, { t: 'gold', i, v: g }); addLog(run, '空振り！ 罠師の腕で罠から金貨を回収した'); }
       else if (pstats(run).trap) addLog(run, '空振り！ でも罠はひらりとかわした');
@@ -586,20 +574,6 @@ function act(run, i, mode) {
   else opened = reveal(run, i);
   if (opened) fx(run, { t: 'dig', n: opened }); combo(run, opened);
   after(run);
-}
-// たいまつを1本使う。尽きていたら手探りでHPが1割減る。倒れたら false
-function spendTorch(run, i) {
-  if (run.torch > 0) { run.torch--; return true; }
-  const d = Math.max(1, Math.ceil(pstats(run).mhp * 0.1));
-  damage(run, d); fx(run, { t: 'dmg', i, v: d });
-  addLog(run, `🔥たいまつが尽きた… 手探りで掘って <b>${d}</b> ダメージ`);
-  return !run.over;
-}
-function addTorch(run, v, i) { run.torch = Math.min(TORCH_MAX, (run.torch || 0) + v); if (i != null) fx(run, { t: 'text', i, v: `🔥+${v}`, c: '#ff9f43' }); }
-function chordReady(run, i) {
-  const b = run.b, c = b.cells[i], nb = neighbors(i, b.w, b.h);
-  const marked = nb.filter(j => b.cells[j].f || (b.cells[j].o && b.cells[j].m)).length;
-  return marked === c.n && nb.some(j => !b.cells[j].o && !b.cells[j].f);
 }
 function combo(run, n) {
   if (n > (run.bestDig || 0)) run.bestDig = n;
@@ -644,7 +618,6 @@ function collect(run, i) {
     if (run.potions < potCap(run)) { run.potions++; fx(run, { t: 'text', i, v: '🧪+1', c: '#06d6a0' }); }
     else { heal(run, Math.round(s.mhp * 0.3)); fx(run, { t: 'heal', i, v: Math.round(s.mhp * 0.3) }); }
   } else if (c.it === 'scroll') { run.scrolls++; fx(run, { t: 'text', i, v: '📜+1', c: '#5ad1ff' }); }
-  else if (c.it === 'torch') addTorch(run, c.a || 4, i);
   else if (c.it === 'bomb') { run.bombs = (run.bombs || 0) + 1; fx(run, { t: 'text', i, v: '💣+1', c: '#ff9f43' }); }
   else if (c.it === 'chest') { const it = genItem(run.floor, { luck: pk(run, 'lucky') }); recordCodex(it); run.pending.push(it); }
   else if (c.it === 'spring') { run.p.hp = s.mhp; fx(run, { t: 'toast', v: '⛲ 癒やしの泉！ HPが全回復した' }); fx(run, { t: 'heal', i, v: 'MAX' }); }
@@ -694,7 +667,6 @@ function fight(run, i, flagged) {
   const how = flagged ? '見抜いて先制！' : dodged ? '不意打ちをかわした！' : ambush ? '不意打ちを受けた！' : '';
   addLog(run, `${how}${m.icon}<b>${m.name}</b> Lv${m.lvl} を倒した（-${taken} HP）`);
   if (flagged && pk(run, 'hunter')) heal(run, 3 * pk(run, 'hunter'));
-  if (flagged) addTorch(run, 2 + 2 * pk(run, 'reader'), i);
   kill(run, i, m, ambush && !dodged);
 }
 function kill(run, i, m, ambushed) {
@@ -838,7 +810,12 @@ function useBomb(run, i) {
 function after(run) {
   if (run.over) return;
   const b = run.b;
-  if (b.placed && !b.swept && b.cells.every(c => c.m || c.o)) { b.swept = true; run.sweeps++; }
+  if (b.placed && !b.swept && b.cells.every(c => c.m || c.o)) {
+    b.swept = true; run.sweeps++;
+    const mul = (has('sweep') ? 2 : 1) * (pk(run, 'tidy') ? 2 : 1), sh = 3 * mul, g = 5 * run.floor * mul;
+    run.shards += sh; run.gold += g; heal(run, pk(run, 'tidy') ? 9999 : Math.round(pstats(run).mhp * 0.15));
+    fx(run, { t: 'toast', v: `完全踏破！ ⭐+${sh}・💰+${g}・HP回復` });
+  }
 }
 function scan(run, i) {
   const b = run.b;
@@ -885,15 +862,14 @@ function takeItem(run, equip) {
 }
 function descend(run) {
   if (run.over) return;
-  run.shards += depth(run.floor) + fmod(run, 'shards', 0);
-  if (has('sweep') && run.torch > 0) run.gold += run.torch * 3;
+  run.shards += run.floor + fmod(run, 'shards', 0);
   if (has('spring')) heal(run, Math.round(pstats(run).mhp * 0.25));
   run.stage = 'route'; run.routes = genRoutes(run);
 }
 function genRoutes(run) {
   const nf = run.floor + 1;
   if (FLOORS[nf].boss) return [{ t: 'boss' }, { t: 'boss', shop: 1 }];
-  const pool = shuffle(['normal', 'treasure', 'nest', 'spring', 'elite', 'dark'].filter(t => !(t === 'dark' && nf < 3) && !(t === 'elite' && nf < 3)));
+  const pool = shuffle(['normal', 'treasure', 'nest', 'spring', 'elite', 'dark'].filter(t => !(t === 'dark' && nf < 3) && !(t === 'elite' && nf < 2)));
   const res = pool.slice(0, 2 + (has('signpost') ? 1 : 0)).map(t => ({ t }));
   if (nf - (run.lastShop || 0) >= 2) res.push({ t: 'normal', shop: 1 });
   return res;
@@ -908,7 +884,7 @@ function genShop(run) {
   const f = run.floor + 1, d = has('merchant') ? 0.75 : 1;
   const tier = () => Math.min(3, areaOf(f) + (Math.random() < 0.3 ? 1 : 0));
   const items = [0, 1, 2].map(() => genItem(f, { tier: tier(), r: Math.max(1, rollRarity(f)) })).map(it => ({ it, price: itemPrice(it), sold: false }));
-  return { items, bag: Math.round((30 + (run.potUp || 0) * 25) * d), bagUsed: false, potion: Math.round((10 + f * 2) * d), scroll: Math.round((14 + f * 2) * d), bomb: Math.round((12 + f * 2) * d), torch: Math.round((10 + f * 2) * d), rest: Math.round((15 + f * 4) * d), restUsed: false };
+  return { items, bag: Math.round((30 + (run.potUp || 0) * 25) * d), bagUsed: false, potion: Math.round((10 + f * 2) * d), scroll: Math.round((14 + f * 2) * d), bomb: Math.round((12 + f * 2) * d), rest: Math.round((15 + f * 4) * d), restUsed: false };
 }
 function enhance(run, slot) {
   const it = run.eq[slot];
@@ -1100,16 +1076,15 @@ function showRecords() {
 function showHelp() {
   modal(`<h2>❓ 遊び方</h2><div class="howto">
     <h3>⛏️ マスを掘る</h3><p>タップで掘る。数字は<b>まわり8マスにいる魔物の数</b>。マインスイーパーと同じように魔物の場所を読もう。</p>
-    <h3>🔥 たいまつ＝掘れる回数</h3><p>1回掘るたびにたいまつを1本使う（最初の一手と、旗を立てた魔物を叩くのは無料）。各階で+8本、余りは持ち越し。尽きると手探りになり、掘るたびにHPが1割減る。<b>宝と階段は最初から見えている</b>ので、どこから掘ってどの宝に寄るか、道すじを決めよう。全部開ける必要はない。</p>
-    <h3>🚩 旗を立てて先制</h3><p>長押し（PCは右クリック）か「🚩旗」モードで旗を立てる。<b>旗のマスをタップすると先制攻撃</b>。旗で見抜いて倒すと<b>たいまつ+2</b>。旗なしで魔物を掘ると<b>不意打ち</b>（1.5倍＋最大HPの15%）を受ける。強くなっても適当に掘ると痛い。何もないマスの旗を叩くと罠でダメージ。</p>
+    <h3>🚩 旗を立てて先制</h3><p>長押し（PCは右クリック）か「🚩旗」モードで旗を立てる。<b>旗のマスをタップすると先制攻撃</b>。旗なしで魔物を掘ると<b>不意打ち（1.5倍）</b>を受ける。何もないマスの旗を叩くと罠でダメージ。</p>
     <h3>⚔️ 戦って育つ</h3><p>戦いは自動。倒すと経験値と金貨。レベルが上がると攻撃・守り・HPが伸びる。全部と戦う必要はない。巻物などで見つけた魔物はレベルも見えるので、強すぎる相手は放っておこう。</p>
     <h3>✨ 加護を選んで育つ</h3><p>レベルが上がるたびに<b>3つの加護から1つ選ぶ</b>。怪力・吸血・狩人の勘・砂金掘り・背水の陣・誘爆など25種。冒険ごとに違う育ち方になる。</p>
     <h3>🔀 行き先を選ぶ</h3><p>階段を降りると分かれ道。<b>宝物庫</b>（宝が多い）・<b>魔物の巣</b>（稼げるが危険）・<b>癒やしの泉</b>・<b>試練の間</b>（強敵と戦利品）・<b>闇の回廊</b>（数字が一部見えない）・<b>行商人</b>から選ぶ。</p>
     <h3>👾 くせのある魔物</h3><p>🧨火薬こぞうは倒すと爆発してまわりを吹き飛ばす（連鎖もする。不意打ちだと巻き込まれる）。🟡黄金スライムは金貨どっさり、🧰ミミックは装備を落とす。🥷盗賊・🪬呪い師は不意打ちされると厄介。💣爆弾は3×3を吹き飛ばす（1回目のタップで範囲を確認、2回目で投げる）。1回で12マス以上開けると<b>大発掘</b>。</p>
     <h3>🗡️ 装備</h3><p>レア以上の装備には<b>付加効果</b>（会心・回復薬・ボスへのダメージ・不意打ち軽減・罠よけなど）がつく。レジェンドは3つ。行商人の<b>鍛冶屋</b>で+${MAX_PLUS}まで鍛えられる。</p>
-    <h3>📦 宝と階段</h3><p>宝箱で装備、🧪回復薬、📜探知の巻物（魔物を3体見つける）。🔥たいまつ、💣爆弾。🚪階段で次の階へ。</p>
-    <h3>👹 ボス</h3><p>3・6・9階にはボスが見えている。タップするたびに1回ずつ殴り合う。逃げて回復してから挑み直してもよい。9階の深淵竜を倒せば踏破。</p>
-    <h3>⭐ 持ち帰る</h3><p>倒れても、降りた階・ボスのぶんの<b>星のかけら</b>を持ち帰れる。レリック工房でずっと効くレリックと交換して、また潜ろう。踏破すると<b>深淵の誓い</b>（難しさ＋報酬アップ）が選べる。</p>
+    <h3>📦 宝と階段</h3><p>宝箱で装備、🧪回復薬、📜探知の巻物（魔物を3体見つける）。🚪階段で次の階へ。安全なマスを全部開ける<b>完全踏破</b>でボーナス。</p>
+    <h3>👹 ボス</h3><p>4・8・12階にはボスが見えている。タップするたびに1回ずつ殴り合う。逃げて回復してから挑み直してもよい。12階の深淵竜を倒せば踏破。</p>
+    <h3>⭐ 持ち帰る</h3><p>倒れても、降りた階・ボス・完全踏破のぶんの<b>星のかけら</b>を持ち帰れる。レリック工房でずっと効くレリックと交換して、また潜ろう。踏破すると<b>深淵の誓い</b>（難しさ＋報酬アップ）が選べる。</p>
     <p class="small">数字のマスをタップすると、旗の数が合っているときにまわりをまとめて掘る。冒険は自動で保存される。</p>
   </div><div class="acts"><button class="main" data-a="close">わかった</button></div>`, { close: () => { closeModal(); if (screen === 'hub') renderHub(); } }, { dismiss: true });
 }
@@ -1139,7 +1114,7 @@ function renderGame() {
   app.innerHTML = `
   <div class="top">
     <div class="l1"><span class="floorname">${area.icon} ${RUN.floor}階</span><span class="small">${FTYPES[RUN.ftype || 'normal'].icon}${FTYPES[RUN.ftype || 'normal'].name}${RUN.asc ? `・誓い${RUN.asc}` : ''}</span>
-      <span class="spacer"></span><b style="color:${RUN.torch > 0 ? '#ff9f43' : '#ef476f'};font-size:16px">🔥${RUN.torch}</b><span>💰${RUN.gold}</span>
+      <span class="spacer"></span><span>💰${RUN.gold}</span><span style="color:var(--star)">⭐${RUN.shards}</span>
       <button data-g="menu" style="padding:4px 10px">≡</button></div>
     <div class="bar" id="hpbar"><i style="width:${p.hp / s.mhp * 100}%;background:linear-gradient(90deg,#c9184a,#ef476f)"></i><span>HP ${p.hp} / ${s.mhp}</span></div>
     <div class="stats"><span>Lv<b>${p.lvl}</b></span>
@@ -1159,7 +1134,6 @@ function renderGame() {
   bindBoard();
 }
 const AIM_MODES = ['bomb', 'scan'];
-const ITEM_ICON = { stairs: '🚪', chest: '📦', potion: '🧪', gold: '💰', scroll: '📜', bomb: '💣', spring: '⛲', torch: '🔥' };
 let aimI = -1;
 function aimArea(m, i) { return areaCells(RUN.b, i, 'sq', 1); }
 function cellHtml(c, i, aimed) {
@@ -1173,7 +1147,8 @@ function cellHtml0(c, i) {
   if (!c.o) {
     let inner = c.f ? (c.seen && c.m ? `<span style="font-size:calc(var(--cell)*.42)">${c.m.icon}</span><span class="lv">${c.m.lvl}</span><span class="mini">🚩</span>` : '🚩') : '';
     const known = c.known ? ' known' : '';
-    if (c.known && !c.f && c.it && !c.got) inner = `<span style="opacity:.75">${ITEM_ICON[c.it] || ''}</span>`;
+    if (c.known && !c.f) inner = '<span style="opacity:.6">🚪</span>';
+    if (c.nose && !c.f) inner = '<span style="opacity:.45">📦</span>';
     return `<div class="cell h${c.f ? ' flag' : ''}${known}" data-i="${i}">${inner}</div>`;
   }
   if (c.m) return `<div class="cell o dead" data-i="${i}">${c.m.icon}</div>`;
@@ -1294,9 +1269,9 @@ function showChest() {
 }
 function askDescend() {
   const b = RUN.b;
-  const left = b.cells.filter(c => c.it && c.it !== 'stairs' && c.it !== 'gold' && !c.got).length;
-  modal(`<h2>🚪 階段を降りる？</h2><p>${RUN.floor + 1}階へ進む。⭐+${depth(RUN.floor) + fmod(RUN, 'shards', 0)}（降りると行き先を選べる。残りのたいまつ🔥${RUN.torch}は持ち越し）</p>
-    ${left ? `<p class="small">まだ拾っていない宝が ${left} つある</p>` : ''}
+  const left = b.cells.filter(c => !c.m && !c.o).length;
+  modal(`<h2>🚪 階段を降りる？</h2><p>${RUN.floor + 1}階へ進む。⭐+${RUN.floor + fmod(RUN, 'shards', 0)}（降りると行き先を選べる）</p>
+    ${left && !b.swept ? `<p class="small">まだ開けていない安全なマスが ${left} ある（全部開けると完全踏破のボーナス）</p>` : ''}
     <div class="acts"><button data-a="no">まだ探す</button><button class="main" data-a="yes">降りる</button></div>`,
     { no: closeModal, yes: () => { closeModal(); descend(RUN); sfx('step'); refresh(); } }, { dismiss: true });
 }
@@ -1334,7 +1309,6 @@ function renderShop() {
       <div class="row">🧪 回復薬（${RUN.potions}/${potCap(RUN)}）<span class="spacer"></span><button class="gold" data-s="potion" ${RUN.gold < sh.potion || RUN.potions >= potCap(RUN) ? 'disabled' : ''}>💰${sh.potion}</button></div>
       <div class="row">👝 薬袋を広げる（持てる回復薬+1）<span class="spacer"></span><button class="gold" data-s="bag" ${RUN.gold < sh.bag || sh.bagUsed ? 'disabled' : ''}>${sh.bagUsed ? '済み' : `💰${sh.bag}`}</button></div>
       <div class="row">📜 探知の巻物（${RUN.scrolls}）<span class="spacer"></span><button class="gold" data-s="scroll" ${RUN.gold < sh.scroll ? 'disabled' : ''}>💰${sh.scroll}</button></div>
-      <div class="row">🔥 たいまつ5本（${RUN.torch}/${TORCH_MAX}）<span class="spacer"></span><button class="gold" data-s="torch" ${RUN.gold < sh.torch || RUN.torch >= TORCH_MAX ? 'disabled' : ''}>💰${sh.torch}</button></div>
       <div class="row">💣 爆弾（${RUN.bombs || 0}）<span class="spacer"></span><button class="gold" data-s="bomb" ${RUN.gold < sh.bomb ? 'disabled' : ''}>💰${sh.bomb}</button></div>
       <div class="row">🛏️ ひと休み（HP全回復）<span class="spacer"></span><button class="gold" data-s="rest" ${RUN.gold < sh.rest || sh.restUsed || RUN.p.hp >= s.mhp ? 'disabled' : ''}>${sh.restUsed ? '済み' : `💰${sh.rest}`}</button></div>
     </div>
@@ -1355,7 +1329,6 @@ function renderShop() {
     if (k === 'potion') { RUN.gold -= sh.potion; RUN.potions++; }
     if (k === 'scroll') { RUN.gold -= sh.scroll; RUN.scrolls++; }
     if (k === 'bag') { RUN.gold -= sh.bag; sh.bagUsed = true; RUN.potUp = (RUN.potUp || 0) + 1; }
-    if (k === 'torch') { RUN.gold -= sh.torch; addTorch(RUN, 5); }
     if (k === 'bomb') { RUN.gold -= sh.bomb; RUN.bombs = (RUN.bombs || 0) + 1; }
     if (k === 'enh') { if (enhance(RUN, h.dataset.v)) toast(`⚒️ ${itemName(RUN.eq[h.dataset.v])} に鍛えた！`); }
     if (k === 'rest') { RUN.gold -= sh.rest; sh.restUsed = true; RUN.p.hp = s.mhp; }
@@ -1373,7 +1346,7 @@ function showResult() {
   const r = RUN; saveRun(r);
   modal(`<div class="result"><div class="big">${r.won ? '🏆' : '🪦'}</div><h2>${r.won ? '迷宮を踏破した！' : `${r.floor}階で力尽きた…`}</h2>
     <table><tr><td>到達</td><td>${r.floor}階</td></tr><tr><td>レベル</td><td>${r.p.lvl}</td></tr><tr><td>倒した魔物</td><td>${r.kills}</td></tr>
-    <tr><td>倒したボス</td><td>${r.bosses}</td></tr><tr><td>時間</td><td>${fmtTime(r.time)}</td></tr>
+    <tr><td>倒したボス</td><td>${r.bosses}</td></tr><tr><td>完全踏破</td><td>${r.sweeps}階</td></tr><tr><td>時間</td><td>${fmtTime(r.time)}</td></tr>
     ${r.asc ? `<tr><td>深淵の誓い</td><td>${r.asc}</td></tr>` : ''}</table>
     <div class="shardbox">持ち帰った ⭐ <b>+${r.earned}</b><div class="small">いま ${meta.shards}</div></div>
     ${r.won && r.asc === meta.stats.maxAsc && r.asc < MAX_ASC ? `<p class="small">深淵の誓い ${r.asc + 1} が選べるようになった</p>` : ''}
