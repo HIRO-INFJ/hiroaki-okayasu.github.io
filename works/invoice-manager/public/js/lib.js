@@ -295,6 +295,30 @@ const ICONS = {
   archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
   edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
 };
+// 印刷する。保存する PDF のファイル名は、ブラウザがページのタイトルから決めるので、その間だけタイトルを変える。
+// 公開サイトの中（同じサイトの iframe）で開いているときは、外側のページのタイトルが使われるブラウザがあるので、そちらも変える
+export function printAs(name) {
+  const title = String(name).replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim();
+  const docs = [document];
+  try {
+    if (window.top !== window && window.top.document) docs.push(window.top.document);
+  } catch {
+    // 別のサイトの中で開いているときは外側に触れない
+  }
+  const before = docs.map((d) => d.title);
+  docs.forEach((d) => (d.title = title));
+  let done = false;
+  const restore = () => {
+    if (done) return;
+    done = true;
+    docs.forEach((d, i) => (d.title = before[i]));
+  };
+  // print() がすぐ戻るブラウザもあるので、印刷画面が閉じてから戻す（来ないときのために時間でも戻す）
+  window.addEventListener('afterprint', restore, { once: true });
+  setTimeout(restore, 60_000);
+  window.print();
+}
+
 export function icon(name, cls = '') {
   return raw(
     `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name]}"/></svg>`,

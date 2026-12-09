@@ -1,5 +1,5 @@
 // 年間レポート（確定申告・決算の準備と、会計ソフトへの取り込み）
-import { html, raw, api, yen, slashDate, $, icon, options, download, isAdmin, toast } from '../lib.js';
+import { html, raw, api, yen, slashDate, $, icon, options, download, isAdmin, toast, printAs } from '../lib.js';
 import { fiscalYearOf, today } from '../calc.js';
 
 const monthLabel = (m) => `${Number(m.slice(5))}月`;
@@ -130,10 +130,7 @@ export async function reportsView(ctx) {
   });
   ctx.el.addEventListener('click', (e) => {
     if (e.target.closest('[data-print]')) {
-      const old = document.title;
-      document.title = `年間レポート_${yearLabel(y)}`;
-      window.print();
-      document.title = old;
+      printAs(`年間レポート_${yearLabel(y)}`);
       return;
     }
     if (e.target.closest('[data-freee]')) {

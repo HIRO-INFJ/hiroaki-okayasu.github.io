@@ -1,6 +1,6 @@
 import {
   html, raw, api, yen, num, slashDate, jpDate, $, $$, debounce, qs, toast, errorToast, confirmDialog, formDialog,
-  badge, pager, emptyState, field, options, icon, canEdit, getSettings, download, showFieldError, state,
+  badge, pager, emptyState, field, options, icon, canEdit, getSettings, download, printAs, showFieldError, state,
 } from '../lib.js';
 import { computeTotals, dueDateFor, addDays, today, TAX_RATES, ROUNDING, STATUS, isOverdue } from '../calc.js';
 import { renderSheet, fitSheet } from './sheet.js';
@@ -615,10 +615,7 @@ export function documentDetailView(kind) {
       b.closest('details')?.removeAttribute('open');
       const a = b.dataset.act;
       if (a === 'print') {
-        const t = document.title;
-        document.title = `${d.number}_${d.client_name}`; // PDFのファイル名になる
-        window.print();
-        document.title = t;
+        printAs(`${K[d.kind].label}_${d.number}_${d.client_name}`); // PDFのファイル名になる
       } else if (a === 'issue') {
         if (await confirmDialog({ title: `${d.number} を発行しますか？`, message: '発行すると「未入金」になり、入金を記録できるようになります。', ok: '発行する' })) {
           const r = await act(() => api(`/api/documents/${d.id}/status`, { method: 'POST', body: { status: 'issued' } }), '発行しました');
