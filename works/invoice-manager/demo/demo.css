@@ -1,0 +1,8 @@
+/* お試し版の上の帯 */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 16px; background: #fff7e0; border-bottom: 1px solid #f0dca0; color: #6b4e00; font-size: 13px; }
+.demo-bar strong { font-weight: 700; }
+.demo-bar .demo-login { font-family: var(--mono, ui-monospace, monospace); background: #fff; border: 1px solid #f0dca0; border-radius: 6px; padding: 1px 8px; }
+.demo-bar .demo-login .nw { white-space: nowrap; }
+.demo-bar .demo-reset { margin-left: auto; border: 1px solid #e3c56a; background: #fff; color: #6b4e00; border-radius: 8px; padding: 4px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.demo-bar .demo-reset:hover { background: #fff2c7; }
+@media print { .demo-bar { display: none; } }
