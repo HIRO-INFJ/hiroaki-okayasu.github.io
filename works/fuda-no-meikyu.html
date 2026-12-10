@@ -84,7 +84,11 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .bar.blk{box-shadow:0 0 0 2px var(--blue)}
 .chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:22px;max-width:220px}
 .chip{font-size:11px;font-weight:bold;padding:2px 6px;border:2px solid #000;background:#3a2f4d;white-space:nowrap}
-.chip.burn{background:#b0461a}.chip.ice{background:#2a7fa8}.chip.cc{background:#8a7a1a}.chip.blk{background:#2f5f9e}.chip.ki{background:#a8621a}.chip.pw{background:#5a3d86}.chip.red{background:#8e2b2b}.chip.on{box-shadow:0 0 8px #ff6b6b;background:#c43b3b}
+.fams{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:130px;margin-bottom:-6px;pointer-events:none}
+.fams:empty{display:none}
+.fams img{width:24px;animation:famBob 1.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+@keyframes famBob{50%{transform:translateY(-6px)}}
+.chip.burn{background:#b0461a}.chip.psn{background:#4f8a24}.chip.fam{background:#2a8a6e}.chip.ice{background:#2a7fa8}.chip.cc{background:#8a7a1a}.chip.blk{background:#2f5f9e}.chip.ki{background:#a8621a}.chip.pw{background:#5a3d86}.chip.red{background:#8e2b2b}.chip.on{box-shadow:0 0 8px #ff6b6b;background:#c43b3b}
 .intent{font-size:13px;background:#000a;border:2px solid #000;padding:4px 8px;text-align:center;line-height:1.4;min-height:30px}
 .intent small{display:block;font-size:10px;color:var(--dim)}
 .i-atk{color:#ff8a7a}.i-def{color:#8ab8ff}.i-sp{color:var(--gold)}
@@ -94,7 +98,7 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 @keyframes lr{50%{transform:translateX(26px)}}
 @keyframes ll{50%{transform:translateX(-34px)}}
 .fx{position:absolute;font-weight:bold;font-size:22px;text-shadow:2px 2px 0 #000;pointer-events:none;animation:fxup .9s ease-out forwards;white-space:nowrap;z-index:5}
-.fx.burn{color:#ff8a2a}.fx.ice{color:#9ae6ff}.fx.dmg{color:#ff6b5b}.fx.blk{color:#8ab8ff}.fx.ki{color:#ffb04a}.fx.sp{color:var(--gold);font-size:17px}.fx.heal{color:#7fe08a}
+.fx.burn{color:#ff8a2a}.fx.psn{color:#a8e66a}.fx.ice{color:#9ae6ff}.fx.dmg{color:#ff6b5b}.fx.blk{color:#8ab8ff}.fx.ki{color:#ffb04a}.fx.sp{color:var(--gold);font-size:17px}.fx.heal{color:#7fe08a}
 @keyframes fxup{0%{transform:translate(-50%,0) scale(1.3);opacity:1}100%{transform:translate(-50%,-56px);opacity:0}}
 .tray{display:flex;flex-direction:column;gap:6px}
 .trayTop{display:flex;align-items:center;gap:10px}
@@ -233,6 +237,8 @@ button small.sub{display:block;font-size:11px;font-weight:normal;color:#d8cde8}
 .depthSel b{color:#ff8a7a;font-size:18px;min-width:70px}
 .depthList{list-style:none;text-align:left;font-size:12px;background:#000a;border:2px solid #000;padding:6px 10px;max-height:150px;overflow-y:auto}
 .depthList li b{display:inline-block;width:20px;color:#ff8a7a}
+.newType{margin-left:6px;font-size:10px;color:var(--gold)}
+.panel.lockedType{opacity:.6;border-style:dashed}
 .depthTag{background:#8e2b2b;border:2px solid #000;font-size:11px;padding:1px 6px;margin-right:6px}
 .msg.unlock{color:#ff8a7a;font-size:16px;font-weight:bold}
 /* 装備 */
@@ -947,6 +953,10 @@ for(const k in ICON)IMG[k]=art(ICON[k],'0 0 100 100');
 IMG.i_curse=art(ICON.i_skull.replace('#efe6d8','#c9a0ff'),'0 0 100 100');
 IMG.i_coins=art(`<circle cx="36" cy="62" r="22" fill="#e8b93a"/><circle cx="64" cy="62" r="22" fill="#e8b93a"/><circle cx="50" cy="38" r="22" fill="#ffd84a"/><path d="M50 28 L50 48" stroke="#a8781a" stroke-width="5"/>`,'0 0 100 100');
 IMG.i_ahead=art(`<path d="M50 10 L86 48 L64 48 L64 90 L36 90 L36 48 L14 48 Z" fill="#7fe08a"/>`,'0 0 100 100');
+IMG.i_poison=art(`<path d="M50 10 Q78 48 78 64 Q78 88 50 88 Q22 88 22 64 Q22 48 50 10 Z" fill="#7bc043"/><path d="M54 20 Q78 50 78 64 Q78 86 56 88 Q70 70 54 20" fill="#4a7a22"/><circle cx="42" cy="62" r="6" fill="#d8f5a8"/><circle cx="56" cy="72" r="4" fill="#d8f5a8"/>`,'0 0 100 100');
+IMG.i_fam=art(`<path d="M50 14 Q80 14 80 50 Q80 72 70 86 L62 76 L56 88 L50 76 L44 88 L38 76 L30 86 Q20 72 20 50 Q20 14 50 14 Z" fill="#8ff0cf"/><circle cx="40" cy="46" r="7" fill="#1f3a34"/><circle cx="60" cy="46" r="7" fill="#1f3a34"/><circle cx="42" cy="44" r="2.5" fill="#fff"/><circle cx="62" cy="44" r="2.5" fill="#fff"/>`,'0 0 100 100');
+IMG.i_maze=art(`<rect x="14" y="14" width="72" height="72" rx="10" fill="#f4e8cc" stroke="#6b4a2a" stroke-width="6"/><circle cx="34" cy="34" r="7" fill="#b8442f"/><circle cx="50" cy="50" r="7" fill="#b8442f"/><circle cx="66" cy="66" r="7" fill="#b8442f"/>`,'0 0 100 100');
+IMG.i_abyss=art(`<path d="M10 50 Q50 10 90 50 Q50 90 10 50 Z" fill="#3a1450"/><circle cx="50" cy="50" r="18" fill="#b04ad0"/><circle cx="50" cy="50" r="8" fill="#12051a"/><circle cx="56" cy="44" r="3" fill="#fff"/>`,'0 0 100 100');
 IMG.i_back=art(`<path d="M50 90 L86 52 L64 52 L64 10 L36 10 L36 52 L14 52 Z" fill="#e06a50"/>`,'0 0 100 100');
 const BG=[
   // 森
@@ -1020,7 +1030,11 @@ const ARCH={
   gouka:{name:'業火',color:'#ff6a2a',icon:'i_flame',ch:'mage',desc:'敵に「やけど」を重ね、毎ターン燃やす。じわじわ効く。'},
   hyouketsu:{name:'氷結',color:'#5fc8f0',icon:'i_ice',ch:'mage',desc:'敵に「冷気」を重ね、敵の攻撃を弱める。最後に砕く。'},
   renei:{name:'連詠',color:'#e6cf4a',icon:'i_bolt',ch:'mage',desc:'安いカードを何枚も使い、使った枚数で大技を撃つ。'},
+  dokujin:{ch:'warrior',name:'毒刃',color:'#7bc043',icon:'i_poison',open:2,desc:'敵に「毒」を重ね、ターンごとに削る。毒を増やして一気に仕留める。'},
+  shoukan:{ch:'mage',name:'召喚',color:'#4ec9a0',icon:'i_fam',open:2,desc:'「使い魔」を呼び、ターンの終わりに一緒に攻撃させる。数で押す。'},
   bridge:{name:'橋渡し',color:'#a070e0',icon:'i_star'},
+  meikyu:{ch:'any',name:'迷宮',color:'#c9a24a',icon:'i_maze'},
+  abyss:{ch:'any',name:'深淵',color:'#b04ad0',icon:'i_abyss'},
   curse:{name:'呪い',color:'#7a6a90',icon:'i_curse'},
 };
 const TYPE_NAME={atk:'攻撃',skl:'技',pow:'常時',curse:'呪い'};
@@ -1183,6 +1197,60 @@ const CARDS={
   // 敵が混ぜる呪い（戦闘が終わると消える）
   curse:{name:'呪い',cost:'-',type:'curse',arch:'curse',unplayable:1,text:()=>`使えない。戦闘が終わると消える`,play:()=>{}},
 };
+/* ===== 深度2で開く型（毒刃・召喚）・迷宮の札・深淵の札 ===== */
+Object.assign(CARDS,{
+  // 毒刃（戦士）：敵に毒を重ね、敵の番の始めに毒の値だけ削る（毎ターン1減る）
+  dk_stab:{name:'毒の一突き',cost:1,type:'atk',arch:'dokujin',v:[5,2],vp:[7,3],text:v=>`${dmgTxt(v[0])}ダメージ。毒${v[1]}`,play:v=>{hitEnemy(v[0]);addPoison(v[1])}},
+  dk_coat:{name:'毒塗り',cost:1,type:'skl',arch:'dokujin',v:[3,1],vp:[5,1],text:v=>`毒${v[0]}。${v[1]}枚引く`,play:v=>{addPoison(v[0]);drawCards(v[1])}},
+  dk_smoke:{name:'毒煙',cost:1,type:'skl',arch:'dokujin',v:[6,1],vp:[9,2],text:v=>`盾${v[0]}。毒${v[1]}`,play:v=>{gainBlock(v[0]);addPoison(v[1])}},
+  dk_slice:{name:'切り裂き',cost:1,type:'atk',arch:'dokujin',v:[3,1],vp:[4,2],text:v=>`${dmgTxt(v[0])}ダメージを2回。当たるたび毒${v[1]}`,play:v=>{for(let i=0;i<2;i++){hitEnemy(v[0]);addPoison(v[1])}}},
+  dk_needle:{name:'毒針',cost:0,type:'atk',arch:'dokujin',v:[2,1],vp:[3,2],text:v=>`${dmgTxt(v[0])}ダメージ。毒${v[1]}`,play:v=>{hitEnemy(v[0]);addPoison(v[1])}},
+  dk_venom:{name:'猛毒',cost:2,type:'skl',arch:'dokujin',v:[9],vp:[12],text:v=>`毒${v[0]}`,play:v=>addPoison(v[0])},
+  dk_burst:{name:'毒の爆ぜ',cost:2,costp:1,type:'atk',arch:'dokujin',v:[1],vp:[1],text:v=>`敵の毒の値のダメージ（毒は減らない）${B?now(calcDmg(B.e.poison||0)):''}`,play:v=>hitEnemy((B.e.poison||0)*v[0])},
+  dk_guard:{name:'毒見の構え',cost:1,type:'skl',arch:'dokujin',v:[4],vp:[6],text:v=>`盾${v[0]}＋敵の毒1につき盾1${B?now('盾'+(v[0]+(B.e.poison||0))):''}`,play:v=>gainBlock(v[0]+(B.e.poison||0))},
+  dk_double:{name:'毒の巡り',cost:2,costp:1,type:'skl',arch:'dokujin',rare:1,text:()=>`敵の毒を2倍にする`,play:()=>addPoison(B.e.poison||0)},
+  dk_plague:{name:'疫病の刃',cost:1,costp:0,type:'pow',arch:'dokujin',rare:1,text:()=>`この戦闘のあいだ、攻撃カードを使うたび毒1`,play:()=>{B.pw.plague=(B.pw.plague||0)+1}},
+  dk_finish:{name:'致死の一撃',cost:2,type:'atk',arch:'dokujin',rare:1,v:[10],vp:[14],text:v=>`${dmgTxt(v[0])}ダメージ。敵の毒が10以上なら2倍`,play:v=>hitEnemy((B.e.poison||0)>=10?v[0]*2:v[0])},
+  // 召喚（魔術師）：使い魔を呼ぶ。ターンの終わりに、使い魔1体につき(3＋使い魔の攻撃)のダメージ（最大8体）
+  s_call:{name:'使い魔召喚',cost:1,type:'skl',arch:'shoukan',v:[1,3],vp:[1,6],text:v=>`使い魔を${v[0]}体呼ぶ。盾${v[1]}`,play:v=>{summon(v[0]);gainBlock(v[1])}},
+  s_order:{name:'号令',cost:1,type:'atk',arch:'shoukan',v:[4,2],vp:[6,3],text:v=>`${v[0]}＋使い魔1体につき${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*(B.p.fam||0))):''}`,play:v=>hitEnemy(v[0]+v[1]*(B.p.fam||0))},
+  s_shield:{name:'使い魔の守り',cost:1,type:'skl',arch:'shoukan',v:[4,2],vp:[6,3],text:v=>`盾${v[0]}＋使い魔1体につき盾${v[1]}${B?now('盾'+(v[0]+v[1]*(B.p.fam||0))):''}`,play:v=>gainBlock(v[0]+v[1]*(B.p.fam||0))},
+  s_spark:{name:'使い魔の火花',cost:1,type:'atk',arch:'shoukan',v:[3,1],vp:[5,1],text:v=>`${dmgTxt(v[0])}ダメージ。使い魔の攻撃+${v[1]}`,play:v=>{hitEnemy(v[0]);famUp(v[1])}},
+  s_pack:{name:'群れ呼び',cost:2,type:'skl',arch:'shoukan',v:[2],vp:[3],text:v=>`使い魔を${v[0]}体呼ぶ`,play:v=>summon(v[0])},
+  s_feed:{name:'使い魔の餌',cost:1,type:'skl',arch:'shoukan',v:[2],vp:[3],text:v=>`この戦闘のあいだ、使い魔の攻撃+${v[0]}`,play:v=>famUp(v[0])},
+  s_sac:{name:'生贄',cost:0,type:'atk',arch:'shoukan',v:[9],vp:[13],canPlay:()=>(B.p.fam||0)>0,text:v=>`使い魔を1体帰して、${dmgTxt(v[0])}ダメージ（使い魔がいないと使えない）`,play:v=>{B.p.fam--;hitEnemy(v[0])}},
+  s_swarm:{name:'群がる牙',cost:1,type:'atk',arch:'shoukan',v:[2],vp:[3],text:v=>`使い魔1体につき${v[0]}のダメージ${B?now(calcDmg(v[0]*(B.p.fam||0))):''}`,play:v=>hitEnemy(v[0]*(B.p.fam||0))},
+  s_king:{name:'使い魔の王',cost:2,costp:1,type:'pow',arch:'shoukan',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに使い魔を1体呼ぶ`,play:()=>{B.pw.famking=(B.pw.famking||0)+1}},
+  s_dragon:{name:'竜の召喚',cost:3,costp:2,type:'skl',arch:'shoukan',rare:1,text:()=>`使い魔を3体呼び、使い魔の攻撃+2`,play:()=>{summon(3);famUp(2)}},
+  s_feast:{name:'総攻撃',cost:2,type:'atk',arch:'shoukan',rare:1,v:[2],vp:[3],text:v=>`使い魔が、いますぐ${v[0]}回攻撃する`,play:v=>{for(let i=0;i<v[0];i++)famStrike()}},
+  // 迷宮の札（どちらのキャラも使える）：パック・ショップには出ない。迷宮の宝箱でだけ見つかる
+  mk_dice:{name:'賽の一投',cost:1,type:'atk',arch:'meikyu',v:[3],vp:[4],text:v=>`サイコロ（1〜6）を振り、目×${v[0]}のダメージ`,play:v=>{const d=1+rnd(6);fx('player',`サイコロ ${d}`,'sp');hitEnemy(d*v[0])}},
+  mk_coin:{name:'金貨投げ',cost:1,type:'atk',arch:'meikyu',v:[3],vp:[6],text:v=>`${v[0]}＋持っている金貨10枚につき1のダメージ${run?cur(calcDmg(v[0]+Math.floor(run.gold/10))):''}`,play:v=>hitEnemy(v[0]+Math.floor(run.gold/10))},
+  mk_map:{name:'地図読み',cost:0,type:'skl',arch:'meikyu',v:[2],vp:[3],text:v=>`${v[0]}枚引く`,play:v=>drawCards(v[0])},
+  mk_key:{name:'迷宮の鍵',cost:1,type:'skl',arch:'meikyu',v:[8,15],vp:[11,20],text:v=>`盾${v[0]}。この戦闘に勝つと金貨+${v[1]}`,play:v=>{gainBlock(v[0]);B.keyGold=(B.keyGold||0)+v[1]}},
+  mk_lantern:{name:'迷宮の灯',cost:1,costp:0,type:'pow',arch:'meikyu',text:()=>`この戦闘のあいだ、毎ターン1枚多く引く`,play:()=>{B.pw.lantern=(B.pw.lantern||0)+1}},
+  mk_trap:{name:'落とし穴',cost:2,costp:1,type:'skl',arch:'meikyu',ex:1,text:()=>`敵は次の行動ができない（この戦闘で1回だけ）`,play:()=>{B.e.frozen=true;fx('enemy','落とし穴！','sp')}},
+  // 深淵の札（どちらのキャラも使える）：深度5以上の強敵・ボスのパックにだけ混ざる
+  ab_void:{name:'虚無の刃',cost:2,type:'atk',arch:'abyss',rare:1,ex:1,v:[30],vp:[40],text:v=>`${dmgTxt(v[0])}ダメージ（この戦闘で1回だけ）`,play:v=>hitEnemy(v[0])},
+  ab_eclipse:{name:'日蝕',cost:1,costp:0,type:'skl',arch:'abyss',rare:1,ex:1,text:()=>`エネルギー+3（この戦闘で1回だけ）`,play:()=>{B.p.energy+=3;fx('player','エネルギー+3','sp')}},
+  ab_aegis:{name:'深淵の加護',cost:2,costp:1,type:'pow',arch:'abyss',rare:1,v:[8],vp:[12],text:v=>`この戦闘のあいだ、ターンの始めに盾${v[0]}`,play:v=>{B.pw.aegis=(B.pw.aegis||0)+v[0]}},
+  ab_hunger:{name:'底なしの飢え',cost:1,type:'atk',arch:'abyss',rare:1,v:[8],vp:[11],text:v=>`${dmgTxt(v[0])}ダメージ。与えたダメージだけHPが回復`,play:v=>heal(hitEnemy(v[0]))},
+  ab_echo:{name:'合わせ鏡',cost:1,costp:0,type:'skl',arch:'abyss',rare:1,text:()=>`次に使うカードが2回発動する`,play:()=>{B.echo=true;fx('player','合わせ鏡','sp')}},
+  ab_time:{name:'時の巻き戻し',cost:2,costp:1,type:'skl',arch:'abyss',rare:1,ex:1,v:[4],vp:[5],text:v=>`捨て札をすべて山札に戻して切り、${v[0]}枚引く（この戦闘で1回だけ）`,play:v=>{B.draw=shuffle(B.draw.concat(B.discard));B.discard=[];drawCards(v[0])}},
+});
+// 深度2で開く型ごとに、はじめから持っているカード
+const START_EXTRA={dokujin:['dk_stab','dk_coat','dk_smoke','dk_slice'],shoukan:['s_call','s_order','s_shield','s_spark']};
+const MEIKYU=()=>Object.keys(CARDS).filter(k=>CARDS[k].arch==='meikyu');
+const ABYSS=()=>Object.keys(CARDS).filter(k=>CARDS[k].arch==='abyss');
+// 深度で開く型（深度2が解放されると使える）
+const typeOpen=t=>!ARCH[t].open||((meta.chs[ARCH[t].ch]||{}).depthMax||0)>=ARCH[t].open;
+const typesOf=(ch=meta.ch)=>CH[ch].types.concat((CH[ch].extra||[]).filter(typeOpen));
+// 開いた型の、はじめから持っているカードをコレクションに入れる
+function ensureExtra(){
+  meta.extraInit=meta.extraInit||{};
+  Object.keys(START_EXTRA).forEach(t=>{if(typeOpen(t)&&!meta.extraInit[t]){START_EXTRA[t].forEach(id=>meta.owned[id]=meta.owned[id]||1);meta.extraInit[t]=1;saveMeta()}});
+}
+ensureExtra();
 const archsOf=id=>{const c=CARDS[id];return c.pair||[c.arch]};
 // 金カード（同じカード3枚で1枚の金カードに。使うと2回発動）
 const isGold=id=>!!(run&&run.golden&&run.golden[id]);
@@ -1199,7 +1267,7 @@ function tribeBuff(t){
 }
 // カードがどのキャラのものか
 const chOf=id=>{const c=CARDS[id];return c.ch||(c.pair?ARCH[c.pair[0]].ch:ARCH[c.arch].ch)||'warrior'};
-const myCard=id=>!['basic','curse'].includes(CARDS[id].arch)&&chOf(id)===meta.ch;
+const myCard=id=>!['basic','curse'].includes(CARDS[id].arch)&&chOf(id)===meta.ch&&(!!CARDS[id].pair||typeOpen(CARDS[id].arch));
 
 const STARTER=['slash','slash','slash','slash','guard','guard','guard','guard','lunge','lunge'];
 const TRIAL={
@@ -1208,13 +1276,15 @@ const TRIAL={
   kessen:['slash','slash','slash','guard','guard','guard','lunge','bloodstrike','bloodstrike','painback','frenzy','bloodthirst','bloodthirst','shisen','sutemi'],
   gouka:['m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_spark','m_ember','m_ember','m_kindle','m_flame','m_burst','m_inferno','m_hellfire','m_steam'],
   hyouketsu:['m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_spark','m_frostbolt','m_frostbolt','m_icewall','m_snow','m_icearmor','m_shatter','m_glacier','m_icicle'],
+  dokujin:['slash','slash','slash','guard','guard','guard','lunge','dk_stab','dk_stab','dk_coat','dk_smoke','dk_slice','dk_venom','dk_burst','dk_finish'],
+  shoukan:['m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_spark','s_call','s_call','s_order','s_shield','s_spark','s_pack','s_sac','s_king'],
   renei:['m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_spark','m_quick','m_quick','m_dart','m_chant','m_chain','m_flow','m_thunder','m_icicle'],
 };
 const CH={
-  warrior:{name:'戦士',img:'warrior',hp:70,types:['kamae','teppeki','kessen'],starter:STARTER,
+  warrior:{name:'戦士',img:'warrior',hp:70,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
     sub:'気合・盾・血の3つの型',
     deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi']]},
-  mage:{name:'魔術師',img:'mage',hp:60,types:['gouka','hyouketsu','renei'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
+  mage:{name:'魔術師',img:'mage',hp:60,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
     sub:'やけど・冷気・連続詠唱の3つの型',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
     deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami']]},
 };
@@ -1307,7 +1377,7 @@ function cardHTML(id,extra='',up=null){
   </div>`;
 }
 function archCount(deck){
-  const n={};CH[meta.ch].types.forEach(t=>n[t]=0);
+  const n={};typesOf().forEach(t=>n[t]=0);
   deck.forEach(id=>{const c=CARDS[id];if(c.pair)c.pair.forEach(p=>n[p]+=.5);else if(n[c.arch]!=null)n[c.arch]++});
   return n;
 }
@@ -1362,7 +1432,7 @@ function showTitle(){
     <div class="dim">試作版 ─ 2人のキャラ・3つの型・3層の迷宮</div>
     <div class="hero"><img class="px" src="${IMG[CH[meta.ch].img]}" style="width:112px"><img class="px" src="${IMG.eye}" style="width:150px"></div>
     <div class="chars">${Object.keys(CH).map(k=>`<button class="charBtn ${meta.ch===k?'on':''} ${chUnlocked(k)?'':'locked'}" data-ch="${k}" ${chUnlocked(k)?'':'disabled'}><img class="px" src="${IMG[CH[k].img]}"><b>${CH[k].name}</b><small>${chUnlocked(k)?CH[k].sub:CH[k].lockText}</small></button>`).join('')}</div>
-    <div class="archs">${CH[meta.ch].types.map(k=>`<div class="panel" style="box-shadow:inset 0 0 0 2px ${ARCH[k].color}"><b style="color:${ARCH[k].color}">${ARCH[k].name}</b><br>${ARCH[k].desc}</div>`).join('')}</div>
+    <div class="archs">${typesOf().map(k=>`<div class="panel" style="box-shadow:inset 0 0 0 2px ${ARCH[k].color}"><b style="color:${ARCH[k].color}">${ARCH[k].name}</b>${ARCH[k].open?'<small class="newType">深度で解放</small>':''}<br>${ARCH[k].desc}</div>`).join('')}${(CH[meta.ch].extra||[]).filter(t=>!typeOpen(t)).map(()=>`<div class="panel lockedType"><b>？？？</b><br>深度${2}が解放されると、4つ目の型が使えるようになる</div>`).join('')}</div>
     <div class="modes">
       ${sv?`<button class="primary" id="resume">続きから（${CH[sv.ch||'warrior'].name}・${sv.depth?`深度${sv.depth}・`:''}第${sv.layer+1}層・HP ${sv.hp}/${sv.max}）</button>`:''}
       <div class="depthSel">${cs().depthMax?`<button class="small" id="dDown" ${depthOf()<=0?'disabled':''}>◀</button><b>深度 ${depthOf()}</b><button class="small" id="dUp" ${depthOf()>=cs().depthMax?'disabled':''}>▶</button><span class="dim">解放 ${cs().depthMax}/${MAX_DEPTH}</span>`:`<span class="dim">${CH[meta.ch].name}で1回踏破すると「深度1」が解放される</span>`}</div>
@@ -1370,7 +1440,7 @@ function showTitle(){
       <button class="${sv?'':'primary'}" data-mode="normal">${CH[meta.ch].name}ではじめから（パックで集める）</button>
       <div class="dim" style="font-size:12px;margin-top:6px">型ごとの手ざわりを試す（型のカード入りデッキで開始）</div>
       <div class="row">
-        ${CH[meta.ch].types.map(t=>`<button data-mode="${t}" style="color:${ARCH[t].color}">${ARCH[t].name}</button>`).join('')}
+        ${typesOf().map(t=>`<button data-mode="${t}" style="color:${ARCH[t].color}">${ARCH[t].name}</button>`).join('')}
       </div>
       <div class="row" style="margin-top:10px">
         <button id="toShrine">パック開封所<small class="sub">魔石 ${meta.stones}</small></button>
@@ -1610,8 +1680,9 @@ function openNode(r,i){
   }
   else if(n.t==='treasure'){
     const it=Math.random();
-    if(it<.3){const keys=Object.keys(ITEMS);finishNode(`宝箱 ─ ${giveItem(keys[rnd(keys.length)])}`)}
-    else if(it<.65)offerEquip({rare:false,n:1,after:'map',msg:'宝箱に装備が入っていた！'});
+    if(it<.25){const keys=Object.keys(ITEMS);finishNode(`宝箱 ─ ${giveItem(keys[rnd(keys.length)])}`)}
+    else if(it<.5)reward({msg:'宝箱に「迷宮の札」が入っていた！ ─ 迷宮でしか手に入らない札から1枚選ぼう',max:1,meikyu:true,after:'map'});
+    else if(it<.75)offerEquip({rare:false,n:1,after:'map',msg:'宝箱に装備が入っていた！'});
     else reward({msg:'宝箱を見つけた！ ─ パックから1枚選ぼう',max:1,rare:.5,after:'map'});
   }
 }
@@ -1631,7 +1702,14 @@ function favArch(){
 const POOL=()=>Object.keys(CARDS).filter(k=>myCard(k)&&!isGold(k));
 // このキャラのレアすべて（コレクションに無くても）。迷宮で取るとコレクションにも入る
 const ALL_RARES=()=>Object.keys(CARDS).filter(k=>myCard(k)&&CARDS[k].rare);
-function rollPack(rare,rareOnly){
+function rollPack(rare,rareOnly,opts={}){
+  if(opts.meikyu)return shuffle(MEIKYU()).slice(0,3);
+  const out0=rollPack0(rare,rareOnly);
+  // 深度5以上の強敵・ボスのパックには、深淵の札が1枚混ざる
+  if(opts.abyss){const ab=shuffle(ABYSS())[0];out0[rnd(out0.length)]=ab}
+  return out0;
+}
+function rollPack0(rare,rareOnly){
   if(rareOnly)return shuffle(ALL_RARES().filter(k=>!isGold(k))).slice(0,3);
   const ids=POOL(),commons=ids.filter(k=>!CARDS[k].rare),rares=ids.filter(k=>CARDS[k].rare);
   const fav=favArch(),inFav=k=>fav&&archsOf(k).includes(fav);
@@ -1659,7 +1737,7 @@ function reward(opts){
 }
 function showPack(opts){
   B=null;
-  const cards=rollPack(opts.rare,opts.rareOnly);
+  const cards=rollPack(opts.rare,opts.rareOnly,opts);
   P={opts,cards,flipped:cards.map(()=>false),picked:[],max:opts.max,opened:false,msg:opts.msg,last:-1,fav:favArch()};
   renderPack();
 }
@@ -1668,7 +1746,7 @@ function renderPack(){
   const allFlipped=P.flipped.every(Boolean);
   let mid,ctl;
   if(!P.opened){
-    mid=`<div class="pack" id="pack" ${P.opts.rareOnly?'style="background:linear-gradient(135deg,#e8b93a,#7a4a10)"':''}><b>札</b><span>${P.opts.rareOnly?'レア札のパック':CH[run.ch].name+'のパック'}</span><span class="dim">${P.cards.length}枚入り</span></div>`;
+    mid=`<div class="pack" id="pack" ${P.opts.meikyu?'style="background:linear-gradient(135deg,#c9a24a,#5a3a1a)"':P.opts.rareOnly?'style="background:linear-gradient(135deg,#e8b93a,#7a4a10)"':''}><b>札</b><span>${P.opts.meikyu?'迷宮の札':P.opts.rareOnly?'レア札のパック':CH[run.ch].name+'のパック'}</span><span class="dim">${P.cards.length}枚入り</span></div>`;
     ctl=`<div class="dim">パックをタップして開ける</div>`;
   }else{
     mid=`<div class="packRow">${P.cards.map((id,i)=>{
@@ -1682,7 +1760,7 @@ function renderPack(){
       ${allFlipped?'':'<button id="flipAll">ぜんぶめくる</button>'}
       <button class="primary" id="take" ${allFlipped&&P.picked.length?'':'disabled'}>デッキに入れて進む</button>
       <button id="skip" ${allFlipped?'':'disabled'}>取らずに進む（金貨+${SKIP_GOLD}）</button>
-      ${allFlipped&&!P.opts.rareOnly?`<button id="reroll" ${run.gold>=REROLL?'':'disabled'}>引き直す（金貨${REROLL}）</button>`:''}
+      ${allFlipped&&!P.opts.rareOnly&&!P.opts.meikyu?`<button id="reroll" ${run.gold>=REROLL?'':'disabled'}>引き直す（金貨${REROLL}）</button>`:''}
     </div>`;
   }
   app.innerHTML=`${topBar()}
@@ -2149,7 +2227,7 @@ function showShrine(msg=''){
       <div class="msg">パック開封所 ─ ${CH[meta.ch].name}</div>
       <div class="dim">魔石${META_PACK_PRICE}でパック1つ。5枚すべてがコレクションに入り、次の挑戦から迷宮に出てくる。<br>持っているカードが出たら「かけら」になり、カードの強化に使える。</div>
       ${msg?`<div class="msg" style="font-size:14px">${msg}</div>`:''}
-      <div class="shrine">${CH[meta.ch].types.map(t=>`
+      <div class="shrine">${typesOf().map(t=>`
         <div class="panel" style="box-shadow:inset 0 0 0 2px ${ARCH[t].color}">
           <div class="pack mini" style="background:linear-gradient(135deg,${ARCH[t].color},#2a1a40)"><b>札</b><span>${ARCH[t].name}パック</span></div>
           <div class="dim" style="font-size:12px;margin:6px 0">集めた数 ${progressHTML(t)}</div>
@@ -2190,8 +2268,8 @@ function renderMetaPack(){
 
 /* ===== コレクション・強化 ===== */
 function showCollection(msg=''){
-  const groups=[['basic','基本'],...CH[meta.ch].types.map(t=>[t,ARCH[t].name]),['bridge','橋渡し']];
-  const ids=Object.keys(CARDS).filter(k=>CARDS[k].arch!=='curse'&&chOf(k)===meta.ch);
+  const groups=[['basic','基本'],...typesOf().map(t=>[t,ARCH[t].name]),['bridge','橋渡し'],['meikyu','迷宮の札（迷宮の宝箱でだけ見つかる）'],['abyss','深淵の札（深度5以上の強敵・ボスのパックにだけ混ざる）']];
+  const ids=Object.keys(CARDS).filter(k=>CARDS[k].arch!=='curse'&&(chOf(k)===meta.ch||chOf(k)==='any')&&(CARDS[k].pair||typeOpen(CARDS[k].arch)));
   const owned=ids.filter(k=>CARDS[k].arch==='basic'||meta.owned[k]).length;
   app.innerHTML=`${metaBar()}
     <div class="room" style="padding-top:12px">
@@ -2367,9 +2445,9 @@ function startBattle(key,kind){
   const E=ENEMY[key];
   run.last=key;
   B={
-    p:{block:0,ki:0,energy:3,thorns:0,nextE:0,nextB:0,poison:0,weak:0},
+    p:{block:0,ki:0,energy:3,thorns:0,nextE:0,nextB:0,poison:0,weak:0,fam:0,famA:0},
     pw:{},
-    e:{key,name:E.name,img:E.img,kind,hp:Math.round(E.hp*(1+enemyMods(kind).hp)),max:Math.round(E.hp*(1+enemyMods(kind).hp)),block:0,burn:0,frost:0,str:enemyMods(kind).atk,moves:E.moves,mi:kind==='boss'?0:rnd(E.moves.length),intent:null},
+    e:{key,name:E.name,img:E.img,kind,hp:Math.round(E.hp*(1+enemyMods(kind).hp)),max:Math.round(E.hp*(1+enemyMods(kind).hp)),block:0,burn:0,frost:0,poison:0,str:enemyMods(kind).atk,moves:E.moves,mi:kind==='boss'?0:rnd(E.moves.length),intent:null},
     draw:shuffle(run.deck.slice()),hand:[],discard:[],exhaust:[],turn:0,busy:false,over:false,
   };
   if(skillOn('k4a'))B.pw.meikyo=1;
@@ -2390,6 +2468,7 @@ function renderBattle(){
     <div class="stage" id="stage" style="background:url(&quot;${BG[run.layer]}&quot;) center bottom/cover">
       <div class="fighter" id="pf">
         <div class="chips" id="pchips"></div>
+        <div class="fams" id="fams"></div>
         <img class="px spr" src="${IMG[CH[run.ch].img]}" alt="${CH[run.ch].name}">
         <div class="bar" id="pbar"><i></i><span></span></div>
       </div>
@@ -2450,6 +2529,12 @@ function updateBattle(){
   if(B.pw.seishin)pc.push(`<span class="chip pw">精神統一${B.pw.seishin>1?'×'+B.pw.seishin:''}</span>`);
   if(B.pw.kiwami)pc.push(`<span class="chip pw">詠唱の極み${B.pw.kiwami>1?'×'+B.pw.kiwami:''}</span>`);
   if(p.poison)pc.push(`<span class="chip burn">毒 ${p.poison}</span>`);
+  if(p.fam)pc.push(`<span class="chip fam">使い魔 ${p.fam}（1体${3+(p.famA||0)}）</span>`);
+  if(B.pw.famking)pc.push(`<span class="chip pw">使い魔の王${B.pw.famking>1?'×'+B.pw.famking:''}</span>`);
+  if(B.pw.plague)pc.push(`<span class="chip pw">疫病の刃${B.pw.plague>1?'×'+B.pw.plague:''}</span>`);
+  if(B.pw.lantern)pc.push(`<span class="chip pw">迷宮の灯${B.pw.lantern>1?'×'+B.pw.lantern:''}</span>`);
+  if(B.pw.aegis)pc.push(`<span class="chip pw">深淵の加護 盾${B.pw.aegis}</span>`);
+  if(B.echo)pc.push(`<span class="chip pw">合わせ鏡</span>`);
   if(p.weak)pc.push(`<span class="chip red">弱体 ${p.weak}</span>`);
   if(B.pw.awaken)pc.push(`<span class="chip pw">覚醒</span>`);
   if(B.pw.furaku)pc.push(`<span class="chip pw">不落${B.pw.furaku>1?'×'+B.pw.furaku:''}</span>`);
@@ -2457,9 +2542,11 @@ function updateBattle(){
   if(B.pw.blizz)pc.push(`<span class="chip pw">吹雪の陣${B.pw.blizz>1?'×'+B.pw.blizz:''}</span>`);
   if(B.pw.shisen)pc.push(`<span class="chip ${shisenOn()?'on':'pw'}">死線${shisenOn()?' 発動中':''}</span>`);
   $('#pchips').innerHTML=pc.join('');
+  const fm=$('#fams');if(fm&&fm.childElementCount!==(p.fam||0))fm.innerHTML=Array.from({length:p.fam||0},(_,i)=>`<img class="px" src="${IMG.i_fam}" style="animation-delay:${-i*.3}s">`).join('');
   const ec=[];
   if(e.block)ec.push(`<span class="chip blk">盾 ${e.block}</span>`);
   if(e.str)ec.push(`<span class="chip red">攻撃力 +${e.str}</span>`);
+  if(e.poison)ec.push(`<span class="chip psn">毒 ${e.poison}</span>`);
   if(e.burn)ec.push(`<span class="chip burn">やけど ${e.burn}</span>`);
   if(e.frost)ec.push(`<span class="chip ice">冷気 ${e.frost}</span>`);
   if(e.frozen)ec.push(`<span class="chip ice">凍結</span>`);
@@ -2524,6 +2611,12 @@ function hitEnemy(base){
 }
 function gainBlock(n){if(B.inCard&&skillOn('t2a'))n+=1;if(B.inCard&&B.bonus)n+=B.bonus;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
 function addBurn(n,raw){if(!raw&&skillOn('f5a'))n+=1;if(n<=0)return;B.e.burn=(B.e.burn||0)+n;fx('enemy',`やけど+${n}`,'burn');SFX.hit()}
+function addPoison(n){if(n<=0)return;B.e.poison=(B.e.poison||0)+n;fx('enemy',`毒+${n}`,'psn');SFX.tear()}
+const FAM_MAX=8;
+function summon(n){const f=Math.min(FAM_MAX,(B.p.fam||0)+n),g=f-(B.p.fam||0);B.p.fam=f;fx('player',g>0?`使い魔+${g}`:'使い魔はもう呼べない','sp');SFX.ki()}
+function famUp(n){B.p.famA=(B.p.famA||0)+n;fx('player',`使い魔の攻撃+${n}`,'sp')}
+// 使い魔がそろって攻撃する（盾は無視）
+function famStrike(){const f=B.p.fam||0;if(!f)return;const d=f*(3+(B.p.famA||0));B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`使い魔 -${d}`,'dmg');SFX.hit();anim('#ef .spr','shake')}
 function addFrost(n){if(n<=0)return;B.e.frost=(B.e.frost||0)+n;fx('enemy',`冷気+${n}`,'ice');SFX.block();
   if(skillOn('i5b')&&!B.breath&&B.e.frost>=12){B.breath=true;B.e.frozen=true;setTimeout(()=>fx('enemy','凍結！','ice'),150)}}
 function gainKi(n){if(B.pw.awaken&&n>0)n+=B.pw.awaken;B.p.ki+=n;fx('player',`気合+${n}`,'ki');SFX.ki()}
@@ -2544,7 +2637,7 @@ function startTurn(){
   B.e.intent=B.e.moves[(B.e.mi+B.turn-1)%B.e.moves.length];
   const first=B.turn===1;
   drawCards(5+(first&&skillOn('k1b')?2:0)+(skillOn('k5b')?1:0)+(skillOn('b2b')&&run.hp<=run.max/2?1:0)
-    +(first&&skillOn('r1a')?2:0)+(skillOn('r4a')?1:0)+(B.pw.seishin||0)+(first&&eq('tome')?2:0)+(eq('sage')?1:0));
+    +(first&&skillOn('r1a')?2:0)+(skillOn('r4a')?1:0)+(B.pw.seishin||0)+(B.pw.lantern||0)+(first&&eq('tome')?2:0)+(eq('sage')?1:0));
   updateBattle();
   if(first){
     if(skillOn('k1a'))gainKi(1);
@@ -2564,6 +2657,8 @@ function startTurn(){
   if(p.nextB){gainBlock(p.nextB);p.nextB=0}
   if(!first&&skillOn('r4b')&&B.lastCC>=5){p.energy++;fx('player','静寂 エネルギー+1','sp')}
   if(skillOn('t4b'))gainBlock(3);
+  if(B.pw.aegis)gainBlock(B.pw.aegis);
+  if(B.pw.famking)summon(B.pw.famking);
   if(skillOn('b5b')){loseHP(2);p.energy++}
   if(B.pw.meikyo)gainKi(B.pw.meikyo);
   updateBattle();
@@ -2580,7 +2675,9 @@ async function playCard(i){
   if(c.type==='atk')anim('#pf .spr','lunge-r');
   B.cc=(B.cc||0)+1;
   B.played=(B.played||0)+1;
+  const echo=B.echo&&id!=='ab_echo';if(echo)B.echo=false;
   B.inCard=true;B.bonus=BUFF(id);c.play(V(id));
+  if(echo&&B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','合わせ鏡：2回発動','sp');c.play(V(id))}
   if(isGold(id)&&B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','金：2回発動','sp');c.play(V(id))}
   archsOf(id).forEach(t=>{if(ARCH[t]&&ARCH[t].ch){run.grow=run.grow||{};run.grow[t]=(run.grow[t]||0)+1}});
   if((eq('swift')&&B.played===1)||(eq('pegasus')&&B.played<=2)){if(B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','靴：2回発動','sp');c.play(V(id))}}
@@ -2588,10 +2685,12 @@ async function playCard(i){
   if(c.type==='atk'&&skillOn('r5b')&&!B.dbl&&B.e.hp>0){B.dbl=true;fx('player','二重詠唱','sp');c.play(V(id))}
   B.inCard=false;B.bonus=0;
   if(c.type==='atk'&&skillOn('f2a'))addBurn(1);
+  if(c.type==='atk'&&B.pw.plague)addPoison(B.pw.plague);
   if(B.cc===5&&skillOn('r2a')){B.p.energy++;fx('player','エネルギー+1','sp')}
   if(B.pw.kiwami){B.e.hp=Math.max(0,B.e.hp-B.pw.kiwami);setTimeout(()=>fx('enemy',`極み -${B.pw.kiwami}`,'dmg'),100)}
   if(c.type==='atk'){B.atk=(B.atk||0)+1;if(skillOn('k2b')&&B.atk%3===0)gainKi(2)}
   if(c.type==='pow'){B.exhaust.push(id);fx('player',`【${c.name}】`,'sp')}
+  else if(c.ex)B.exhaust.push(id);
   else B.discard.push(id);
   updateBattle();
   if(checkEnd())return;
@@ -2615,6 +2714,11 @@ async function enemyTurn(){
   const e=B.e,m=e.intent;
   e.block=0;updateBattle();
   if(B.pw.inferno)addBurn(2*B.pw.inferno);
+  if(e.poison>0){
+    e.hp=Math.max(0,e.hp-e.poison);fx('enemy',`毒 -${e.poison}`,'psn');SFX.hit();anim('#ef .spr','shake');e.poison--;
+    updateBattle();await sleep(320);
+    if(e.hp<=0)return;
+  }
   if(e.burn>0){
     const bd=e.burn*(skillOn('f5b')&&e.burn>=20?2:1);
     e.hp=Math.max(0,e.hp-bd);fx('enemy',`やけど -${bd}`,'burn');SFX.hit();anim('#ef .spr','shake');
@@ -2665,6 +2769,7 @@ async function endTurn(){
   if(skillOn('r2b')&&B.cc)gainBlock(B.cc);
   if(B.pw.furaku)gainBlock(6*B.pw.furaku);
   if(B.p.weak>0)B.p.weak--;
+  if(B.p.fam){famStrike();updateBattle();if(checkEnd())return;await sleep(250)}
   if(skillOn('r5a')&&B.cc){const d=B.cc*2;B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`詠唱の嵐 -${d}`,'dmg');if(checkEnd())return}
   B.discard.push(...B.hand);B.hand=[];
   updateBattle();await sleep(160);
@@ -2683,7 +2788,7 @@ async function win(){
   B.over=true;updateBattle();SFX.win();
   fx('enemy','撃破！','sp');
   await sleep(800);
-  const kind=B.e.kind,[a,b]=GOLD[kind],g=Math.round((a+rnd(b-a+1))*(dOn(9)?.7:1)*(eq('merchant')?1.3:1));
+  const kind=B.e.kind,[a,b]=GOLD[kind],g=Math.round((a+rnd(b-a+1))*(dOn(9)?.7:1)*(eq('merchant')?1.3:1))+(B.keyGold||0);
   if(kind==='elite')run.elites=(run.elites||0)+1;
   if(kind==='boss')run.bosses=(run.bosses||0)+1;
   run.gold+=g;
@@ -2694,9 +2799,9 @@ async function win(){
   if(kind==='boss'){
     run.max+=8;run.hp=run.max;
     if(run.layer>=LAYERS.length-1){run.pending=null;showResult(true);return}
-    reward({msg:`ボス撃破！ 金貨+${g}・最大HP+8・HP全回復 ─ レアカード3枚から1枚（このあとレア装備も）`,max:1,rareOnly:true,after:'boss',equip:'rare'});
+    reward({msg:`ボス撃破！ 金貨+${g}・最大HP+8・HP全回復 ─ レアカード3枚から1枚（このあとレア装備も）`,max:1,rareOnly:true,after:'boss',equip:'rare',abyss:dOn(5)});
   }else if(kind==='elite'){
-    reward({msg:`強敵撃破！ 金貨+${g}${hb} ─ レア入りパックから2枚（このあと装備と戦利品も）`,max:2,rare:1,after:'map',equip:'common',trophy:true});
+    reward({msg:`強敵撃破！ 金貨+${g}${hb} ─ レア入りパックから2枚（このあと装備と戦利品も）`,max:2,rare:1,after:'map',equip:'common',trophy:true,abyss:dOn(5)});
   }else{
     reward({msg:`勝利！ 金貨+${g}${hb} ─ パックから1枚選ぼう`,max:1,rare:.25,after:'map'});
   }
@@ -2714,6 +2819,8 @@ function showResult(clear){
   const wasLocked=Object.keys(CH).filter(k=>!chUnlocked(k));
   if(clear&&(run.depth||0)===cs().depthMax&&cs().depthMax<MAX_DEPTH){cs().depthMax++;cs().depthSel=cs().depthMax;unlocked=`${CH[run.ch].name}の深度${cs().depthMax}が解放された！ ─ ${DEPTHS[cs().depthMax]}`}
   meta.stones+=st.total;meta.runs++;if(clear)meta.clears++;saveMeta();
+  if(unlocked&&cs().depthMax===2){const nt=(CH[run.ch].extra||[]).filter(typeOpen);ensureExtra();if(nt.length)unlocked+=`<br>新しい型「${nt.map(t=>ARCH[t].name).join('・')}」が使えるようになった！（パック・パック開封所・お試しに出る）`}
+  if(unlocked&&cs().depthMax===5)unlocked+='<br>深度5からは、強敵・ボスのパックに「深淵の札」が混ざる';
   const newCh=wasLocked.filter(chUnlocked).map(k=>`新しいキャラ「${CH[k].name}」が使えるようになった！`).join('');
   if(newCh)unlocked=unlocked?unlocked+'<br>'+newCh:newCh;
   app.innerHTML=`<div class="result">
