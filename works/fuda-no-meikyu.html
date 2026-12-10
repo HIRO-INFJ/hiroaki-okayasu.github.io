@@ -1503,7 +1503,7 @@ function showMap(msg='',opt={}){
   const nodes=map.map((row,r)=>row.map((n,i)=>{
     const key=r+'-'+i,boss=n.t==='boss',isCur=cur&&cur.row===r&&cur.idx===i;
     const img=boss?IMG[ENEMY[LAYERS[run.layer].boss].img]:IMG[NODE[n.t].icon];
-    const cls=[n.t,n.done?'done':'',isCur?'cur':'',choose&&choose.has(key)?'avail':'',land&&land.has(key)?'land':'',n.gate&&!boss?'gate':''].join(' ');
+    const cls=[n.t,n.done?'done':'',isCur?'cur':'',land&&land.has(key)?'land':'',n.gate&&!boss?'gate':''].join(' ');
     return `<div class="node ${cls}" data-k="${key}" style="left:${n.x*100}%;top:${yOf(r)}px" title="${NODE[n.t].name}${n.gate?'（必ず止まる）':''}"><img class="px" src="${img}" alt="${NODE[n.t].name}"></div>`;
   }).join('')).join('');
   const tok=cur?{x:map[cur.row][cur.idx].x,y:yOf(cur.row)}:{x:.5,y:H-34};
@@ -1511,7 +1511,7 @@ function showMap(msg='',opt={}){
   let panel='';
   if(opt.shopAsk)panel=`<div class="msg2">ショップに寄る？（のこり ${opt.left} マス）</div><div class="row"><button class="primary" id="shopIn">寄る（ここで止まる）</button><button id="shopPass">通り過ぎる</button></div>`;
   else if(opt.moving)panel=`<div class="dim">進んでいる…（のこり ${opt.left} マス）</div>`;
-  else if(choose)panel=`<div class="msg2">分かれ道 ─ 光っている道から選ぶ（のこり ${opt.left} マス）</div><div class="dim">光っているマスをクリックすると、そこへ向かう道を進む</div>`;
+  else if(choose)panel=`<div class="msg2">分かれ道 ─ 止まりたいマスを選ぶ（のこり ${opt.left} マス）</div><div class="dim">光っているマスをクリックすると、そこへ向かう道を進む</div>`;
   else if(run.die)panel=`<div class="dieRow"><div class="die">${run.die.v}</div><div class="dim">${run.die.two?`${run.die.two[0]}＋${run.die.two[1]}＝`:''}${run.die.v}マス進む。光っているマスをクリックしても進める</div></div>
     <div class="row"><button class="primary" id="goBtn">進む</button>${items.includes('reroll')?`<button id="rerollBtn">振り直しの札を使う</button>`:''}</div>`;
   else panel=`${run.pos&&nodeAt(run.pos).gate&&!nodeAt(run.pos).done?'':''}<div class="row"><button class="primary" id="rollBtn">サイコロを振る</button></div>
@@ -1529,7 +1529,6 @@ function showMap(msg='',opt={}){
     <div class="dicePanel">${panel}</div>`;
   bindTop();
   const tk=app.querySelector('.token');if(tk)tk.scrollIntoView({block:'center',behavior:opt.moving?'smooth':'auto'});
-  if(choose)app.querySelectorAll('.node.avail').forEach(el=>el.onclick=()=>{const [r,i]=el.dataset.k.split('-').map(Number);stepTo({row:r,idx:i},opt.left-1)});
   app.querySelectorAll('.node.land').forEach(el=>{el.classList.add('go');el.onclick=()=>{
     const key=el.dataset.k;
     if(choose){const [r,i]=[...choose].map(k=>k.split('-').map(Number)).find(([r,i])=>landings({row:r,idx:i},opt.left-1).has(key))||[];if(r!=null){run.target=key;stepTo({row:r,idx:i},opt.left-1)}return}
