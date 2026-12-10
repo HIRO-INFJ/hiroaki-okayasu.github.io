@@ -25,6 +25,10 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 
 /* タイトル */
 .title{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:24px;text-align:center}
+.titleBg{position:fixed;inset:0;z-index:0;background:#15111c center top/cover no-repeat;pointer-events:none}
+.title h1{margin-top:6px}
+.title>*:not(.titleBg){position:relative;z-index:1}
+.title>.dim{color:#d8cde8;text-shadow:0 2px 4px #000,0 0 10px #15111c}
 .title .hero{display:flex;align-items:flex-end;gap:30px;margin:6px 0}
 .archs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;width:100%}
 .archs .panel{text-align:left;font-size:13px;line-height:1.6}
@@ -815,6 +819,56 @@ function bgArt(inner){
 const tree=(x,y,s,c,d)=>`<path d="M${x-6*s} ${y} L${x-5*s} ${y-60*s} L${x+5*s} ${y-60*s} L${x+6*s} ${y} Z" fill="#4a3324"/>
   <path d="M${x-48*s} ${y-58*s} Q${x-56*s} ${y-100*s} ${x-20*s} ${y-108*s} Q${x-8*s} ${y-140*s} ${x+22*s} ${y-128*s} Q${x+56*s} ${y-120*s} ${x+48*s} ${y-80*s} Q${x+56*s} ${y-50*s} ${x+20*s} ${y-50*s} Q${x} ${y-40*s} ${x-20*s} ${y-50*s} Q${x-52*s} ${y-44*s} ${x-48*s} ${y-58*s} Z" fill="${c}"/>
   <path d="M${x+10*s} ${y-120*s} Q${x+50*s} ${y-110*s} ${x+44*s} ${y-74*s} Q${x+40*s} ${y-56*s} ${x+18*s} ${y-54*s} Q${x+40*s} ${y-86*s} ${x+10*s} ${y-120*s}" fill="${d}" stroke="none" opacity=".8"/>`;
+// タイトル画面の背景（夜の迷宮の入口）
+const TITLE_BG=(()=>{
+  let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  const stars=Array.from({length:70},()=>{const x=rnd()*1200,y=rnd()*360,r=.8+rnd()*1.8;return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.3+rnd()*.6).toFixed(2)}"><animate attributeName="opacity" values="${(.2+rnd()*.3).toFixed(2)};.9;${(.2+rnd()*.3).toFixed(2)}" dur="${(2+rnd()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`}).join('');
+  // 石積みの線
+  const bricks=(x0,x1,y0,y1,w=46,h=30)=>{let s='';for(let y=y0,i=0;y<y1;y+=h,i++){s+=`M${x0} ${y} L${x1} ${y} `;for(let x=x0+(i%2?w/2:0);x<x1;x+=w)s+=`M${x} ${y} L${x} ${Math.min(y+h,y1)} `}return `<path d="${s}" stroke="#1d1529" stroke-width="2.5" opacity=".7"/>`};
+  const card=(x,y,r,s,d,c)=>`<g transform="translate(${x} ${y})"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="${d}s" repeatCount="indefinite"/>
+    <g transform="rotate(${r}) scale(${s})"><circle r="70" fill="url(#cglow)" stroke="none"/><rect x="-30" y="-44" width="60" height="88" rx="7" fill="#3a2a5a"/><rect x="-23" y="-37" width="46" height="74" rx="4" fill="none" stroke="${c}" stroke-width="2.5"/>
+    <path d="M0 -18 L6 -5 L20 -4 L9 5 L13 19 L0 11 L-13 19 L-9 5 L-20 -4 L-6 -5 Z" fill="${c}" stroke-width="2.5"/></g></g></g>`;
+  const torch=x=>`<circle cx="${x}" cy="292" r="60" fill="url(#fire)" stroke="none"><animate attributeName="r" values="56;66;56" dur="1.3s" repeatCount="indefinite"/></circle>
+    <path d="M${x-10} 312 L${x+10} 312 L${x+5} 352 L${x-5} 352 Z" fill="#5a3a22"/><path d="M${x-14} 306 L${x+14} 306 L${x+10} 316 L${x-10} 316 Z" fill="#8a6a3a"/>
+    <path d="M${x} 262 Q${x+16} 284 ${x+10} 298 Q${x+4} 308 ${x} 306 Q${x-10} 306 ${x-12} 296 Q${x-14} 282 ${x} 262 Z" fill="#f08a2a"><animate attributeName="d" values="M${x} 262 Q${x+16} 284 ${x+10} 298 Q${x+4} 308 ${x} 306 Q${x-10} 306 ${x-12} 296 Q${x-14} 282 ${x} 262 Z;M${x+3} 258 Q${x+14} 282 ${x+11} 298 Q${x+4} 308 ${x} 306 Q${x-10} 306 ${x-11} 296 Q${x-10} 280 ${x+3} 258 Z;M${x} 262 Q${x+16} 284 ${x+10} 298 Q${x+4} 308 ${x} 306 Q${x-10} 306 ${x-12} 296 Q${x-14} 282 ${x} 262 Z" dur=".9s" repeatCount="indefinite"/></path>
+    <path d="M${x} 280 Q${x+7} 292 ${x+4} 300 Q${x} 304 ${x-4} 300 Q${x-6} 292 ${x} 280 Z" fill="#ffe08a" stroke-width="2"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMin slice"><defs>
+<filter id="r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1430"/><stop offset=".45" stop-color="#3a2456"/><stop offset=".7" stop-color="#241a36"/><stop offset="1" stop-color="#15111c"/></linearGradient>
+<radialGradient id="moon"><stop offset="0" stop-color="#fff4cc" stop-opacity=".55"/><stop offset="1" stop-color="#fff4cc" stop-opacity="0"/></radialGradient>
+<radialGradient id="door" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".35" stop-color="#c98af0"/><stop offset="1" stop-color="#2a1a48"/></radialGradient>
+<radialGradient id="doorglow"><stop offset="0" stop-color="#d9a0ff" stop-opacity=".45"/><stop offset="1" stop-color="#d9a0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="fire"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<radialGradient id="cglow"><stop offset="0" stop-color="#e8b93a" stop-opacity=".35"/><stop offset="1" stop-color="#e8b93a" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15111c" stop-opacity="0"/><stop offset="1" stop-color="#15111c"/></linearGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>${stars}
+<circle cx="960" cy="130" r="140" fill="url(#moon)"/>
+<g filter="url(#r)" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="960" cy="130" r="50" fill="#f6e7b8"/><circle cx="944" cy="118" r="10" fill="#e2cf98" stroke="none"/><circle cx="975" cy="146" r="7" fill="#e2cf98" stroke="none"/>
+  <path d="M0 400 L90 320 L170 370 L260 290 L360 360 L430 330 L520 380 L680 380 L770 320 L860 370 L960 280 L1060 350 L1130 310 L1200 350 L1200 520 L0 520 Z" fill="#2a1e40" stroke="none"/>
+  <path d="M0 300 L120 250 L200 280 L240 500 L0 520 Z" fill="#30243f"/>${bricks(0,230,262,520)}
+  <path d="M1200 300 L1080 250 L1000 280 L960 500 L1200 520 Z" fill="#30243f"/>${bricks(970,1200,262,520)}
+  <path d="M60 260 L60 500 L130 500 L130 236 L112 222 L96 240 L78 226 Z" fill="#3e3052"/>${bricks(60,130,250,500,35,26)}
+  <path d="M1140 260 L1140 500 L1070 500 L1070 236 L1088 222 L1104 240 L1122 226 Z" fill="#3e3052"/>${bricks(1070,1140,250,500,35,26)}
+  <circle cx="600" cy="300" r="300" fill="url(#doorglow)" stroke="none"/>
+  <path d="M400 480 L400 230 Q400 90 600 80 Q800 90 800 230 L800 480 Z" fill="#4a3a62"/>
+  ${bricks(400,800,110,480,50,32)}
+  <path d="M470 480 L470 250 Q470 160 600 152 Q730 160 730 250 L730 480 Z" fill="url(#door)"/>
+  <path d="M470 250 Q470 160 600 152 Q730 160 730 250" fill="none" stroke-width="10"/><path d="M470 250 Q470 160 600 152 Q730 160 730 250" fill="none" stroke="#6a5884" stroke-width="5"/>
+  <path d="M572 74 L628 74 L620 122 L580 122 Z" fill="#8a7aa6"/><path d="M600 84 L605 96 L617 97 L608 105 L611 116 L600 110 L589 116 L592 105 L583 97 L595 96 Z" fill="#e8b93a" stroke-width="2"/>
+  <path d="M410 140 Q430 180 418 220 Q440 260 420 300 M790 140 Q770 190 786 230 Q764 270 784 320" fill="none" stroke="#3f6a3a" stroke-width="7"/>
+  <path d="M410 160 q14 -6 18 6 M424 200 q-14 -4 -16 10 M418 250 q14 -2 16 12 M790 170 q-14 -4 -18 8 M780 250 q14 -2 14 12 M786 300 q-14 0 -16 12" fill="#5a9a4a" stroke-width="2.5"/>
+  ${torch(434)}${torch(766)}
+  <path d="M380 480 L820 480 L860 520 L340 520 Z" fill="#3e3052"/><path d="M340 520 L860 520 L910 566 L290 566 Z" fill="#352946"/><path d="M290 566 L910 566 L970 620 L230 620 Z" fill="#2c2240"/>
+  <path d="M0 520 Q300 500 340 520 L230 620 L0 640 Z M1200 520 Q900 500 860 520 L970 620 L1200 640 Z" fill="#221a30"/>
+  <path d="M40 520 l6 -16 l5 16 M120 516 l5 -14 l6 14 M1090 518 l6 -16 l5 16 M1160 522 l5 -14 l6 14" fill="none" stroke="#3f6a3a" stroke-width="3"/>
+  ${card(270,190,-16,1,4.2,'#e8b93a')}${card(940,330,12,.9,5,'#c9a0ff')}${card(170,430,8,.75,3.6,'#6fe3e8')}${card(1040,170,-8,.7,4.6,'#e8b93a')}${card(330,330,20,.6,5.4,'#d24545')}${card(860,470,-20,.65,3.9,'#7fe08a')}
+</g>
+<rect y="500" width="1200" height="300" fill="url(#fade)"/>
+</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+})();
 /* icons */
 // カード・マップのアイコン（手描き風）
 const ICON={
@@ -1205,7 +1259,7 @@ function clearSave(){localStorage.removeItem(SAVE_KEY)}
 function showTitle(){
   B=null;P=null;
   const sv=loadSave();
-  app.innerHTML=`<div class="title">
+  app.innerHTML=`<div class="title"><div class="titleBg"></div>
     <h1>札の迷宮</h1>
     <div class="dim">試作版 ─ 2人のキャラ・3つの型・3層の迷宮</div>
     <div class="hero"><img class="px" src="${IMG[CH[meta.ch].img]}" style="width:112px"><img class="px" src="${IMG.eye}" style="width:150px"></div>
@@ -1232,6 +1286,7 @@ function showTitle(){
     if(sv&&!confirm('続きのデータを消して、新しく始めますか？'))return;
     startRun(b.dataset.mode);
   });
+  $('.titleBg').style.backgroundImage=`url("${TITLE_BG}")`;
   if(sv)$('#resume').onclick=()=>resume(sv);
   $('#toShrine').onclick=()=>showShrine();
   $('#toTree').onclick=()=>showTree();
