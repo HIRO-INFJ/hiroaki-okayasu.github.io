@@ -294,6 +294,7 @@ h1{text-shadow:3px 3px 0 var(--ink),0 0 18px rgba(232,185,58,.35)}
 .node.cur{box-shadow:0 0 0 4px #b8442f,0 3px 0 #3a2616;filter:none}
 .node.coin{background:#f2e08a}.node.ahead{background:#c8eebc}.node.back{background:#f0c0b0}
 .node.land{box-shadow:0 0 0 5px var(--gold),0 0 16px rgba(232,185,58,.95),0 3px 0 #3a2616;z-index:2;animation:pulse 1s ease-in-out infinite}
+.node.land.go{cursor:pointer}
 .node.gate{border-color:#b8442f;border-width:4px}
 .node.start{width:64px;height:30px;border-radius:10px;background:#3a2616;color:#f4e8cc;font-size:12px}
 .token{position:absolute;width:44px;transform:translate(-50%,-92%);z-index:6;pointer-events:none;transition:left .2s,top .2s;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
@@ -1508,8 +1509,8 @@ function showMap(msg='',opt={}){
   let panel='';
   if(opt.shopAsk)panel=`<div class="msg2">ショップに寄る？（のこり ${opt.left} マス）</div><div class="row"><button class="primary" id="shopIn">寄る（ここで止まる）</button><button id="shopPass">通り過ぎる</button></div>`;
   else if(opt.moving)panel=`<div class="dim">進んでいる…（のこり ${opt.left} マス）</div>`;
-  else if(choose)panel=`<div class="msg2">分かれ道 ─ 光っている道から選ぶ（のこり ${opt.left} マス）</div><div class="dim">金の輪は、その道を選んだときに止まるマス</div>`;
-  else if(run.die)panel=`<div class="dieRow"><div class="die">${run.die.v}</div><div class="dim">${run.die.two?`${run.die.two[0]}＋${run.die.two[1]}＝`:''}${run.die.v}マス進む。金の輪が止まるマス</div></div>
+  else if(choose)panel=`<div class="msg2">分かれ道 ─ 光っている道から選ぶ（のこり ${opt.left} マス）</div><div class="dim">光っているマスをクリックすると、そこへ向かう道を進む</div>`;
+  else if(run.die)panel=`<div class="dieRow"><div class="die">${run.die.v}</div><div class="dim">${run.die.two?`${run.die.two[0]}＋${run.die.two[1]}＝`:''}${run.die.v}マス進む。光っているマスをクリックしても進める</div></div>
     <div class="row"><button class="primary" id="goBtn">進む</button>${items.includes('reroll')?`<button id="rerollBtn">振り直しの札を使う</button>`:''}</div>`;
   else panel=`${run.pos&&nodeAt(run.pos).gate&&!nodeAt(run.pos).done?'':''}<div class="row"><button class="primary" id="rollBtn">サイコロを振る</button></div>
     ${opt.pick?`<div class="row">${[1,2,3].map(v=>`<button class="small" data-pick="${v}">${v}</button>`).join('')}</div>`:''}
@@ -1527,6 +1528,11 @@ function showMap(msg='',opt={}){
   bindTop();
   const tk=app.querySelector('.token');if(tk)tk.scrollIntoView({block:'center',behavior:opt.moving?'smooth':'auto'});
   if(choose)app.querySelectorAll('.node.avail').forEach(el=>el.onclick=()=>{const [r,i]=el.dataset.k.split('-').map(Number);stepTo({row:r,idx:i},opt.left-1)});
+  app.querySelectorAll('.node.land').forEach(el=>{el.classList.add('go');el.onclick=()=>{
+    const key=el.dataset.k;
+    if(choose){const [r,i]=[...choose].map(k=>k.split('-').map(Number)).find(([r,i])=>landings({row:r,idx:i},opt.left-1).has(key))||[];if(r!=null){run.target=key;stepTo({row:r,idx:i},opt.left-1)}return}
+    if(run.die&&!opt.moving){const v=run.die.v;run.die=null;run.target=key;advance(v)}
+  }});
   const si=$('#shopIn');if(si)si.onclick=()=>{run.roll=null;landHere()};
   const sp=$('#shopPass');if(sp)sp.onclick=()=>advance(opt.left);
   const rb=$('#rollBtn');if(rb)rb.onclick=()=>{run.die={v:roll()};SFX.flip();save();showMap()};
@@ -1546,6 +1552,10 @@ async function advance(left){
   while(run.roll&&run.roll.left>0){
     const nx=nextOf(run.pos);if(!nx.length)break;
     if(nx.length>1){
+      if(run.target){
+        const ok=nx.filter(([r,i])=>landings({row:r,idx:i},run.roll.left-1).has(run.target));
+        if(ok.length===1){await stepTo({row:ok[0][0],idx:ok[0][1]},run.roll.left-1,true);if(nodeAt(run.pos).gate)break;if(run.roll.left>0&&passShop())return;continue}
+      }
       const land=new Set();nx.forEach(([r,i])=>landings({row:r,idx:i},run.roll.left-1).forEach(k=>land.add(k)));
       showMap('',{choose:nx,left:run.roll.left,land});return;
     }
@@ -1553,7 +1563,7 @@ async function advance(left){
     if(nodeAt(run.pos).gate)break;
     if(run.roll.left>0&&passShop())return;
   }
-  run.roll=null;landHere();
+  run.roll=null;run.target=null;landHere();
 }
 // ショップの上を通るときは、寄るか通り過ぎるかを選べる
 function passShop(){
@@ -1568,6 +1578,7 @@ async function stepTo(pos,left,inLoop){
   if(!inLoop){if(nodeAt(pos).gate||left<=0){run.roll=null;landHere()}else if(!passShop())advance(left)}
 }
 function landHere(){
+  run.target=null;
   const n=nodeAt(run.pos);
   if(n.done){run.pending=null;save();showMap('このマスはもう何もない');return}
   enterNode(run.pos.row,run.pos.idx);
