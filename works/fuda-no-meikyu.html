@@ -227,7 +227,7 @@ button small.sub{display:block;font-size:11px;font-weight:normal;color:#d8cde8}
 .skill.lock{opacity:.4}
 @media (max-width:760px){.tree,.tree.four{grid-template-columns:1fr}}
 /* キャラ選び */
-.chars{display:flex;gap:10px;justify-content:center}
+.chars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .charBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;min-width:110px}
 .charBtn img{width:64px}
 .charBtn.on{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px #000;background:#4a3d63}
@@ -958,6 +958,69 @@ IMG.i_poison=art(`<path d="M50 10 Q78 48 78 64 Q78 88 50 88 Q22 88 22 64 Q22 48 
 IMG.i_fam=art(`<path d="M50 14 Q80 14 80 50 Q80 72 70 86 L62 76 L56 88 L50 76 L44 88 L38 76 L30 86 Q20 72 20 50 Q20 14 50 14 Z" fill="#8ff0cf"/><circle cx="40" cy="46" r="7" fill="#1f3a34"/><circle cx="60" cy="46" r="7" fill="#1f3a34"/><circle cx="42" cy="44" r="2.5" fill="#fff"/><circle cx="62" cy="44" r="2.5" fill="#fff"/>`,'0 0 100 100');
 IMG.i_maze=art(`<rect x="14" y="14" width="72" height="72" rx="10" fill="#f4e8cc" stroke="#6b4a2a" stroke-width="6"/><circle cx="34" cy="34" r="7" fill="#b8442f"/><circle cx="50" cy="50" r="7" fill="#b8442f"/><circle cx="66" cy="66" r="7" fill="#b8442f"/>`,'0 0 100 100');
 IMG.i_abyss=art(`<path d="M10 50 Q50 10 90 50 Q50 90 10 50 Z" fill="#3a1450"/><circle cx="50" cy="50" r="18" fill="#b04ad0"/><circle cx="50" cy="50" r="8" fill="#12051a"/><circle cx="56" cy="44" r="3" fill="#fff"/>`,'0 0 100 100');
+Object.assign(ART,{
+  alch:()=>`${shadow(100,58)}
+    <path d="M62 182 Q66 116 100 92 Q134 116 138 182 Z" fill="#6b5a3a"/>
+    ${sh('M108 98 Q130 118 136 180 L112 182 Q118 140 108 98','#4e4128')}
+    <path d="M88 96 L100 146 L112 96 Z" fill="#e8dcc0"/>
+    <path d="M68 138 L132 138 L133 148 L67 148 Z" fill="#3b2a20"/>
+    <rect x="76" y="132" width="8" height="16" rx="3" fill="#7fe08a"/><rect x="90" y="132" width="8" height="16" rx="3" fill="#e0703a"/><rect x="114" y="132" width="8" height="16" rx="3" fill="#b48ae0"/>
+    <path d="M120 106 Q142 100 150 86" fill="none" stroke-width="16"/><path d="M120 106 Q142 100 150 86" fill="none" stroke="#6b5a3a" stroke-width="9"/>
+    <circle cx="152" cy="82" r="8" fill="#f2c79b"/>
+    <path d="M146 38 L158 38 L158 52 Q174 60 171 74 Q167 88 152 88 Q137 88 133 74 Q130 60 146 52 Z" fill="#7fe08a"/>
+    ${sh('M137 70 Q152 78 168 70 Q166 86 152 87 Q138 86 137 70','#3fa060',.8)}
+    <rect x="144" y="32" width="16" height="8" rx="2" fill="#c9a24a"/>
+    <circle cx="146" cy="66" r="4" fill="#d8f5d8" stroke="none"/><circle cx="157" cy="60" r="3" fill="#d8f5d8" stroke="none"/><circle cx="150" cy="24" r="4" fill="#bff0c8" stroke-width="2"/><circle cx="158" cy="14" r="3" fill="#bff0c8" stroke-width="2"/>
+    <path d="M78 78 Q78 58 100 56 Q122 58 122 78 Q122 98 100 100 Q78 98 78 78" fill="#f2c79b"/>
+    <path d="M74 74 Q70 44 100 40 Q130 44 126 74 Q120 58 110 62 Q100 50 90 62 Q80 58 74 74 Z" fill="#d9d9e6"/>
+    <rect x="80" y="58" width="40" height="8" rx="3" fill="#3b2a20"/><circle cx="90" cy="62" r="7" fill="#9fe0ff"/><circle cx="110" cy="62" r="7" fill="#9fe0ff"/>
+    ${hi('M86 59 Q89 57 92 58',.8)}
+    <ellipse cx="91" cy="82" rx="3" ry="4" fill="${INK}" stroke="none"/><ellipse cx="109" cy="82" rx="3" ry="4" fill="${INK}" stroke="none"/>
+    <path d="M94 91 Q100 95 106 91" fill="none" stroke-width="3"/>`,
+  hunter:()=>`${shadow(100,58)}
+    <rect x="112" y="66" width="16" height="52" rx="4" fill="#7a5030" transform="rotate(18 120 92)"/>
+    <path d="M124 64 L128 50 L132 62 M134 66 L140 54 L142 68" fill="#d9dde6"/>
+    <rect x="80" y="160" width="16" height="22" rx="5" fill="#5a3d2b"/><rect x="104" y="160" width="16" height="22" rx="5" fill="#5a3d2b"/>
+    <path d="M66 170 Q70 112 100 92 Q130 112 134 170 Z" fill="#3f6b3a"/>
+    ${sh('M108 98 Q128 116 133 168 L112 170 Q118 136 108 98','#2c4d29')}
+    <path d="M70 132 L130 132 L131 141 L69 141 Z" fill="#5a3d2b"/><rect x="94" y="130" width="12" height="13" rx="2" fill="#c9a24a"/>
+    <path d="M50 46 Q20 110 50 174" fill="none" stroke-width="10"/><path d="M50 46 Q20 110 50 174" fill="none" stroke="#a0703a" stroke-width="5"/><path d="M50 46 L50 174" stroke-width="2"/>
+    <path d="M80 108 Q64 110 46 110" fill="none" stroke-width="15"/><path d="M80 108 Q64 110 46 110" fill="none" stroke="#3f6b3a" stroke-width="8"/>
+    <circle cx="44" cy="110" r="8" fill="#f2c79b"/>
+    <path d="M78 80 Q78 60 100 58 Q122 60 122 80 Q122 98 100 100 Q78 98 78 80" fill="#f2c79b"/>
+    <path d="M120 46 Q144 60 138 92 Q130 72 122 66 Z" fill="#3f6b3a"/>
+    <path d="M72 88 Q66 42 100 38 Q134 42 128 88 Q124 70 100 66 Q76 70 72 88 Z" fill="#4f8a46"/>
+    ${hi('M80 58 Q86 46 100 42')}
+    <ellipse cx="91" cy="82" rx="3" ry="4" fill="${INK}" stroke="none"/><ellipse cx="109" cy="82" rx="3" ry="4" fill="${INK}" stroke="none"/>
+    <path d="M95 91 Q100 94 105 91" fill="none" stroke-width="3"/>`,
+  priest:()=>`${shadow(100,60)}
+    <path d="M48 186 L48 46" stroke-width="11"/><path d="M48 186 L48 46" stroke="#c9a24a" stroke-width="5"/>
+    <path d="M48 8 L48 18 M48 54 L48 62 M26 34 L16 34 M70 34 L80 34 M32 18 L26 12 M64 18 L70 12 M32 50 L26 56 M64 50 L70 56" stroke="#ffb04a" stroke-width="4"/>
+    <circle cx="48" cy="34" r="14" fill="#ffe08a"/>${hi('M42 28 Q45 24 50 24',.8)}
+    <path d="M58 182 Q64 112 100 88 Q136 112 142 182 Z" fill="#f4efe2"/>
+    ${sh('M110 94 Q134 116 140 180 L114 182 Q120 140 110 94','#d6cdb8')}
+    <path d="M58 182 Q100 172 142 182 L141 176 Q100 166 59 176 Z" fill="#e8b93a"/>
+    <path d="M92 96 L88 174 L98 174 L100 102 Z" fill="#4f86d9"/><path d="M108 96 L112 174 L102 174 L100 102 Z" fill="#4f86d9"/>
+    <path d="M100 118 L100 140 M91 127 L109 127" stroke="#e8b93a" stroke-width="5"/>
+    <path d="M82 104 Q64 108 54 110" fill="none" stroke-width="16"/><path d="M82 104 Q64 108 54 110" fill="none" stroke="#f4efe2" stroke-width="9"/>
+    <circle cx="52" cy="110" r="8" fill="#f2c79b"/>
+    <path d="M78 78 Q78 58 100 56 Q122 58 122 78 Q122 98 100 100 Q78 98 78 78" fill="#f2c79b"/>
+    <path d="M76 76 Q74 50 100 48 Q126 50 124 76 Q116 62 100 64 Q84 62 76 76 Z" fill="#8a5a30"/>
+    <ellipse cx="100" cy="36" rx="26" ry="7" fill="none" stroke="#ffd84a" stroke-width="5"/>
+    <ellipse cx="91" cy="80" rx="3" ry="4" fill="${INK}" stroke="none"/><ellipse cx="109" cy="80" rx="3" ry="4" fill="${INK}" stroke="none"/>
+    <path d="M95 89 Q100 92 105 89" fill="none" stroke-width="3"/>`,
+});
+for(const k of ['alch','hunter','priest'])IMG[k]=art(ART[k]());
+IMG.i_flask=art(`<path d="M40 10 L60 10 L60 34 Q86 48 82 70 Q78 90 50 90 Q22 90 18 70 Q14 48 40 34 Z" fill="#7fe08a"/><rect x="36" y="6" width="28" height="8" rx="2" fill="#c9a24a"/><circle cx="40" cy="66" r="6" fill="#d8f5d8"/><circle cx="58" cy="58" r="4" fill="#d8f5d8"/>`,'0 0 100 100');
+IMG.i_bomb=art(`<circle cx="46" cy="58" r="30" fill="#3b3346"/><rect x="58" y="20" width="16" height="14" rx="3" fill="#6b6478" transform="rotate(35 66 27)"/><path d="M72 20 Q80 8 90 12" fill="none" stroke="#c9a24a" stroke-width="4"/><path d="M88 4 L92 10 L98 8 L95 14 L100 18 L93 19 Z" fill="#ffb04a"/><circle cx="36" cy="48" r="6" fill="#8a82a0"/>`,'0 0 100 100');
+IMG.i_swirl=art(`<path d="M50 50 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -20 0 a18 18 0 1 1 36 0 a26 26 0 1 1 -52 0 a34 34 0 1 1 68 0" fill="none" stroke="#b48ae0" stroke-width="8"/>`,'0 0 100 100');
+IMG.i_target=art(`<circle cx="50" cy="50" r="38" fill="#f4e8cc"/><circle cx="50" cy="50" r="26" fill="#e05a5a"/><circle cx="50" cy="50" r="14" fill="#f4e8cc"/><circle cx="50" cy="50" r="6" fill="#e05a5a"/>`,'0 0 100 100');
+IMG.i_trap=art(`<path d="M18 70 L24 38 L30 70 Z M34 70 L40 30 L46 70 Z M50 70 L56 30 L62 70 Z M66 70 L72 38 L78 70 Z" fill="#d9dde6"/><path d="M12 70 L88 70 L82 86 L18 86 Z" fill="#7a5a3a"/>`,'0 0 100 100');
+IMG.i_arrow=art(`<path d="M18 82 L72 28" stroke-width="8"/><path d="M18 82 L72 28" stroke="#a0703a" stroke-width="4"/><path d="M62 20 L88 12 L80 38 Z" fill="#d9dde6"/><path d="M18 82 L10 70 L22 74 Z M18 82 L30 90 L26 78 Z" fill="#e05a5a"/>`,'0 0 100 100');
+IMG.i_pray=art(`<path d="M50 16 Q62 32 62 58 L66 88 L50 82 L34 88 L38 58 Q38 32 50 16 Z" fill="#f2c79b"/><path d="M50 18 L50 82" stroke-width="3"/><circle cx="50" cy="10" r="6" fill="#ffe08a"/>`,'0 0 100 100');
+IMG.i_sun=art(`<path d="M50 6 L50 20 M50 80 L50 94 M6 50 L20 50 M80 50 L94 50 M19 19 L29 29 M71 71 L81 81 M81 19 L71 29 M19 81 L29 71" stroke="#ffb04a" stroke-width="7"/><circle cx="50" cy="50" r="22" fill="#ffd84a"/>`,'0 0 100 100');
+IMG.i_wing=art(`<path d="M50 82 Q14 72 10 28 Q30 40 34 28 Q42 46 46 38 Q50 56 50 82 Z" fill="#e6f2ff"/><path d="M50 82 Q86 72 90 28 Q70 40 66 28 Q58 46 54 38 Q50 56 50 82 Z" fill="#cfe4ff"/>`,'0 0 100 100');
+
 IMG.i_back=art(`<path d="M50 90 L86 52 L64 52 L64 10 L36 10 L36 52 L14 52 Z" fill="#e06a50"/>`,'0 0 100 100');
 const BG=[
   // 森
@@ -1046,7 +1109,7 @@ let B=null;     // 戦闘中
 let P=null;     // パック開封中
 const lost=()=>run.max-run.hp;
 const shisenOn=()=>!!(B&&B.pw.shisen&&run.hp<=run.max*(skillOn('b4a')?.7:.6));
-const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&base>0&&B.e.poison>0){if(skillOn('d2a'))d+=2;if(skillOn('d5b'))d+=Math.floor(B.e.poison/3)}if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
+const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&base>0&&B.e.poison>0){if(skillOn('d2a'))d+=2;if(skillOn('d5b'))d+=Math.floor(B.e.poison/3)}if(B&&base>0&&(B.e.mark||0)>0&&skillOn('m2a'))d+=2;if(B&&base>0&&skillOn('l5a'))d+=Math.floor((B.healed||0)/10);if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
 const hatenPer=v=>v[0]+(skillOn('k3a')?2:0);
 const shatterPer=v=>v[0]+(skillOn('i5a')?2:0);
 const dmgTxt=base=>{const d=B?calcDmg(base):base;return d!==base?`<em>${d}</em>`:`${d}`};
@@ -1072,7 +1135,7 @@ let meta=loadMeta();
 const cs=()=>meta.chs[meta.ch];
 const isUp=id=>!!meta.up[id];
 const V=id=>{const c=CARDS[id];return (isUp(id)&&c.vp)||c.v||[]};
-const costOf=id=>{const c=CARDS[id];return isUp(id)&&c.costp!=null?c.costp:c.cost};
+const costOf=id=>{const c=CARDS[id];const k=isUp(id)&&c.costp!=null?c.costp:c.cost;return B&&B.cheap&&B.cheap[id]?Math.max(0,k-1):k};
 const cardText=(id,up)=>{const c=CARDS[id];const v=up==null?V(id):(up?(c.vp||c.v):c.v);return c.text(v||[])};
 
 /* ===== カード（戦士 基本3枚＋31枚） =====
@@ -1264,11 +1327,12 @@ const BUFF=id=>run&&run.buff?run.buff[id]||0:0;
 function tribeBuff(t){
   run.buff=run.buff||{};let n=0;
   [...new Set(run.deck)].forEach(k=>{if(CARDS[k].type!=='pow'&&archsOf(k).includes(t)){run.buff[k]=(run.buff[k]||0)+1;n++}});
+  Object.keys(CARDS).filter(k=>CARDS[k].token&&CARDS[k].arch===t).forEach(k=>run.buff[k]=(run.buff[k]||0)+1);
   fx('player',`${ARCH[t].name}のカード${n}種 強化+1`,'sp');
 }
 // カードがどのキャラのものか
 const chOf=id=>{const c=CARDS[id];return c.ch||(c.pair?ARCH[c.pair[0]].ch:ARCH[c.arch].ch)||'warrior'};
-const myCard=id=>!['basic','curse'].includes(CARDS[id].arch)&&chOf(id)===meta.ch&&(!!CARDS[id].pair||typeOpen(CARDS[id].arch));
+const myCard=id=>!CARDS[id].token&&!['basic','curse'].includes(CARDS[id].arch)&&chOf(id)===meta.ch&&(!!CARDS[id].pair||typeOpen(CARDS[id].arch));
 
 const STARTER=['slash','slash','slash','slash','guard','guard','guard','guard','lunge','lunge'];
 const TRIAL={
@@ -1290,6 +1354,199 @@ const CH={
     deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami'],['s3a','s_king'],['s3b','s_dragon']]},
 };
 const chUnlocked=k=>!CH[k].unlock||CH[k].unlock();
+/* ===== 3人目〜5人目：錬金術師・狩人・僧侶 ===== */
+Object.assign(ARCH,{
+  chougou:{ch:'alch',name:'調合',color:'#5fbf7f',icon:'i_flask',desc:'0コストの「薬」を手札に作り、回復・攻撃・盾に使い分ける。'},
+  bakuyaku:{ch:'alch',name:'爆薬',color:'#e0703a',icon:'i_bomb',desc:'敵に「爆薬」を仕掛けてため、起爆で一気に吹き飛ばす。'},
+  hensei:{ch:'alch',name:'変成',color:'#b48ae0',icon:'i_swirl',desc:'手札のカードを、その場で別のカードに変える（コスト-1）。何が出るかは運。'},
+  shirushi:{ch:'hunter',name:'印',color:'#e05a5a',icon:'i_target',desc:'敵に「印」をつける。攻撃カード1枚ごとに、印の値が上乗せされる。'},
+  wana:{ch:'hunter',name:'罠',color:'#b0905a',icon:'i_trap',desc:'「罠」を仕掛け、敵が攻撃してきた瞬間に返す。待って勝つ。'},
+  rensha:{ch:'hunter',name:'連射',color:'#7ab8e0',icon:'i_arrow',desc:'0コストの「矢」を手札に足し、数で押す。'},
+  inori:{ch:'priest',name:'祈り',color:'#f0d060',icon:'i_pray',desc:'「祈り」をためる。10になると自動で奇跡が起き、15ダメージとHP回復。'},
+  seikou:{ch:'priest',name:'聖光',color:'#ffd9a0',icon:'i_sun',desc:'HPを回復しながら戦う。回復した量で強くなる。'},
+  kago:{ch:'priest',name:'加護',color:'#8ac8ff',icon:'i_wing',desc:'「加護」で敵の攻撃を1回まるごと防ぐ。毒・弱体・呪いを消す。'},
+});
+const POTIONS=['tk_heal','tk_fire','tk_iron','tk_ether'];
+const potV=()=>(B&&B.pw.potent||0)+(skillOn('c2a')?2:0);
+const arrowV=()=>3+(B&&B.pw.sharp||0)+(skillOn('a2a')?1:0);
+const prayNeed=()=>skillOn('p4b')?7:10;
+const capN=(n,m)=>Math.min(m,n);
+Object.assign(CARDS,{
+  // ── 錬金術師 基本 ──
+  al_flask:{name:'投げ瓶',cost:1,type:'atk',arch:'basic',ch:'alch',v:[6],vp:[9],text:v=>`${dmgTxt(v[0])}ダメージ`,play:v=>hitEnemy(v[0])},
+  al_coat:{name:'防護服',cost:1,type:'skl',arch:'basic',ch:'alch',v:[5],vp:[8],text:v=>`盾${v[0]}`,play:v=>gainBlock(v[0])},
+  al_brew:{name:'即席調合',cost:1,costp:0,type:'skl',arch:'basic',ch:'alch',text:()=>`薬を1つ作る（0コストの薬が手札に入る）`,play:()=>makePotion(1)},
+  // 薬（戦闘中だけの札。使うと消える）
+  tk_heal:{name:'回復薬',cost:0,type:'skl',arch:'chougou',token:1,ex:1,text:()=>`HP+${5+potV()}`,play:()=>potion('heal')},
+  tk_fire:{name:'火炎瓶',cost:0,type:'atk',arch:'chougou',token:1,ex:1,text:()=>`${dmgTxt(7+potV())}ダメージ`,play:()=>potion('fire')},
+  tk_iron:{name:'鉄の薬',cost:0,type:'skl',arch:'chougou',token:1,ex:1,text:()=>`盾${7+potV()}`,play:()=>potion('iron')},
+  tk_ether:{name:'霊薬',cost:0,type:'skl',arch:'chougou',token:1,ex:1,text:()=>`エネルギー+1。1枚引く`,play:()=>potion('ether')},
+  // 調合
+  al_mix:{name:'調合',cost:1,type:'skl',arch:'chougou',v:[1,4],vp:[1,7],text:v=>`薬を${v[0]}つ作る。盾${v[1]}`,play:v=>{makePotion(v[0]);gainBlock(v[1])}},
+  al_dose:{name:'薬漬けの刃',cost:1,type:'atk',arch:'chougou',v:[7,2],vp:[9,3],text:v=>`${v[0]}＋この戦闘で使った薬1つにつき${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*(B.pots||0))):''}`,play:v=>hitEnemy(v[0]+v[1]*(B.pots||0))},
+  al_shelf:{name:'薬棚',cost:2,type:'skl',arch:'chougou',v:[2],vp:[3],text:v=>`薬を${v[0]}つ作る`,play:v=>makePotion(v[0])},
+  al_taste:{name:'味見',cost:1,costp:0,type:'skl',arch:'chougou',text:()=>`薬を1つ作り、1枚引く`,play:()=>{makePotion(1);drawCards(1)}},
+  al_spill:{name:'薬こぼし',cost:1,type:'atk',arch:'chougou',v:[5,3],vp:[7,4],text:v=>`${v[0]}＋手札の薬1つにつき${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*B.hand.filter(k=>POTIONS.includes(k)).length)):''}`,play:v=>hitEnemy(v[0]+v[1]*B.hand.filter(k=>POTIONS.includes(k)).length)},
+  al_still:{name:'蒸留',cost:1,type:'skl',arch:'chougou',v:[6],vp:[9],text:v=>`盾${v[0]}。手札に薬があれば盾2倍`,play:v=>gainBlock(B.hand.some(k=>POTIONS.includes(k))?v[0]*2:v[0])},
+  al_guild:{name:'錬金術師の組合',cost:1,costp:0,type:'pow',arch:'chougou',text:()=>`この挑戦のあいだ、デッキの調合カードと薬を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('chougou')},
+  al_cabinet:{name:'薬の陳列',cost:1,type:'skl',arch:'chougou',v:[1,4],vp:[2,4],text:v=>`薬を${v[0]}つ＋デッキの調合カード${v[1]}枚につき1つ作る（最大4）${cur('薬'+capN(v[0]+Math.floor(DN('chougou')/v[1]),4))}`,play:v=>makePotion(capN(v[0]+Math.floor(DN('chougou')/v[1]),4))},
+  al_vintage:{name:'熟成の薬',cost:1,type:'skl',arch:'chougou',v:[4,3],vp:[6,3],text:v=>`盾${v[0]}＋この挑戦で使った調合カード${v[1]}枚につき1${cur('盾'+(v[0]+Math.floor(GN('chougou')/v[1])))}`,play:v=>gainBlock(v[0]+Math.floor(GN('chougou')/v[1]))},
+  al_elixir:{name:'万能薬',cost:1,type:'skl',arch:'chougou',rare:1,ex:1,v:[12],vp:[16],text:v=>`HP+${v[0]}。薬を2つ作る（この戦闘で1回だけ）`,play:v=>{heal(v[0]);makePotion(2)}},
+  al_potent:{name:'強い薬',cost:1,costp:0,type:'pow',arch:'chougou',rare:1,text:()=>`この戦闘のあいだ、薬の効き目+3`,play:()=>{B.pw.potent=(B.pw.potent||0)+3}},
+  al_alembic:{name:'蒸留器',cost:2,costp:1,type:'pow',arch:'chougou',rare:1,text:()=>`この戦闘のあいだ、薬を使うたび敵に4ダメージ`,play:()=>{B.pw.alembic=(B.pw.alembic||0)+4}},
+  // 爆薬
+  al_plant:{name:'仕掛ける',cost:1,type:'skl',arch:'bakuyaku',v:[4,3],vp:[6,4],text:v=>`爆薬${v[0]}。盾${v[1]}`,play:v=>{addBomb(v[0]);gainBlock(v[1])}},
+  al_fuse:{name:'導火線',cost:1,type:'atk',arch:'bakuyaku',v:[4,2],vp:[6,3],text:v=>`${dmgTxt(v[0])}ダメージ。爆薬${v[1]}`,play:v=>{hitEnemy(v[0]);addBomb(v[1])}},
+  al_blast:{name:'起爆',cost:1,type:'atk',arch:'bakuyaku',v:[2],vp:[3],text:v=>`爆薬を全部爆発させ、爆薬1につき${v[0]}ダメージ${B?now(calcDmg((B.e.bomb||0)*(v[0]+(skillOn('e5a')?2:0)))):''}`,play:v=>detonate(v[0])},
+  al_powder:{name:'火薬袋',cost:0,type:'skl',arch:'bakuyaku',v:[2],vp:[3],text:v=>`爆薬${v[0]}`,play:v=>addBomb(v[0])},
+  al_bwall:{name:'爆風の盾',cost:1,type:'skl',arch:'bakuyaku',v:[5],vp:[8],text:v=>`盾${v[0]}＋爆薬1につき盾1${B?now('盾'+(v[0]+(B.e.bomb||0))):''}`,play:v=>gainBlock(v[0]+(B.e.bomb||0))},
+  al_cluster:{name:'散弾',cost:2,type:'atk',arch:'bakuyaku',v:[3],vp:[4],text:v=>`${dmgTxt(v[0])}ダメージを3回。当たるたび爆薬1`,play:v=>{for(let i=0;i<3;i++){hitEnemy(v[0]);addBomb(1)}}},
+  al_arsenal:{name:'火薬庫',cost:1,costp:0,type:'pow',arch:'bakuyaku',text:()=>`この挑戦のあいだ、デッキの爆薬カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('bakuyaku')},
+  al_stock:{name:'爆薬の山',cost:1,type:'skl',arch:'bakuyaku',v:[2,2],vp:[3,2],text:v=>`爆薬${v[0]}＋デッキの爆薬カード${v[1]}枚につき1${cur('爆薬'+(v[0]+Math.floor(DN('bakuyaku')/v[1])))}`,play:v=>addBomb(v[0]+Math.floor(DN('bakuyaku')/v[1]))},
+  al_veteran:{name:'熟練の発破',cost:1,type:'atk',arch:'bakuyaku',v:[3,2],vp:[5,2],text:v=>`${v[0]}＋この挑戦で使った爆薬カード${v[1]}枚につき1のダメージ。爆薬1${cur(calcDmg(v[0]+Math.floor(GN('bakuyaku')/v[1])))}`,play:v=>{hitEnemy(v[0]+Math.floor(GN('bakuyaku')/v[1]));addBomb(1)}},
+  al_chain:{name:'連鎖爆発',cost:2,type:'atk',arch:'bakuyaku',rare:1,v:[2],vp:[3],text:v=>`爆薬1につき${v[0]}ダメージ（爆薬は減らない）${B?now(calcDmg((B.e.bomb||0)*v[0])):''}`,play:v=>hitEnemy((B.e.bomb||0)*v[0])},
+  al_bigbang:{name:'大爆発',cost:3,costp:2,type:'atk',arch:'bakuyaku',rare:1,text:()=>`爆薬を2倍にしてから全部爆発させる（爆薬1につき3ダメージ）`,play:()=>{B.e.bomb=(B.e.bomb||0)*2;detonate(3)}},
+  al_timer:{name:'時限装置',cost:1,costp:0,type:'pow',arch:'bakuyaku',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに爆薬3`,play:()=>{B.pw.timer=(B.pw.timer||0)+3}},
+  // 変成
+  al_trans:{name:'変成',cost:1,type:'skl',arch:'hensei',v:[1,6],vp:[2,7],text:v=>`手札のほかのカード${v[0]}枚を、ランダムなカードに変える（この戦闘だけ・コスト-1）。盾${v[1]}`,play:v=>{transform(v[0]);gainBlock(v[1])}},
+  al_lead:{name:'鉛を金に',cost:1,type:'atk',arch:'hensei',v:[7,2],vp:[9,3],text:v=>`${v[0]}＋この戦闘で変成した回数×${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*(B.trans||0))):''}`,play:v=>hitEnemy(v[0]+v[1]*(B.trans||0))},
+  al_flux:{name:'流転',cost:0,type:'skl',arch:'hensei',v:[1,1],vp:[1,2],text:v=>`手札のほかのカード${v[0]}枚を変える。${v[1]}枚引く`,play:v=>{transform(v[0]);drawCards(v[1])}},
+  al_mirror:{name:'写し身',cost:1,costp:0,type:'skl',arch:'hensei',text:()=>`手札のほかのカード1枚を写して、手札に加える（この戦闘だけ）`,play:()=>{const o=B.hand.filter(k=>k!=='al_mirror');if(o.length){const k=o[rnd(o.length)];addToHand(k);fx('player',`写し身：${CARDS[k].name}`,'sp')}}},
+  al_shift:{name:'形を変える盾',cost:1,type:'skl',arch:'hensei',v:[5,1],vp:[8,2],text:v=>`盾${v[0]}＋変成した回数1につき盾${v[1]}${B?now('盾'+(v[0]+v[1]*(B.trans||0))):''}`,play:v=>gainBlock(v[0]+v[1]*(B.trans||0))},
+  al_essence:{name:'精髄',cost:1,type:'atk',arch:'hensei',v:[7],vp:[10],text:v=>`${dmgTxt(v[0])}ダメージ。手札のほかのカードを1枚変える`,play:v=>{hitEnemy(v[0]);transform(1)}},
+  al_lab:{name:'錬成の工房',cost:1,costp:0,type:'pow',arch:'hensei',text:()=>`この挑戦のあいだ、デッキの変成カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('hensei')},
+  al_formula:{name:'錬成式',cost:1,type:'skl',arch:'hensei',v:[1,4],vp:[2,4],text:v=>`手札のカード${v[0]}枚＋デッキの変成カード${v[1]}枚につき1枚を変える。1枚引く${cur((v[0]+Math.floor(DN('hensei')/v[1]))+'枚')}`,play:v=>{transform(v[0]+Math.floor(DN('hensei')/v[1]));drawCards(1)}},
+  al_chimera:{name:'育つ合成獣',cost:1,type:'atk',arch:'hensei',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った変成カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('hensei')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('hensei')/v[1]))},
+  al_stone:{name:'賢者の石',cost:2,costp:1,type:'skl',arch:'hensei',rare:1,text:()=>`手札のほかのカードを全部、ランダムなレアに変える`,play:()=>transform(99,true)},
+  al_homun:{name:'ホムンクルス',cost:1,costp:0,type:'pow',arch:'hensei',rare:1,text:()=>`この戦闘のあいだ、カードを変成するたび盾3`,play:()=>{B.pw.homun=(B.pw.homun||0)+3}},
+  al_gold:{name:'黄金の雨',cost:2,type:'atk',arch:'hensei',rare:1,v:[3],vp:[4],text:v=>`変成した回数×${v[0]}のダメージ${B?now(calcDmg((B.trans||0)*v[0])):''}`,play:v=>hitEnemy((B.trans||0)*v[0])},
+
+  // ── 狩人 基本 ──
+  hu_shot:{name:'射撃',cost:1,type:'atk',arch:'basic',ch:'hunter',v:[6],vp:[9],text:v=>`${dmgTxt(v[0])}ダメージ`,play:v=>hitEnemy(v[0])},
+  hu_dodge:{name:'身をかわす',cost:1,type:'skl',arch:'basic',ch:'hunter',v:[5],vp:[8],text:v=>`盾${v[0]}`,play:v=>gainBlock(v[0])},
+  hu_aim:{name:'狙いを定める',cost:1,type:'skl',arch:'basic',ch:'hunter',v:[2,3],vp:[3,5],text:v=>`印${v[0]}。盾${v[1]}`,play:v=>{addMark(v[0]);gainBlock(v[1])}},
+  tk_arrow:{name:'矢',cost:0,type:'atk',arch:'rensha',token:1,ex:1,text:()=>`${dmgTxt(arrowV())}ダメージ${skillOn('a5a')?'を2回':''}`,play:()=>{for(let i=0;i<(skillOn('a5a')?2:1);i++)hitEnemy(arrowV())}},
+  // 印
+  hu_mark:{name:'印をつける',cost:1,type:'skl',arch:'shirushi',v:[3,1],vp:[5,1],text:v=>`印${v[0]}。${v[1]}枚引く`,play:v=>{addMark(v[0]);drawCards(v[1])}},
+  hu_pierce:{name:'貫く矢',cost:1,type:'atk',arch:'shirushi',v:[5,1],vp:[7,2],text:v=>`${dmgTxt(v[0])}ダメージ。印${v[1]}`,play:v=>{hitEnemy(v[0]);addMark(v[1])}},
+  hu_hunt:{name:'狩りの一撃',cost:2,type:'atk',arch:'shirushi',v:[8],vp:[11],text:v=>`${dmgTxt(v[0])}ダメージ。印の上乗せがもう1回乗る`,play:v=>hitEnemy(v[0]+(B.e.mark||0))},
+  hu_track:{name:'追跡',cost:0,type:'skl',arch:'shirushi',v:[1,1],vp:[2,1],text:v=>`印${v[0]}。${v[1]}枚引く`,play:v=>{addMark(v[0]);drawCards(v[1])}},
+  hu_cover:{name:'身を潜める',cost:1,type:'skl',arch:'shirushi',v:[5],vp:[8],text:v=>`盾${v[0]}＋印1につき盾1${B?now('盾'+(v[0]+(B.e.mark||0))):''}`,play:v=>gainBlock(v[0]+(B.e.mark||0))},
+  hu_volley:{name:'一斉射撃',cost:1,type:'atk',arch:'shirushi',v:[2],vp:[3],text:v=>`${dmgTxt(v[0])}ダメージを3回`,play:v=>{for(let i=0;i<3;i++)hitEnemy(v[0])}},
+  hu_lodge:{name:'狩人の小屋',cost:1,costp:0,type:'pow',arch:'shirushi',text:()=>`この挑戦のあいだ、デッキの印カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('shirushi')},
+  hu_pack:{name:'群れの狩り',cost:1,type:'skl',arch:'shirushi',v:[2,2],vp:[3,2],text:v=>`印${v[0]}＋デッキの印カード${v[1]}枚につき1${cur('印'+(v[0]+Math.floor(DN('shirushi')/v[1])))}`,play:v=>addMark(v[0]+Math.floor(DN('shirushi')/v[1]))},
+  hu_skill:{name:'狩りの腕',cost:1,type:'atk',arch:'shirushi',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った印カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('shirushi')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('shirushi')/v[1]))},
+  hu_eye:{name:'狩人の眼',cost:1,costp:0,type:'skl',arch:'shirushi',rare:1,text:()=>`敵の印を2倍にする`,play:()=>addMark(B.e.mark||0)},
+  hu_execute:{name:'とどめの矢',cost:2,type:'atk',arch:'shirushi',rare:1,v:[3],vp:[4],text:v=>`印1につき${v[0]}ダメージ。印は消える${B?now(calcDmg((B.e.mark||0)*v[0])):''}`,play:v=>{const m=B.e.mark||0;B.e.mark=0;B.markUsed=true;hitEnemy(m*v[0])}},
+  hu_eagle:{name:'鷹の目',cost:1,costp:0,type:'pow',arch:'shirushi',rare:1,text:()=>`この戦闘のあいだ、攻撃カードを使うたび印1`,play:()=>{B.pw.eagle=(B.pw.eagle||0)+1}},
+  // 罠
+  hu_snare:{name:'くくり罠',cost:1,type:'skl',arch:'wana',v:[5,4],vp:[8,6],text:v=>`罠${v[0]}（敵が次に攻撃してきたとき、そのダメージを返す）。盾${v[1]}`,play:v=>{setTrap(v[0]);gainBlock(v[1])}},
+  hu_pit:{name:'落とし穴罠',cost:1,type:'skl',arch:'wana',v:[10],vp:[14],text:v=>`罠${v[0]}`,play:v=>setTrap(v[0])},
+  hu_spikes:{name:'杭の罠',cost:2,type:'skl',arch:'wana',v:[8,8],vp:[11,11],text:v=>`罠${v[0]}。盾${v[1]}`,play:v=>{setTrap(v[0]);gainBlock(v[1])}},
+  hu_bait:{name:'囮',cost:0,type:'skl',arch:'wana',v:[3,3],vp:[5,4],text:v=>`盾${v[0]}。罠${v[1]}`,play:v=>{gainBlock(v[0]);setTrap(v[1])}},
+  hu_ambush:{name:'待ち伏せ',cost:1,type:'atk',arch:'wana',v:[4],vp:[6],text:v=>`${v[0]}＋仕掛けた罠の半分のダメージ${B?now(calcDmg(v[0]+Math.floor((B.p.trap||0)/2))):''}`,play:v=>hitEnemy(v[0]+Math.floor((B.p.trap||0)/2))},
+  hu_net:{name:'投げ網',cost:1,type:'skl',arch:'wana',v:[3,3],vp:[5,5],text:v=>`罠${v[0]}。敵の次の攻撃が${v[1]}少なくなる`,play:v=>{setTrap(v[0]);B.e.slow=(B.e.slow||0)+v[1];fx('enemy',`足止め ${v[1]}`,'sp')}},
+  hu_workshop:{name:'罠師の小屋',cost:1,costp:0,type:'pow',arch:'wana',text:()=>`この挑戦のあいだ、デッキの罠カード全部を強化+1（罠と盾が+1）`,play:()=>tribeBuff('wana')},
+  hu_field:{name:'罠の原',cost:1,type:'skl',arch:'wana',v:[4,2],vp:[6,2],text:v=>`罠${v[0]}＋デッキの罠カード${v[1]}枚につき1${cur('罠'+(v[0]+Math.floor(DN('wana')/v[1])))}`,play:v=>setTrap(v[0]+Math.floor(DN('wana')/v[1]))},
+  hu_trapper:{name:'罠の熟練',cost:1,type:'skl',arch:'wana',v:[4,2],vp:[6,2],text:v=>`罠${v[0]}＋この挑戦で使った罠カード${v[1]}枚につき1${cur('罠'+(v[0]+Math.floor(GN('wana')/v[1])))}`,play:v=>setTrap(v[0]+Math.floor(GN('wana')/v[1]))},
+  hu_minefield:{name:'地雷原',cost:2,costp:1,type:'pow',arch:'wana',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに罠6`,play:()=>{B.pw.minefield=(B.pw.minefield||0)+6}},
+  hu_reflex:{name:'仕返し',cost:1,costp:0,type:'skl',arch:'wana',rare:1,text:()=>`罠を2倍にする`,play:()=>{B.p.trap=(B.p.trap||0)*2;fx('player',`罠 ${B.p.trap}`,'sp')}},
+  hu_keep:{name:'残る罠',cost:1,costp:0,type:'pow',arch:'wana',rare:1,text:()=>`この戦闘のあいだ、罠が発動しても半分残る`,play:()=>{B.pw.keepTrap=1}},
+  // 連射
+  hu_quiver:{name:'矢筒',cost:1,type:'skl',arch:'rensha',v:[2],vp:[3],text:v=>`矢を${v[0]}本、手札に加える（矢は0コスト・${arrowV()}ダメージ）`,play:v=>addArrows(v[0])},
+  hu_rapid:{name:'速射',cost:1,type:'atk',arch:'rensha',v:[4,1],vp:[6,1],text:v=>`${dmgTxt(v[0])}ダメージ。矢を${v[1]}本`,play:v=>{hitEnemy(v[0]);addArrows(v[1])}},
+  hu_count:{name:'数の矢',cost:1,type:'atk',arch:'rensha',v:[2,3],vp:[4,4],text:v=>`${v[0]}＋このターン使った矢1本につき${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*(B.arrowsT||0))):''}`,play:v=>hitEnemy(v[0]+v[1]*(B.arrowsT||0))},
+  hu_nock:{name:'番える',cost:0,type:'skl',arch:'rensha',v:[1,2],vp:[2,2],text:v=>`矢を${v[0]}本。盾${v[1]}`,play:v=>{addArrows(v[0]);gainBlock(v[1])}},
+  hu_step:{name:'跳び退き',cost:1,type:'skl',arch:'rensha',v:[5,1],vp:[8,1],text:v=>`盾${v[0]}。矢を${v[1]}本`,play:v=>{gainBlock(v[0]);addArrows(v[1])}},
+  hu_rain:{name:'矢の雨',cost:2,type:'skl',arch:'rensha',v:[4],vp:[5],text:v=>`矢を${v[0]}本`,play:v=>addArrows(v[0])},
+  hu_fletcher:{name:'矢師',cost:1,costp:0,type:'pow',arch:'rensha',text:()=>`この挑戦のあいだ、デッキの連射カードと矢を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('rensha')},
+  hu_bundle:{name:'矢の束',cost:1,type:'skl',arch:'rensha',v:[1,3],vp:[2,3],text:v=>`矢を${v[0]}本＋デッキの連射カード${v[1]}枚につき1本（最大5本）${cur('矢'+capN(v[0]+Math.floor(DN('rensha')/v[1]),5))}`,play:v=>addArrows(capN(v[0]+Math.floor(DN('rensha')/v[1]),5))},
+  hu_marksman:{name:'名射手',cost:1,type:'atk',arch:'rensha',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った連射カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('rensha')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('rensha')/v[1]))},
+  hu_storm:{name:'矢の嵐',cost:2,costp:1,type:'skl',arch:'rensha',rare:1,text:()=>`矢を6本`,play:()=>addArrows(6)},
+  hu_sharp:{name:'鋭い鏃',cost:1,costp:0,type:'pow',arch:'rensha',rare:1,text:()=>`この戦闘のあいだ、矢のダメージ+2`,play:()=>{B.pw.sharp=(B.pw.sharp||0)+2}},
+  hu_endless:{name:'尽きぬ矢筒',cost:2,costp:1,type:'pow',arch:'rensha',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに矢を2本`,play:()=>{B.pw.endless=(B.pw.endless||0)+2}},
+
+  // ── 僧侶 基本 ──
+  pr_smite:{name:'打ち据える',cost:1,type:'atk',arch:'basic',ch:'priest',v:[6],vp:[9],text:v=>`${dmgTxt(v[0])}ダメージ`,play:v=>hitEnemy(v[0])},
+  pr_shield:{name:'守りの印',cost:1,type:'skl',arch:'basic',ch:'priest',v:[5],vp:[8],text:v=>`盾${v[0]}`,play:v=>gainBlock(v[0])},
+  pr_mend:{name:'手当て',cost:1,type:'skl',arch:'basic',ch:'priest',v:[4,1],vp:[6,2],text:v=>`HP+${v[0]}。祈り${v[1]}`,play:v=>{heal(v[0]);addPray(v[1])}},
+  // 祈り
+  pr_pray:{name:'祈る',cost:1,type:'skl',arch:'inori',v:[3,3],vp:[4,5],text:v=>`祈り${v[0]}。盾${v[1]}`,play:v=>{addPray(v[0]);gainBlock(v[1])}},
+  pr_hymn:{name:'賛美歌',cost:1,type:'skl',arch:'inori',v:[2,1],vp:[3,1],text:v=>`祈り${v[0]}。${v[1]}枚引く`,play:v=>{addPray(v[0]);drawCards(v[1])}},
+  pr_vow:{name:'誓いの一撃',cost:1,type:'atk',arch:'inori',v:[5,1],vp:[7,2],text:v=>`${dmgTxt(v[0])}ダメージ。祈り${v[1]}`,play:v=>{hitEnemy(v[0]);addPray(v[1])}},
+  pr_bell:{name:'鐘の音',cost:0,type:'skl',arch:'inori',v:[1],vp:[2],text:v=>`祈り${v[0]}`,play:v=>addPray(v[0])},
+  pr_devote:{name:'献身',cost:2,type:'skl',arch:'inori',v:[6],vp:[8],text:v=>`祈り${v[0]}`,play:v=>addPray(v[0])},
+  pr_grace:{name:'恩寵',cost:1,costp:0,type:'atk',arch:'inori',v:[2],vp:[2],text:v=>`${v[0]}＋祈りの値のダメージ（祈りは減らない）${B?now(calcDmg(v[0]+(B.p.pray||0))):''}`,play:v=>hitEnemy(v[0]+(B.p.pray||0))},
+  pr_temple:{name:'大聖堂',cost:1,costp:0,type:'pow',arch:'inori',text:()=>`この挑戦のあいだ、デッキの祈りカード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('inori')},
+  pr_choir:{name:'聖歌隊',cost:1,type:'skl',arch:'inori',v:[1,2],vp:[2,2],text:v=>`祈り${v[0]}＋デッキの祈りカード${v[1]}枚につき1${cur('祈り'+(v[0]+Math.floor(DN('inori')/v[1])))}`,play:v=>addPray(v[0]+Math.floor(DN('inori')/v[1]))},
+  pr_pilgrim:{name:'巡礼',cost:1,type:'skl',arch:'inori',v:[2,4],vp:[3,4],text:v=>`祈り${v[0]}＋この挑戦で使った祈りカード${v[1]}枚につき1（最大6）${cur('祈り'+capN(v[0]+Math.floor(GN('inori')/v[1]),6))}`,play:v=>addPray(capN(v[0]+Math.floor(GN('inori')/v[1]),6))},
+  pr_miracle:{name:'奇跡',cost:2,costp:1,type:'skl',arch:'inori',rare:1,text:()=>`すぐに奇跡を起こす（祈りは減らない）`,play:()=>miracle()},
+  pr_saint:{name:'聖人',cost:1,costp:0,type:'pow',arch:'inori',rare:1,text:()=>`この戦闘のあいだ、奇跡のダメージ+10`,play:()=>{B.pw.saint=(B.pw.saint||0)+10}},
+  pr_faith:{name:'篤い信仰',cost:1,costp:0,type:'pow',arch:'inori',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに祈り2`,play:()=>{B.pw.faith=(B.pw.faith||0)+2}},
+  // 聖光
+  pr_light:{name:'光の矢',cost:1,type:'atk',arch:'seikou',v:[5,2],vp:[7,3],text:v=>`${dmgTxt(v[0])}ダメージ。HP+${v[1]}`,play:v=>{hitEnemy(v[0]);heal(v[1])}},
+  pr_bless:{name:'祝福',cost:1,type:'skl',arch:'seikou',v:[6],vp:[9],text:v=>`HP+${v[0]}`,play:v=>heal(v[0])},
+  pr_judge:{name:'裁きの光',cost:2,costp:1,type:'atk',arch:'seikou',text:()=>`この戦闘で回復した量のダメージ${B?now(calcDmg(B.healed||0)):''}`,play:()=>hitEnemy(B.healed||0)},
+  pr_halo:{name:'光輪',cost:1,type:'skl',arch:'seikou',v:[4,3],vp:[6,4],text:v=>`盾${v[0]}。HP+${v[1]}`,play:v=>{gainBlock(v[0]);heal(v[1])}},
+  pr_radiant:{name:'輝き',cost:0,type:'atk',arch:'seikou',v:[2,2],vp:[3,3],text:v=>`${dmgTxt(v[0])}ダメージ。HP+${v[1]}`,play:v=>{hitEnemy(v[0]);heal(v[1])}},
+  pr_sacr:{name:'自己犠牲',cost:1,type:'atk',arch:'seikou',v:[11,3],vp:[15,3],text:v=>`HPを${v[1]}失い、${dmgTxt(v[0])}ダメージ`,play:v=>{loseHP(v[1]);hitEnemy(v[0])}},
+  pr_sanct:{name:'聖域',cost:1,costp:0,type:'pow',arch:'seikou',text:()=>`この挑戦のあいだ、デッキの聖光カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('seikou')},
+  pr_aura:{name:'光の衣',cost:1,type:'skl',arch:'seikou',v:[3,2],vp:[5,2],text:v=>`HP+${v[0]}＋デッキの聖光カード${v[1]}枚につき1。盾4${cur('HP+'+(v[0]+Math.floor(DN('seikou')/v[1])))}`,play:v=>{heal(v[0]+Math.floor(DN('seikou')/v[1]));gainBlock(4)}},
+  pr_dawn:{name:'夜明け',cost:1,type:'atk',arch:'seikou',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った聖光カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('seikou')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('seikou')/v[1]))},
+  pr_holy:{name:'聖なる光',cost:1,costp:0,type:'pow',arch:'seikou',rare:1,text:()=>`この戦闘のあいだ、HPが回復するたび敵に3ダメージ`,play:()=>{B.pw.holy=(B.pw.holy||0)+3}},
+  pr_resur:{name:'再生',cost:2,costp:1,type:'pow',arch:'seikou',rare:1,text:()=>`この戦闘のあいだ、ターンの始めにHP+4`,play:()=>{B.pw.resur=(B.pw.resur||0)+4}},
+  pr_overflow:{name:'溢れる光',cost:1,type:'skl',arch:'seikou',rare:1,v:[10],vp:[14],text:v=>`HP+${v[0]}。最大HPを超えた分は盾になる`,play:v=>heal(v[0],true)},
+  // 加護
+  pr_ward:{name:'加護',cost:2,costp:1,type:'skl',arch:'kago',v:[1,0],vp:[1,4],text:v=>`加護${v[0]}（敵の攻撃1回のダメージを0にする）${v[1]?`。盾${v[1]}`:''}`,play:v=>{addWard(v[0]);if(v[1])gainBlock(v[1])}},
+  pr_purify:{name:'浄化',cost:1,type:'skl',arch:'kago',v:[6],vp:[9],text:v=>`毒と弱体を消し、盾${v[0]}＋消した値1につき盾1`,play:v=>gainBlock(v[0]+cleanse())},
+  pr_guard:{name:'守護の祈り',cost:1,type:'atk',arch:'kago',v:[6,5],vp:[8,7],text:v=>`盾${v[0]}。${dmgTxt(v[1])}ダメージ（加護があれば2倍）`,play:v=>{gainBlock(v[0]);hitEnemy((B.p.ward||0)>0?v[1]*2:v[1])}},
+  pr_rebuke:{name:'戒め',cost:1,type:'atk',arch:'kago',v:[8,6],vp:[11,8],text:v=>`${v[0]}＋加護1つにつき${v[1]}のダメージ${B?now(calcDmg(v[0]+v[1]*(B.p.ward||0))):''}`,play:v=>hitEnemy(v[0]+v[1]*(B.p.ward||0))},
+  pr_amulet:{name:'お守り',cost:0,type:'skl',arch:'kago',v:[3],vp:[5],text:v=>`盾${v[0]}。手札か山札の呪いを1枚消す`,play:v=>{gainBlock(v[0]);removeCurse(1)}},
+  pr_bulwark:{name:'聖なる壁',cost:2,type:'skl',arch:'kago',v:[12],vp:[16],text:v=>`盾${v[0]}`,play:v=>gainBlock(v[0])},
+  pr_order:{name:'騎士団',cost:1,costp:0,type:'pow',arch:'kago',text:()=>`この挑戦のあいだ、デッキの加護カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('kago')},
+  pr_shrine:{name:'祠',cost:1,type:'skl',arch:'kago',v:[4,1],vp:[6,1],text:v=>`盾${v[0]}＋デッキの加護カード${v[1]}枚につき1${cur('盾'+(v[0]+Math.floor(DN('kago')/v[1])))}`,play:v=>gainBlock(v[0]+Math.floor(DN('kago')/v[1]))},
+  pr_ages:{name:'積年の守り',cost:1,type:'skl',arch:'kago',v:[4,2],vp:[6,2],text:v=>`盾${v[0]}＋この挑戦で使った加護カード${v[1]}枚につき1${cur('盾'+(v[0]+Math.floor(GN('kago')/v[1])))}`,play:v=>gainBlock(v[0]+Math.floor(GN('kago')/v[1]))},
+  pr_angel:{name:'天使の翼',cost:2,costp:1,type:'skl',arch:'kago',rare:1,ex:1,text:()=>`加護2（この戦闘で1回だけ）`,play:()=>addWard(2)},
+  pr_retri:{name:'神罰',cost:1,costp:0,type:'pow',arch:'kago',rare:1,text:()=>`この戦闘のあいだ、加護で攻撃を防ぐたび敵に8ダメージ`,play:()=>{B.pw.retri=(B.pw.retri||0)+8}},
+  pr_sanctu:{name:'不可侵',cost:2,costp:1,type:'pow',arch:'kago',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに盾5、毒と弱体を消す`,play:()=>{B.pw.sanctu=(B.pw.sanctu||0)+5}},
+});
+Object.assign(CH,{
+  alch:{name:'錬金術師',img:'alch',hp:62,types:['chougou','bakuyaku','hensei'],starter:['al_flask','al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_coat','al_brew','al_brew'],
+    sub:'薬・爆薬・変成の3つの型',unlock:()=>meta.clears>=1,lockText:'どれかのキャラで1回踏破すると使える',
+    deckAdd:[['c3a','al_elixir'],['c3b','al_potent'],['e3a','al_chain'],['e3b','al_bigbang'],['h3a','al_stone'],['h3b','al_gold']]},
+  hunter:{name:'狩人',img:'hunter',hp:64,types:['shirushi','wana','rensha'],starter:['hu_shot','hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_aim'],
+    sub:'印・罠・連射の3つの型',unlock:()=>meta.runs>=2,lockText:'2回挑戦すると使える',
+    deckAdd:[['m3a','hu_eye'],['m3b','hu_execute'],['w3a','hu_minefield'],['w3b','hu_reflex'],['a3a','hu_storm'],['a3b','hu_endless']]},
+  priest:{name:'僧侶',img:'priest',hp:66,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
+    sub:'祈り・聖光・加護の3つの型',unlock:()=>meta.runs>=3,lockText:'3回挑戦すると使える',
+    deckAdd:[['p3a','pr_miracle'],['p3b','pr_saint'],['l3a','pr_holy'],['l3b','pr_resur'],['g3a','pr_angel'],['g3b','pr_retri']]},
+});
+Object.assign(TRIAL,{
+  chougou:['al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_brew','al_mix','al_mix','al_dose','al_shelf','al_taste','al_spill','al_still','al_potent'],
+  bakuyaku:['al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_brew','al_plant','al_plant','al_fuse','al_blast','al_blast','al_powder','al_bwall','al_timer'],
+  hensei:['al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_brew','al_trans','al_trans','al_lead','al_flux','al_shift','al_essence','al_mirror','al_homun'],
+  shirushi:['hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_mark','hu_mark','hu_pierce','hu_hunt','hu_track','hu_cover','hu_volley','hu_eagle'],
+  wana:['hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_snare','hu_snare','hu_pit','hu_spikes','hu_bait','hu_ambush','hu_net','hu_keep'],
+  rensha:['hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_quiver','hu_quiver','hu_rapid','hu_count','hu_nock','hu_step','hu_rain','hu_sharp'],
+  inori:['pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_mend','pr_pray','pr_pray','pr_hymn','pr_vow','pr_bell','pr_devote','pr_grace','pr_faith'],
+  seikou:['pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_mend','pr_light','pr_light','pr_bless','pr_judge','pr_halo','pr_radiant','pr_sacr','pr_holy'],
+  kago:['pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_mend','pr_ward','pr_purify','pr_guard','pr_guard','pr_rebuke','pr_rebuke','pr_amulet','pr_retri'],
+});
+// 新しいキャラの記録と、はじめから持っているカード（型ごとにコモン4枚）
+const START_NEWCH={
+  alch:['al_mix','al_dose','al_shelf','al_taste','al_plant','al_fuse','al_blast','al_powder','al_trans','al_lead','al_flux','al_mirror'],
+  hunter:['hu_mark','hu_pierce','hu_hunt','hu_track','hu_snare','hu_pit','hu_spikes','hu_bait','hu_quiver','hu_rapid','hu_count','hu_nock'],
+  priest:['pr_pray','pr_hymn','pr_vow','pr_bell','pr_light','pr_bless','pr_judge','pr_halo','pr_ward','pr_purify','pr_guard','pr_rebuke'],
+};
+function ensureNewChars(){
+  meta.newChInit=meta.newChInit||{};
+  Object.keys(CH).forEach(k=>{if(!meta.chs[k])meta.chs[k]={sp:1,depthMax:0,depthSel:0}});
+  Object.keys(START_NEWCH).forEach(k=>{if(!meta.newChInit[k]){START_NEWCH[k].forEach(id=>meta.owned[id]=meta.owned[id]||1);meta.newChInit[k]=1}});
+  if(!CH[meta.ch])meta.ch='warrior';
+  saveMeta();
+}
+ensureNewChars();
+
 
 /* ===== 装備（武器・盾・頭・足に1つずつ。挑戦の中で拾って付け替える） ===== */
 const SLOT={weapon:{name:'武器',icon:'i_sword'},shield:{name:'盾',icon:'i_shield'},head:{name:'頭',icon:'i_helm'},feet:{name:'足',icon:'i_boot'}};
@@ -1365,7 +1622,7 @@ const NODE={
 // up：強化の見た目を指定するとき true/false（省略するとコレクションの状態どおり）
 function cardHTML(id,extra='',up=null){
   const c=CARDS[id],a=ARCH[c.arch],U=up==null?isUp(id):up;
-  const cost=U&&c.costp!=null?c.costp:c.cost;
+  let cost=U&&c.costp!=null?c.costp:c.cost;if(B&&B.cheap&&B.cheap[id])cost=Math.max(0,cost-1);
   const icon=a.icon||(c.type==='atk'?'i_sword':'i_shield');
   const tag=c.pair?c.pair.map(p=>ARCH[p].name).join('×'):a.name;
   const G=run&&run.deck&&run.deck.includes(id)&&isGold(id);
@@ -1430,7 +1687,7 @@ function showTitle(){
   const sv=loadSave();
   app.innerHTML=`<div class="title"><div class="titleBg"></div>
     <h1>札の迷宮</h1>
-    <div class="dim">試作版 ─ 2人のキャラ・3つの型・3層の迷宮</div>
+    <div class="dim">試作版 ─ 5人のキャラ・それぞれ3つの型・3層の迷宮</div>
     <div class="hero"><img class="px" src="${IMG[CH[meta.ch].img]}" style="width:112px"><img class="px" src="${IMG.eye}" style="width:150px"></div>
     <div class="chars">${Object.keys(CH).map(k=>`<button class="charBtn ${meta.ch===k?'on':''} ${chUnlocked(k)?'':'locked'}" data-ch="${k}" ${chUnlocked(k)?'':'disabled'}><img class="px" src="${IMG[CH[k].img]}"><b>${CH[k].name}</b><small>${chUnlocked(k)?CH[k].sub:CH[k].lockText}</small></button>`).join('')}</div>
     <div class="archs">${typesOf().map(k=>`<div class="panel" style="box-shadow:inset 0 0 0 2px ${ARCH[k].color}"><b style="color:${ARCH[k].color}">${ARCH[k].name}</b>${ARCH[k].open?'<small class="newType">深度で解放</small>':''}<br>${ARCH[k].desc}</div>`).join('')}${(CH[meta.ch].extra||[]).filter(t=>!typeOpen(t)).map(()=>`<div class="panel lockedType"><b>？？？</b><br>深度${2}が解放されると、4つ目の型が使えるようになる</div>`).join('')}</div>
@@ -1470,7 +1727,7 @@ function startRun(mode){
   const trial=mode!=='normal';
   const depth=depthOf();
   const C=CH[meta.ch];
-  const mx=C.hp+['t1a','b1a','f1b','r1b','d1b','s1b'].filter(skillOn).length*6-(depth>=6?8:0);
+  const mx=C.hp+['t1a','b1a','f1b','r1b','d1b','s1b','c1b','e1b','h1b','m1b','w1b','a1b','p1b','l1b','g1b'].filter(skillOn).length*6-(depth>=6?8:0);
   run={mode,ch:meta.ch,depth,equip:{},deck:(trial?TRIAL[mode]:C.starter).slice(),hp:mx,max:mx,gold:0,layer:0,map:genMap(0),pos:null,path:[],turns:0,rooms:0,pending:null,last:null};
   C.deckAdd.forEach(([sk,id])=>{if(skillOn(sk))run.deck.push(id)});
   run.items=['reroll'];
@@ -2186,7 +2443,7 @@ function showEvent(){
 
 /* ===== パック開封所（ラン後に魔石でパックを買う） ===== */
 const META_PACK_PRICE=30;
-const typePool=t=>Object.keys(CARDS).filter(k=>!['basic','curse'].includes(CARDS[k].arch)&&archsOf(k).includes(t));
+const typePool=t=>Object.keys(CARDS).filter(k=>!CARDS[k].token&&!['basic','curse'].includes(CARDS[k].arch)&&archsOf(k).includes(t));
 const upCost=id=>CARDS[id].rare?8:CARDS[id].arch==='basic'?3:4;
 function rollMetaPack(type){
   const pool=typePool(type),commons=pool.filter(k=>!CARDS[k].rare),rares=pool.filter(k=>CARDS[k].rare);
@@ -2270,14 +2527,14 @@ function renderMetaPack(){
 /* ===== コレクション・強化 ===== */
 function showCollection(msg=''){
   const groups=[['basic','基本'],...typesOf().map(t=>[t,ARCH[t].name]),['bridge','橋渡し'],['meikyu','迷宮の札（迷宮の宝箱でだけ見つかる）'],['abyss','深淵の札（深度5以上の強敵・ボスのパックにだけ混ざる）']];
-  const ids=Object.keys(CARDS).filter(k=>CARDS[k].arch!=='curse'&&(chOf(k)===meta.ch||chOf(k)==='any')&&(CARDS[k].pair||typeOpen(CARDS[k].arch)));
+  const ids=Object.keys(CARDS).filter(k=>!CARDS[k].token&&CARDS[k].arch!=='curse'&&(chOf(k)===meta.ch||chOf(k)==='any')&&(CARDS[k].pair||typeOpen(CARDS[k].arch)));
   const owned=ids.filter(k=>CARDS[k].arch==='basic'||meta.owned[k]).length;
   app.innerHTML=`${metaBar()}
     <div class="room" style="padding-top:12px">
       <div class="msg">${CH[meta.ch].name}のコレクション ${owned}/${ids.length}</div>
       <div class="dim">かけらでカードを強化すると、次の挑戦から強化版（＋）が出てくる。</div>
       ${msg?`<div class="msg" style="font-size:14px">${msg}</div>`:''}
-      ${groups.map(([g,name])=>`<div class="colGroup"><h3 style="color:${ARCH[g].color}">${name}</h3><div class="deckGrid">${ids.filter(k=>CARDS[k].arch===g).map(id=>{
+      ${groups.filter(([g])=>ids.some(k=>CARDS[k].arch===g)).map(([g,name])=>`<div class="colGroup"><h3 style="color:${ARCH[g].color}">${name}</h3><div class="deckGrid">${ids.filter(k=>CARDS[k].arch===g).map(id=>{
         const have=g==='basic'||meta.owned[id];
         if(!have)return `<div class="wrap"><div class="card back unknown" style="--ac:${ARCH[g].color}"></div><div class="colInfo dim">？？？${CARDS[id].rare?'（レア）':''}</div></div>`;
         const up=isUp(id),cost=upCost(id);
@@ -2360,6 +2617,72 @@ Object.assign(TREE,{
     {cost:2,a:{id:'s3a',name:'王の伝授',text:'挑戦の始めに「使い魔の王」をデッキに入れる'},b:{id:'s3b',name:'竜の伝授',text:'挑戦の始めに「竜の召喚」をデッキに入れる'}},
     {cost:3,a:{id:'s4a',name:'王の継承',text:'戦闘の始めから「使い魔の王」が発動している'},b:{id:'s4b',name:'大所帯',text:'使い魔を12体まで呼べる（ふだんは8体）'}},
     {cost:4,a:{id:'s5a',name:'総攻撃の号令',text:'ターン終了時の使い魔の攻撃が2回になる'},b:{id:'s5b',name:'魂の絆',text:'使い魔を呼ぶたび、1体につき敵に4ダメージ'}},
+  ],
+});
+// 錬金術師・狩人・僧侶のツリー
+Object.assign(TREE,{
+  chougou:[
+    {cost:1,a:{id:'c1a',name:'薬箱',text:'戦闘の始めに、薬を1つ作る'},b:{id:'c1b',name:'丈夫な体',text:'最大HP+6'}},
+    {cost:2,a:{id:'c2a',name:'薬の心得',text:'薬の効き目+2'},b:{id:'c2b',name:'飲み干す',text:'薬を使うたび盾2'}},
+    {cost:2,a:{id:'c3a',name:'万能薬の伝授',text:'挑戦の始めに「万能薬」をデッキに入れる'},b:{id:'c3b',name:'強い薬の伝授',text:'挑戦の始めに「強い薬」をデッキに入れる'}},
+    {cost:3,a:{id:'c4a',name:'蒸留器の継承',text:'戦闘の始めから「蒸留器」が発動している'},b:{id:'c4b',name:'調合の手際',text:'毎ターンの始めに、薬を1つ作る'}},
+    {cost:4,a:{id:'c5a',name:'秘薬',text:'薬が2回発動する'},b:{id:'c5b',name:'薬の嵐',text:'薬を使うたび1枚引く'}},
+  ],
+  bakuyaku:[
+    {cost:1,a:{id:'e1a',name:'下準備',text:'戦闘の始めに、敵に爆薬4'},b:{id:'e1b',name:'厚い前掛け',text:'最大HP+6'}},
+    {cost:2,a:{id:'e2a',name:'火薬の心得',text:'爆薬を仕掛けるたび、さらに+1'},b:{id:'e2b',name:'爆風よけ',text:'起爆するたび盾5'}},
+    {cost:2,a:{id:'e3a',name:'連鎖の伝授',text:'挑戦の始めに「連鎖爆発」をデッキに入れる'},b:{id:'e3b',name:'大爆発の伝授',text:'挑戦の始めに「大爆発」をデッキに入れる'}},
+    {cost:3,a:{id:'e4a',name:'時限の継承',text:'戦闘の始めから「時限装置」が発動している'},b:{id:'e4b',name:'誘爆',text:'起爆しても、爆薬が半分残る'}},
+    {cost:4,a:{id:'e5a',name:'大発破',text:'起爆のダメージが、爆薬1につき+2'},b:{id:'e5b',name:'自動起爆',text:'ターン終了時、爆薬が15以上なら起爆する（爆薬1につき3）'}},
+  ],
+  hensei:[
+    {cost:1,a:{id:'h1a',name:'錬成の構え',text:'戦闘の最初のターン、2枚多く引く'},b:{id:'h1b',name:'錬金の体',text:'最大HP+6'}},
+    {cost:2,a:{id:'h2a',name:'等価交換',text:'変成するたび盾2'},b:{id:'h2b',name:'良質変成',text:'変成でレアが出やすい（4分の1→半分）'}},
+    {cost:2,a:{id:'h3a',name:'賢者の石の伝授',text:'挑戦の始めに「賢者の石」をデッキに入れる'},b:{id:'h3b',name:'黄金の伝授',text:'挑戦の始めに「黄金の雨」をデッキに入れる'}},
+    {cost:3,a:{id:'h4a',name:'ホムンクルスの継承',text:'戦闘の始めから「ホムンクルス」が発動している'},b:{id:'h4b',name:'自動変成',text:'毎ターンの始めに、手札を1枚変成する'}},
+    {cost:4,a:{id:'h5a',name:'変成の衝撃',text:'変成するたび、敵に3ダメージ'},b:{id:'h5b',name:'錬金の悟り',text:'この戦闘で5回以上変成していたら、毎ターンのエネルギー+1'}},
+  ],
+  shirushi:[
+    {cost:1,a:{id:'m1a',name:'先手の印',text:'戦闘の始めに、敵に印3'},b:{id:'m1b',name:'狩人の脚',text:'最大HP+6'}},
+    {cost:2,a:{id:'m2a',name:'急所狙い',text:'印のある敵への攻撃ダメージ+2'},b:{id:'m2b',name:'見切りの目',text:'印をつけるたび盾1'}},
+    {cost:2,a:{id:'m3a',name:'狩人の眼の伝授',text:'挑戦の始めに「狩人の眼」をデッキに入れる'},b:{id:'m3b',name:'とどめの伝授',text:'挑戦の始めに「とどめの矢」をデッキに入れる'}},
+    {cost:3,a:{id:'m4a',name:'鷹の目の継承',text:'戦闘の始めから「鷹の目」が発動している'},b:{id:'m4b',name:'消えない印',text:'印が減らなくなる'}},
+    {cost:4,a:{id:'m5a',name:'必中',text:'印の上乗せが2倍になる'},b:{id:'m5b',name:'穿つ矢',text:'印の上乗せが、1枚のカードのすべての当たりに乗る'}},
+  ],
+  wana:[
+    {cost:1,a:{id:'w1a',name:'仕掛け済み',text:'戦闘の始めに罠6'},b:{id:'w1b',name:'森の暮らし',text:'最大HP+6'}},
+    {cost:2,a:{id:'w2a',name:'罠の心得',text:'罠を仕掛けるたび、さらに+2'},b:{id:'w2b',name:'身代わり人形',text:'罠が発動するたび盾5'}},
+    {cost:2,a:{id:'w3a',name:'地雷原の伝授',text:'挑戦の始めに「地雷原」をデッキに入れる'},b:{id:'w3b',name:'仕返しの伝授',text:'挑戦の始めに「仕返し」をデッキに入れる'}},
+    {cost:3,a:{id:'w4a',name:'残る罠の継承',text:'戦闘の始めから「残る罠」が発動している'},b:{id:'w4b',name:'足払い',text:'罠が発動すると、その攻撃のダメージが3減る'}},
+    {cost:4,a:{id:'w5a',name:'罠の巣',text:'罠が発動したときのダメージが2倍'},b:{id:'w5b',name:'罠の達人',text:'ターン終了時、罠の半分のダメージを敵に与える'}},
+  ],
+  rensha:[
+    {cost:1,a:{id:'a1a',name:'速射の構え',text:'戦闘の始めに、矢を2本'},b:{id:'a1b',name:'旅の鍛錬',text:'最大HP+6'}},
+    {cost:2,a:{id:'a2a',name:'鏃研ぎ',text:'矢のダメージ+1'},b:{id:'a2b',name:'軽業',text:'矢を使うたび盾1'}},
+    {cost:2,a:{id:'a3a',name:'矢の嵐の伝授',text:'挑戦の始めに「矢の嵐」をデッキに入れる'},b:{id:'a3b',name:'矢筒の伝授',text:'挑戦の始めに「尽きぬ矢筒」をデッキに入れる'}},
+    {cost:3,a:{id:'a4a',name:'鏃の継承',text:'戦闘の始めから「鋭い鏃」が発動している'},b:{id:'a4b',name:'矢継ぎ早',text:'1ターンに矢を5本使うと、エネルギー+1'}},
+    {cost:4,a:{id:'a5a',name:'二の矢',text:'矢が2回当たる'},b:{id:'a5b',name:'矢の補充',text:'毎ターンの始めに、矢を1本'}},
+  ],
+  inori:[
+    {cost:1,a:{id:'p1a',name:'朝の祈り',text:'戦闘の始めに祈り3'},b:{id:'p1b',name:'清い体',text:'最大HP+6'}},
+    {cost:2,a:{id:'p2a',name:'祈りの心得',text:'祈りを得るたび、さらに+1'},b:{id:'p2b',name:'静かな心',text:'祈りを得るたび盾1'}},
+    {cost:2,a:{id:'p3a',name:'奇跡の伝授',text:'挑戦の始めに「奇跡」をデッキに入れる'},b:{id:'p3b',name:'聖人の伝授',text:'挑戦の始めに「聖人」をデッキに入れる'}},
+    {cost:3,a:{id:'p4a',name:'信仰の継承',text:'戦闘の始めから「篤い信仰」が発動している'},b:{id:'p4b',name:'近い奇跡',text:'奇跡に必要な祈りが10→7'}},
+    {cost:4,a:{id:'p5a',name:'大奇跡',text:'奇跡のダメージが2倍'},b:{id:'p5b',name:'恵みの奇跡',text:'奇跡のとき、エネルギー+1と2枚引く'}},
+  ],
+  seikou:[
+    {cost:1,a:{id:'l1a',name:'光の守り',text:'戦闘の始めに盾6'},b:{id:'l1b',name:'光の器',text:'最大HP+6'}},
+    {cost:2,a:{id:'l2a',name:'癒しの手',text:'戦闘中の回復が+2'},b:{id:'l2b',name:'光の反射',text:'戦闘中にHPが回復するたび、敵に2ダメージ'}},
+    {cost:2,a:{id:'l3a',name:'聖なる光の伝授',text:'挑戦の始めに「聖なる光」をデッキに入れる'},b:{id:'l3b',name:'再生の伝授',text:'挑戦の始めに「再生」をデッキに入れる'}},
+    {cost:3,a:{id:'l4a',name:'再生の継承',text:'戦闘の始めから「再生」が発動している'},b:{id:'l4b',name:'溢れる恵み',text:'最大HPを超える回復は盾になる'}},
+    {cost:4,a:{id:'l5a',name:'太陽の化身',text:'攻撃のダメージ+（この戦闘で回復した量の10分の1）'},b:{id:'l5b',name:'不滅',text:'戦闘に勝つとHP+8'}},
+  ],
+  kago:[
+    {cost:1,a:{id:'g1a',name:'守りの初手',text:'戦闘の始めに加護1'},b:{id:'g1b',name:'堅い体',text:'最大HP+6'}},
+    {cost:2,a:{id:'g2a',name:'鉄の信仰',text:'カードで得る盾が+1'},b:{id:'g2b',name:'清めの体',text:'毒と弱体を受けるとき、1少なくなる'}},
+    {cost:2,a:{id:'g3a',name:'翼の伝授',text:'挑戦の始めに「天使の翼」をデッキに入れる'},b:{id:'g3b',name:'神罰の伝授',text:'挑戦の始めに「神罰」をデッキに入れる'}},
+    {cost:3,a:{id:'g4a',name:'不可侵の継承',text:'戦闘の始めから「不可侵」が発動している'},b:{id:'g4b',name:'堅い加護',text:'加護で攻撃を防ぐたび盾4'}},
+    {cost:4,a:{id:'g5a',name:'聖域の守り',text:'ターンが変わっても、盾が半分残る'},b:{id:'g5b',name:'神の盾',text:'3ターンごとに加護1'}},
   ],
 });
 const TREE_TYPES_ALL=Object.keys(TREE);
@@ -2475,6 +2798,15 @@ function startBattle(key,kind){
   if(skillOn('d4a'))B.pw.plague=1;
   if(skillOn('s4a'))B.pw.famking=1;
   if(skillOn('s2b'))B.p.famA=1;
+  if(skillOn('c4a'))B.pw.alembic=4;
+  if(skillOn('e4a'))B.pw.timer=3;
+  if(skillOn('h4a'))B.pw.homun=3;
+  if(skillOn('m4a'))B.pw.eagle=1;
+  if(skillOn('w4a'))B.pw.keepTrap=1;
+  if(skillOn('a4a'))B.pw.sharp=2;
+  if(skillOn('p4a'))B.pw.faith=2;
+  if(skillOn('l4a'))B.pw.resur=4;
+  if(skillOn('g4a'))B.pw.sanctu=5;
   if(dOn(7))B.draw.splice(rnd(B.draw.length+1),0,'curse');
   renderBattle();
   startTurn();
@@ -2550,6 +2882,11 @@ function updateBattle(){
   if(B.pw.seishin)pc.push(`<span class="chip pw">精神統一${B.pw.seishin>1?'×'+B.pw.seishin:''}</span>`);
   if(B.pw.kiwami)pc.push(`<span class="chip pw">詠唱の極み${B.pw.kiwami>1?'×'+B.pw.kiwami:''}</span>`);
   if(p.poison)pc.push(`<span class="chip burn">毒 ${p.poison}</span>`);
+  if(p.trap)pc.push(`<span class="chip red">罠 ${p.trap}</span>`);
+  if(p.ward)pc.push(`<span class="chip ice">加護 ${p.ward}</span>`);
+  if(run.ch==='priest')pc.push(`<span class="chip ki">祈り ${p.pray||0}/${prayNeed()}</span>`);
+  {const PWN={potent:'強い薬',alembic:'蒸留器',timer:'時限装置',homun:'ホムンクルス',eagle:'鷹の目',keepTrap:'残る罠',minefield:'地雷原',sharp:'鋭い鏃',endless:'尽きぬ矢筒',saint:'聖人',faith:'篤い信仰',holy:'聖なる光',resur:'再生',retri:'神罰',sanctu:'不可侵'};
+   Object.keys(PWN).forEach(k=>{if(B.pw[k])pc.push(`<span class="chip pw">${PWN[k]}</span>`)})}
   if(p.fam)pc.push(`<span class="chip fam">使い魔 ${p.fam}（1体${3+(p.famA||0)}）</span>`);
   if(B.pw.famking)pc.push(`<span class="chip pw">使い魔の王${B.pw.famking>1?'×'+B.pw.famking:''}</span>`);
   if(B.pw.plague)pc.push(`<span class="chip pw">疫病の刃${B.pw.plague>1?'×'+B.pw.plague:''}</span>`);
@@ -2567,6 +2904,9 @@ function updateBattle(){
   const ec=[];
   if(e.block)ec.push(`<span class="chip blk">盾 ${e.block}</span>`);
   if(e.str)ec.push(`<span class="chip red">攻撃力 +${e.str}</span>`);
+  if(e.bomb)ec.push(`<span class="chip burn">爆薬 ${e.bomb}</span>`);
+  if(e.mark)ec.push(`<span class="chip red">印 ${e.mark}</span>`);
+  if(e.slow)ec.push(`<span class="chip ice">足止め ${e.slow}</span>`);
   if(e.poison)ec.push(`<span class="chip psn">毒 ${e.poison}</span>`);
   if(e.burn)ec.push(`<span class="chip burn">やけど ${e.burn}</span>`);
   if(e.frost)ec.push(`<span class="chip ice">冷気 ${e.frost}</span>`);
@@ -2624,14 +2964,72 @@ function drawCards(n){
 }
 function hitEnemy(base){
   if(B.inCard&&B.bonus)base+=B.bonus;
+  if(B.inCard&&B.curAtk&&(B.e.mark||0)>0&&(!B.markUsed||skillOn('m5b'))){base+=B.e.mark*(skillOn('m5a')?2:1);B.markUsed=true}
   const e=B.e;let d=calcDmg(base);
   const ab=Math.min(e.block,d);e.block-=ab;d-=ab;e.hp=Math.max(0,e.hp-d);
   if(d>0){fx('enemy',`-${d}`,'dmg');SFX.hit();anim('#ef .spr','shake')}
   else{fx('enemy','防がれた','blk');SFX.block()}
   return d;
 }
-function gainBlock(n){if(B.inCard&&skillOn('t2a'))n+=1;if(B.inCard&&B.bonus)n+=B.bonus;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
+function gainBlock(n){if(B.inCard&&(skillOn('t2a')||skillOn('g2a')))n+=1;if(B.inCard&&B.bonus)n+=B.bonus;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
 function addBurn(n,raw){if(!raw&&skillOn('f5a'))n+=1;if(n<=0)return;B.e.burn=(B.e.burn||0)+n;fx('enemy',`やけど+${n}`,'burn');SFX.hit()}
+// ── 錬金術師・狩人・僧侶の仕組み ──
+function addToHand(id){if(B.hand.length>=10)B.discard.push(id);else B.hand.push(id)}
+function makePotion(n){for(let i=0;i<n;i++)addToHand(POTIONS[rnd(POTIONS.length)]);if(n>0)fx('player',`薬+${n}`,'sp')}
+function potion(k){
+  const p=potV();
+  for(let t=0;t<(skillOn('c5a')?2:1);t++){
+    if(k==='heal')heal(5+p);else if(k==='fire')hitEnemy(7+p);else if(k==='iron')gainBlock(7+p);else{B.p.energy++;drawCards(1)}
+  }
+  B.pots=(B.pots||0)+1;
+  if(B.pw.alembic){B.e.hp=Math.max(0,B.e.hp-B.pw.alembic);setTimeout(()=>fx('enemy',`蒸留器 -${B.pw.alembic}`,'dmg'),100)}
+  if(skillOn('c2b'))gainBlock(2);
+  if(skillOn('c5b'))drawCards(1);
+}
+function addBomb(n){if(n<=0)return;if(skillOn('e2a'))n+=1;B.e.bomb=(B.e.bomb||0)+n;fx('enemy',`爆薬+${n}`,'burn');SFX.tear()}
+function detonate(per){
+  const b=B.e.bomb||0,d=b*(per+(skillOn('e5a')?2:0));
+  B.e.bomb=skillOn('e4b')?Math.floor(b/2):0;
+  if(b)fx('enemy','ドカン！','burn');
+  hitEnemy(d);
+  if(skillOn('e2b'))gainBlock(5);
+}
+// 手札のほかのカードを、このキャラのランダムなカードに変える（この戦闘だけ）
+function transform(n,rareOnly){
+  const pool=POOL(),rares=pool.filter(k=>CARDS[k].rare),commons=pool.filter(k=>!CARDS[k].rare);
+  const idx=shuffle(B.hand.map((_,i)=>i)).slice(0,n);
+  idx.forEach(i=>{
+    const pr=rareOnly||Math.random()<(skillOn('h2b')?.5:.25),src=pr&&rares.length?rares:commons;
+    B.hand[i]=src[rnd(src.length)];B.trans=(B.trans||0)+1;B.cheap=B.cheap||{};B.cheap[B.hand[i]]=1;
+    if(B.pw.homun)gainBlock(B.pw.homun);
+    if(skillOn('h2a'))gainBlock(2);
+    if(skillOn('h5a')){B.e.hp=Math.max(0,B.e.hp-3)}
+  });
+  if(idx.length)fx('player',`変成 ${idx.length}枚`,'sp');
+}
+function addMark(n){if(n<=0)return;if(skillOn('m2b'))gainBlock(1);B.e.mark=(B.e.mark||0)+n;fx('enemy',`印+${n}`,'sp')}
+function setTrap(n){if(B.inCard&&B.bonus)n+=B.bonus;if(skillOn('w2a'))n+=2;if(n<=0)return;B.p.trap=(B.p.trap||0)+n;fx('player',`罠+${n}`,'sp')}
+function addArrows(n){for(let i=0;i<n;i++)addToHand('tk_arrow');if(n>0)fx('player',`矢+${n}`,'sp')}
+function addPray(n){
+  if(n<=0)return;if(skillOn('p2a'))n+=1;if(skillOn('p2b'))gainBlock(1);
+  B.p.pray=(B.p.pray||0)+n;fx('player',`祈り+${n}`,'ki');
+  while(B.p.pray>=prayNeed()){B.p.pray-=prayNeed();miracle()}
+}
+function miracle(){
+  const d=(15+(B.pw.saint||0))*(skillOn('p5a')?2:1);
+  B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`奇跡 -${d}`,'sp');SFX.rare();anim('#ef .spr','shake');
+  heal(6);
+  if(skillOn('p5b')){B.p.energy++;drawCards(2)}
+  B.miracles=(B.miracles||0)+1;
+}
+function addWard(n){B.p.ward=(B.p.ward||0)+n;fx('player',`加護+${n}`,'sp')}
+function cleanse(){const v=(B.p.poison||0)+(B.p.weak||0);B.p.poison=0;B.p.weak=0;if(v)fx('player','浄化','heal');return v}
+function removeCurse(n){
+  for(let i=0;i<n;i++){
+    let j=B.hand.indexOf('curse');if(j>=0){B.hand.splice(j,1);fx('player','呪いを消した','sp');continue}
+    j=B.draw.indexOf('curse');if(j>=0){B.draw.splice(j,1);fx('player','呪いを消した','sp')}
+  }
+}
 function addPoison(n){if(n>0&&skillOn('d5a'))n+=1;if(n<=0)return;B.e.poison=(B.e.poison||0)+n;fx('enemy',`毒+${n}`,'psn');SFX.tear()}
 const famMax=()=>skillOn('s4b')?12:8;
 function summon(n){const f=Math.min(famMax(),(B.p.fam||0)+n),g=f-(B.p.fam||0);B.p.fam=f;fx('player',g>0?`使い魔+${g}`:'使い魔はもう呼べない','sp');SFX.ki();
@@ -2648,18 +3046,28 @@ function loseHP(n){
 }
 // 不死身：1戦闘に1回、HP0をHP1で耐える
 function guardDeath(){if(run.hp<=0&&B&&skillOn('b4b')&&!B.undying){run.hp=1;B.undying=true;fx('player','不死身！','sp')}}
-function heal(n){if(n<=0)return;run.hp=Math.min(run.max,run.hp+n);fx('player',`+${n}`,'heal')}
+function heal(n,over){
+  if(n<=0)return;
+  if(B&&skillOn('l2a'))n+=2;
+  const room=run.max-run.hp;run.hp=Math.min(run.max,run.hp+n);fx('player',`+${n}`,'heal');
+  if(B){
+    B.healed=(B.healed||0)+n;
+    if((over||skillOn('l4b'))&&n>room)gainBlock(n-room);
+    const hd=(B.pw.holy||0)+(skillOn('l2b')?2:0);
+    if(hd){B.e.hp=Math.max(0,B.e.hp-hd);setTimeout(()=>fx('enemy',`聖光 -${hd}`,'dmg'),100)}
+  }
+}
 
 const playable=id=>{const c=CARDS[id];return !c.unplayable&&(!c.canPlay||c.canPlay())&&costOf(id)<=B.p.energy};
 function startTurn(){
-  const p=B.p;B.turn++;run.turns++;B.atk=0;B.lastCC=B.cc||0;B.cc=0;B.dbl=false;
-  p.block=B.pw.fortress?Math.floor(p.block/2):0;
+  const p=B.p;B.turn++;run.turns++;B.atk=0;B.arrowsT=0;B.lastCC=B.cc||0;B.cc=0;B.dbl=false;
+  p.block=(B.pw.fortress||skillOn('g5a'))?Math.floor(p.block/2):0;
   p.thorns=skillOn('t5b')?2:0;p.energy=3+p.nextE;p.nextE=0;B.noDraw=false;
   if(p.poison>0){run.hp=Math.max(0,run.hp-p.poison);fx('player',`毒 -${p.poison}`,'burn');SFX.hurt();p.poison--;guardDeath();if(run.hp<=0){updateBattle();checkEnd();return}}
   B.e.intent=B.e.moves[(B.e.mi+B.turn-1)%B.e.moves.length];
   const first=B.turn===1;
   drawCards(5+(first&&skillOn('k1b')?2:0)+(skillOn('k5b')?1:0)+(skillOn('b2b')&&run.hp<=run.max/2?1:0)
-    +(first&&skillOn('r1a')?2:0)+(skillOn('r4a')?1:0)+(B.pw.seishin||0)+(B.pw.lantern||0)+(first&&eq('tome')?2:0)+(eq('sage')?1:0));
+    +(first&&skillOn('r1a')?2:0)+(skillOn('r4a')?1:0)+(B.pw.seishin||0)+(B.pw.lantern||0)+(first&&skillOn('h1a')?2:0)+(first&&eq('tome')?2:0)+(eq('sage')?1:0));
   updateBattle();
   if(first){
     if(skillOn('k1a'))gainKi(1);
@@ -2669,6 +3077,14 @@ function startTurn(){
     if(skillOn('i1a'))addFrost(3);
     if(skillOn('i1b'))gainBlock(6);
     if(skillOn('d1a'))addPoison(3);
+    if(skillOn('c1a'))makePotion(1);
+    if(skillOn('e1a'))addBomb(4);
+    if(skillOn('m1a'))addMark(3);
+    if(skillOn('w1a'))setTrap(6);
+    if(skillOn('a1a'))addArrows(2);
+    if(skillOn('p1a'))addPray(3);
+    if(skillOn('l1a'))gainBlock(6);
+    if(skillOn('g1a'))addWard(1);
     if(skillOn('s1a'))summon(1);
     if(eq('woodshield'))gainBlock(5);
     if(eq('goddess'))gainBlock(15);
@@ -2683,6 +3099,17 @@ function startTurn(){
   if(skillOn('t4b'))gainBlock(3);
   if(B.pw.aegis)gainBlock(B.pw.aegis);
   if(B.pw.famking)summon(B.pw.famking);
+  if(skillOn('c4b'))makePotion(1);
+  if(B.pw.timer)addBomb(B.pw.timer);
+  if(skillOn('h4b'))transform(1);
+  if(skillOn('h5b')&&(B.trans||0)>=5){p.energy++;fx('player','錬金の悟り エネルギー+1','sp')}
+  if(B.pw.minefield)setTrap(B.pw.minefield);
+  if(B.pw.endless)addArrows(B.pw.endless);
+  if(skillOn('a5b'))addArrows(1);
+  if(B.pw.faith)addPray(B.pw.faith);
+  if(B.pw.resur)heal(B.pw.resur);
+  if(B.pw.sanctu){gainBlock(B.pw.sanctu);cleanse()}
+  if(skillOn('g5b')&&B.turn%3===0)addWard(1);
   if(skillOn('b5b')){loseHP(2);p.energy++}
   if(B.pw.meikyo)gainKi(B.pw.meikyo);
   updateBattle();
@@ -2700,6 +3127,7 @@ async function playCard(i){
   B.cc=(B.cc||0)+1;
   B.played=(B.played||0)+1;
   const echo=B.echo&&id!=='ab_echo';if(echo)B.echo=false;
+  B.curAtk=c.type==='atk';B.markUsed=false;
   B.inCard=true;B.bonus=BUFF(id);c.play(V(id));
   if(echo&&B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','合わせ鏡：2回発動','sp');c.play(V(id))}
   if(isGold(id)&&B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','金：2回発動','sp');c.play(V(id))}
@@ -2710,6 +3138,8 @@ async function playCard(i){
   B.inCard=false;B.bonus=0;
   if(c.type==='atk'&&skillOn('f2a'))addBurn(1);
   if(c.type==='atk'&&B.pw.plague)addPoison(B.pw.plague);
+  if(c.type==='atk'&&B.pw.eagle)addMark(B.pw.eagle);
+  if(id==='tk_arrow'){B.arrowsT=(B.arrowsT||0)+1;if(skillOn('a2b'))gainBlock(1);if(skillOn('a4b')&&B.arrowsT===5){B.p.energy++;fx('player','矢継ぎ早 エネルギー+1','sp')}}
   if(B.cc===5&&skillOn('r2a')){B.p.energy++;fx('player','エネルギー+1','sp')}
   if(B.pw.kiwami){B.e.hp=Math.max(0,B.e.hp-B.pw.kiwami);setTimeout(()=>fx('enemy',`極み -${B.pw.kiwami}`,'dmg'),100)}
   if(c.type==='atk'){B.atk=(B.atk||0)+1;if(skillOn('k2b')&&B.atk%3===0)gainKi(2)}
@@ -2722,9 +3152,22 @@ async function playCard(i){
   B.busy=false;updateBattle();
 }
 async function enemyHit(d,drain){
-  const p=B.p,fr=Math.min(d,B.e.frost||0);d-=fr;
+  const p=B.p;
+  if((p.trap||0)>0&&!B.trapFired){
+    B.trapFired=true;const t=p.trap*(skillOn('w5a')?2:1);
+    B.e.hp=Math.max(0,B.e.hp-t);fx('enemy',`罠 -${t}`,'dmg');SFX.hit();
+    if(skillOn('w2b'))gainBlock(5);
+    if(skillOn('w4b'))d=Math.max(0,d-3);
+    p.trap=B.pw.keepTrap?Math.floor(p.trap/2):0;
+  }
+  const fr=Math.min(d,B.e.frost||0);d-=fr;
   if(fr>0&&skillOn('i2b')){B.e.hp=Math.max(0,B.e.hp-fr);setTimeout(()=>fx('enemy',`霜返し -${fr}`,'ice'),120)}
   if(d>0&&eq('mirror')&&!B.mirrored){B.mirrored=true;d=Math.ceil(d/2);fx('player','鏡の盾','sp')}
+  if(d>0&&(p.ward||0)>0){
+    p.ward--;d=0;fx('player','加護で防いだ','sp');SFX.block();
+    if(B.pw.retri){B.e.hp=Math.max(0,B.e.hp-B.pw.retri);setTimeout(()=>fx('enemy',`神罰 -${B.pw.retri}`,'dmg'),120)}
+    if(skillOn('g4b'))gainBlock(4);
+  }
   if(eq('thornround')){B.e.hp=Math.max(0,B.e.hp-1);setTimeout(()=>fx('enemy','トゲ -1','dmg'),140)}
   let x=d;
   const ab=Math.min(p.block,x);p.block-=ab;x-=ab;
@@ -2735,7 +3178,7 @@ async function enemyHit(d,drain){
   updateBattle();await sleep(300);
 }
 async function enemyTurn(){
-  const e=B.e,m=e.intent;
+  const e=B.e,m=e.intent;B.trapFired=false;
   e.block=0;updateBattle();
   if(B.pw.inferno)addBurn(2*B.pw.inferno);
   if(e.poison>0){
@@ -2757,10 +3200,11 @@ async function enemyTurn(){
     e.frozen=false;fx('enemy','凍って動けない','ice');updateBattle();await sleep(450);
   }else await enemyAct(e,m);
   if(e.frost>0){e.frost=B.pw.perma?e.frost-1:Math.floor(e.frost/2);updateBattle()}
+  if(e.mark>0&&!skillOn('m4b')){e.mark--;updateBattle()}
 }
 async function enemyAct(e,m){
   anim('#ef .spr','lunge-l');await sleep(180);
-  const dd=m.d!=null?m.d+e.str:0;
+  const dd=m.d!=null?Math.max(0,m.d+e.str-(e.slow||0)):0;if(m.d!=null)e.slow=0;
   if(m.k==='atk'){
     for(let i=0;i<(m.n||1);i++){await enemyHit(dd,m.drain);if(run.hp<=0||e.hp<=0)break}
   }else if(m.k==='def'){
@@ -2772,10 +3216,10 @@ async function enemyAct(e,m){
   }else if(m.k==='buff'){
     e.str+=m.s;e.block+=m.b;fx('enemy',`攻撃力+${m.s}`,'sp');SFX.ki();updateBattle();await sleep(350);
   }else if(m.k==='poison'){
-    const pv=Math.max(0,m.p-(eq('ironhelm')?1:0));B.p.poison+=pv;fx('player',`毒+${pv}`,'burn');SFX.tear();updateBattle();await sleep(300);
+    const pv=Math.max(0,m.p-(eq('ironhelm')?1:0)-(skillOn('g2b')?1:0));B.p.poison+=pv;fx('player',`毒+${pv}`,'burn');SFX.tear();updateBattle();await sleep(300);
     await enemyHit(dd);
   }else if(m.k==='weak'){
-    const wv=Math.max(0,m.w-(eq('ironhelm')?1:0));B.p.weak+=wv;fx('player',`弱体+${wv}`,'sp');SFX.tear();updateBattle();await sleep(300);
+    const wv=Math.max(0,m.w-(eq('ironhelm')?1:0)-(skillOn('g2b')?1:0));B.p.weak+=wv;fx('player',`弱体+${wv}`,'sp');SFX.tear();updateBattle();await sleep(300);
     await enemyHit(dd);
   }else if(m.k==='heal'){
     e.hp=Math.min(e.max,e.hp+m.h);e.block+=m.b;fx('enemy',`+${m.h}`,'heal');SFX.block();updateBattle();await sleep(350);
@@ -2795,6 +3239,8 @@ async function endTurn(){
   if(skillOn('r2b')&&B.cc)gainBlock(B.cc);
   if(B.pw.furaku)gainBlock(6*B.pw.furaku);
   if(B.p.weak>0)B.p.weak--;
+  if(skillOn('w5b')&&(B.p.trap||0)>1){const d=Math.floor(B.p.trap/2);B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`罠の達人 -${d}`,'dmg');if(checkEnd())return}
+  if(skillOn('e5b')&&(B.e.bomb||0)>=15){detonate(3);updateBattle();if(checkEnd())return}
   if(B.p.fam&&skillOn('s2a'))gainBlock(B.p.fam);
   for(let k=0;k<(skillOn('s5a')?2:1)&&B.p.fam;k++){famStrike();updateBattle();if(checkEnd())return;await sleep(250)}
   if(skillOn('r5a')&&B.cc){const d=B.cc*2;B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`詠唱の嵐 -${d}`,'dmg');if(checkEnd())return}
@@ -2821,6 +3267,7 @@ async function win(){
   run.gold+=g;
   let hb='';if(skillOn('b2a')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+5);hb='・HP+5'}
   if(eq('leech')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+4);hb+='・吸命 HP+4'}
+  if(skillOn('l5b')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+8);hb+='・不滅 HP+8'}
   const {row,idx}=run.pos;run.map[row][idx].done=true;
   B=null;
   if(kind==='boss'){
