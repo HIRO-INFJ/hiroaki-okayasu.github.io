@@ -215,6 +215,7 @@ button small.sub{display:block;font-size:11px;font-weight:normal;color:#d8cde8}
 .spBox{font-size:15px}.spBox b,.stoneGain b.sp{color:#7fe08a;font-size:20px}
 .treeMsg{min-height:20px;color:#ff8a7a;font-weight:bold;font-size:13px}
 .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:960px}
+.tree.four{grid-template-columns:repeat(2,1fr)}
 .branch{border:3px solid #000;box-shadow:inset 0 0 0 2px var(--ac);background:var(--panel);padding:8px}
 .branch h3{color:var(--ac);font-size:16px;margin-bottom:6px}.branch h3 small{font-size:11px;color:var(--gold)}
 .tier{margin-top:8px}.tier.ougi{border-top:2px dashed #4a3d63;padding-top:6px}
@@ -224,7 +225,7 @@ button small.sub{display:block;font-size:11px;font-weight:normal;color:#d8cde8}
 .skill span{font-weight:normal;font-size:10.5px;line-height:1.35;color:#d8cde8}
 .skill.on{background:#3d5a2a;box-shadow:0 0 0 3px var(--ac),inset 0 0 0 2px #7fe08a}
 .skill.lock{opacity:.4}
-@media (max-width:760px){.tree{grid-template-columns:1fr}}
+@media (max-width:760px){.tree,.tree.four{grid-template-columns:1fr}}
 /* キャラ選び */
 .chars{display:flex;gap:10px;justify-content:center}
 .charBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;min-width:110px}
@@ -1045,7 +1046,7 @@ let B=null;     // 戦闘中
 let P=null;     // パック開封中
 const lost=()=>run.max-run.hp;
 const shisenOn=()=>!!(B&&B.pw.shisen&&run.hp<=run.max*(skillOn('b4a')?.7:.6));
-const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
+const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&base>0&&B.e.poison>0){if(skillOn('d2a'))d+=2;if(skillOn('d5b'))d+=Math.floor(B.e.poison/3)}if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
 const hatenPer=v=>v[0]+(skillOn('k3a')?2:0);
 const shatterPer=v=>v[0]+(skillOn('i5a')?2:0);
 const dmgTxt=base=>{const d=B?calcDmg(base):base;return d!==base?`<em>${d}</em>`:`${d}`};
@@ -1283,10 +1284,10 @@ const TRIAL={
 const CH={
   warrior:{name:'戦士',img:'warrior',hp:70,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
     sub:'気合・盾・血の3つの型',
-    deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi']]},
+    deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi'],['d3a','dk_double'],['d3b','dk_finish']]},
   mage:{name:'魔術師',img:'mage',hp:60,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
     sub:'やけど・冷気・連続詠唱の3つの型',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
-    deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami']]},
+    deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami'],['s3a','s_king'],['s3b','s_dragon']]},
 };
 const chUnlocked=k=>!CH[k].unlock||CH[k].unlock();
 
@@ -1469,7 +1470,7 @@ function startRun(mode){
   const trial=mode!=='normal';
   const depth=depthOf();
   const C=CH[meta.ch];
-  const mx=C.hp+['t1a','b1a','f1b','r1b'].filter(skillOn).length*6-(depth>=6?8:0);
+  const mx=C.hp+['t1a','b1a','f1b','r1b','d1b','s1b'].filter(skillOn).length*6-(depth>=6?8:0);
   run={mode,ch:meta.ch,depth,equip:{},deck:(trial?TRIAL[mode]:C.starter).slice(),hp:mx,max:mx,gold:0,layer:0,map:genMap(0),pos:null,path:[],turns:0,rooms:0,pending:null,last:null};
   C.deckAdd.forEach(([sk,id])=>{if(skillOn(sk))run.deck.push(id)});
   run.items=['reroll'];
@@ -2344,8 +2345,25 @@ Object.assign(TREE,{
     {cost:4,a:{id:'r5a',name:'詠唱の嵐',text:'ターン終了時、このターン使ったカード1枚につき敵に2ダメージ'},b:{id:'r5b',name:'二重詠唱',text:'毎ターン最初の攻撃カードが2回発動する'}},
   ],
 });
+// 深度2で開く型のツリー
+Object.assign(TREE,{
+  dokujin:[
+    {cost:1,a:{id:'d1a',name:'毒の下地',text:'戦闘の始めに、敵に毒3'},b:{id:'d1b',name:'身軽',text:'最大HP+6'}},
+    {cost:2,a:{id:'d2a',name:'弱みを突く',text:'毒のある敵への攻撃ダメージ+2'},b:{id:'d2b',name:'解毒の心得',text:'敵が毒で受けたダメージの半分だけ、盾を得る'}},
+    {cost:2,a:{id:'d3a',name:'巡りの伝授',text:'挑戦の始めに「毒の巡り」をデッキに入れる'},b:{id:'d3b',name:'致死の伝授',text:'挑戦の始めに「致死の一撃」をデッキに入れる'}},
+    {cost:3,a:{id:'d4a',name:'疫病の継承',text:'戦闘の始めから「疫病の刃」が発動している'},b:{id:'d4b',name:'消えない毒',text:'毒が減らなくなる'}},
+    {cost:4,a:{id:'d5a',name:'猛毒の化身',text:'毒を与えるたび、さらに+1'},b:{id:'d5b',name:'毒の牙',text:'攻撃のダメージに、敵の毒の値の3分の1を足す'}},
+  ],
+  shoukan:[
+    {cost:1,a:{id:'s1a',name:'呼び声',text:'戦闘の始めに、使い魔を1体呼ぶ'},b:{id:'s1b',name:'魔力の衣',text:'最大HP+6'}},
+    {cost:2,a:{id:'s2a',name:'群れの守り',text:'ターン終了時、使い魔1体につき盾1'},b:{id:'s2b',name:'鋭い爪',text:'戦闘の始めから、使い魔の攻撃+1'}},
+    {cost:2,a:{id:'s3a',name:'王の伝授',text:'挑戦の始めに「使い魔の王」をデッキに入れる'},b:{id:'s3b',name:'竜の伝授',text:'挑戦の始めに「竜の召喚」をデッキに入れる'}},
+    {cost:3,a:{id:'s4a',name:'王の継承',text:'戦闘の始めから「使い魔の王」が発動している'},b:{id:'s4b',name:'大所帯',text:'使い魔を12体まで呼べる（ふだんは8体）'}},
+    {cost:4,a:{id:'s5a',name:'総攻撃の号令',text:'ターン終了時の使い魔の攻撃が2回になる'},b:{id:'s5b',name:'魂の絆',text:'使い魔を呼ぶたび、1体につき敵に4ダメージ'}},
+  ],
+});
 const TREE_TYPES_ALL=Object.keys(TREE);
-const TT=()=>CH[meta.ch].types;
+const TT=()=>typesOf();
 function treeState(){
   if(!meta.tree)meta.tree={};
   TREE_TYPES_ALL.forEach(t=>{if(!meta.tree[t])meta.tree[t]=[null,null,null,null,null]});
@@ -2379,7 +2397,7 @@ function showTree(msg=''){
       <div class="dim">各段で2つから1つ選ぶ。4・5段目の「奥義」は1つの型だけ。振り直しは無料（もう一度押すと外れる）。</div>
       <div class="spBox">ポイント 残り <b>${spLeft()}</b> / 合計 ${cs().sp}</div><div class="dim" style="font-size:12px">ポイントはキャラごと。そのキャラで挑戦するとたまる</div>
       <div class="treeMsg">${msg}</div>
-      <div class="tree">${TT().map(t=>`
+      <div class="tree ${TT().length>3?'four':''}">${TT().map(t=>`
         <div class="branch" style="--ac:${ARCH[t].color}">
           <h3>${ARCH[t].name}${mt===t?' <small>（奥義の型）</small>':''}</h3>
           ${TREE[t].map((tier,i)=>{
@@ -2454,6 +2472,9 @@ function startBattle(key,kind){
   if(skillOn('t4a'))B.pw.fortress=1;
   if(skillOn('f4a'))B.pw.inferno=1;
   if(skillOn('i4a'))B.pw.perma=1;
+  if(skillOn('d4a'))B.pw.plague=1;
+  if(skillOn('s4a'))B.pw.famking=1;
+  if(skillOn('s2b'))B.p.famA=1;
   if(dOn(7))B.draw.splice(rnd(B.draw.length+1),0,'curse');
   renderBattle();
   startTurn();
@@ -2611,9 +2632,10 @@ function hitEnemy(base){
 }
 function gainBlock(n){if(B.inCard&&skillOn('t2a'))n+=1;if(B.inCard&&B.bonus)n+=B.bonus;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
 function addBurn(n,raw){if(!raw&&skillOn('f5a'))n+=1;if(n<=0)return;B.e.burn=(B.e.burn||0)+n;fx('enemy',`やけど+${n}`,'burn');SFX.hit()}
-function addPoison(n){if(n<=0)return;B.e.poison=(B.e.poison||0)+n;fx('enemy',`毒+${n}`,'psn');SFX.tear()}
-const FAM_MAX=8;
-function summon(n){const f=Math.min(FAM_MAX,(B.p.fam||0)+n),g=f-(B.p.fam||0);B.p.fam=f;fx('player',g>0?`使い魔+${g}`:'使い魔はもう呼べない','sp');SFX.ki()}
+function addPoison(n){if(n>0&&skillOn('d5a'))n+=1;if(n<=0)return;B.e.poison=(B.e.poison||0)+n;fx('enemy',`毒+${n}`,'psn');SFX.tear()}
+const famMax=()=>skillOn('s4b')?12:8;
+function summon(n){const f=Math.min(famMax(),(B.p.fam||0)+n),g=f-(B.p.fam||0);B.p.fam=f;fx('player',g>0?`使い魔+${g}`:'使い魔はもう呼べない','sp');SFX.ki();
+  if(g>0&&skillOn('s5b')){const d=4*g;B.e.hp=Math.max(0,B.e.hp-d);setTimeout(()=>fx('enemy',`魂の絆 -${d}`,'dmg'),120)}}
 function famUp(n){B.p.famA=(B.p.famA||0)+n;fx('player',`使い魔の攻撃+${n}`,'sp')}
 // 使い魔がそろって攻撃する（盾は無視）
 function famStrike(){const f=B.p.fam||0;if(!f)return;const d=f*(3+(B.p.famA||0));B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`使い魔 -${d}`,'dmg');SFX.hit();anim('#ef .spr','shake')}
@@ -2646,6 +2668,8 @@ function startTurn(){
     if(skillOn('f1a'))addBurn(4);
     if(skillOn('i1a'))addFrost(3);
     if(skillOn('i1b'))gainBlock(6);
+    if(skillOn('d1a'))addPoison(3);
+    if(skillOn('s1a'))summon(1);
     if(eq('woodshield'))gainBlock(5);
     if(eq('goddess'))gainBlock(15);
     if(eq('headband'))p.energy++;
@@ -2715,7 +2739,9 @@ async function enemyTurn(){
   e.block=0;updateBattle();
   if(B.pw.inferno)addBurn(2*B.pw.inferno);
   if(e.poison>0){
-    e.hp=Math.max(0,e.hp-e.poison);fx('enemy',`毒 -${e.poison}`,'psn');SFX.hit();anim('#ef .spr','shake');e.poison--;
+    e.hp=Math.max(0,e.hp-e.poison);fx('enemy',`毒 -${e.poison}`,'psn');SFX.hit();anim('#ef .spr','shake');
+    if(skillOn('d2b')&&e.poison>=2)gainBlock(Math.floor(e.poison/2));
+    if(!skillOn('d4b'))e.poison--;
     updateBattle();await sleep(320);
     if(e.hp<=0)return;
   }
@@ -2769,7 +2795,8 @@ async function endTurn(){
   if(skillOn('r2b')&&B.cc)gainBlock(B.cc);
   if(B.pw.furaku)gainBlock(6*B.pw.furaku);
   if(B.p.weak>0)B.p.weak--;
-  if(B.p.fam){famStrike();updateBattle();if(checkEnd())return;await sleep(250)}
+  if(B.p.fam&&skillOn('s2a'))gainBlock(B.p.fam);
+  for(let k=0;k<(skillOn('s5a')?2:1)&&B.p.fam;k++){famStrike();updateBattle();if(checkEnd())return;await sleep(250)}
   if(skillOn('r5a')&&B.cc){const d=B.cc*2;B.e.hp=Math.max(0,B.e.hp-d);fx('enemy',`詠唱の嵐 -${d}`,'dmg');if(checkEnd())return}
   B.discard.push(...B.hand);B.hand=[];
   updateBattle();await sleep(160);
