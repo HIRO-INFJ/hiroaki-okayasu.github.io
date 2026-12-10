@@ -125,6 +125,13 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .tile i.n2{color:#3d8a3a}.tile i.n3{color:#c43b3b}
 .tile.open:not(.got) i{position:static;font-size:26px}
 .tile.got i{left:5px;top:1px;right:auto;bottom:auto;font-size:15px}
+.mgGrid.floor{grid-template-columns:repeat(6,var(--fs));gap:5px;--fs:clamp(44px,12.5vw,60px)}
+.mgGrid.floor .tile{width:var(--fs);height:var(--fs);border-radius:8px}
+.mgGrid.floor .tile img{width:58%}
+.tile .flag{font-size:24px;color:#d24545;text-shadow:0 1px 0 #000}
+.tile.stone.flagged{background:linear-gradient(135deg,#9a8a7a,#6a5a4e)}
+.mgGrid.floor .tile.open:not(.got) i{font-size:24px}
+.tile i.n4,.tile i.n5{color:#7a2a8a}
 .mgLog{font-size:12px;line-height:1.5;color:#7fe08a;max-width:420px}
 .trophyHold{flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
 .packStage .dim{text-shadow:0 1px 3px #000}
@@ -1574,7 +1581,8 @@ function flip(i){
   renderPack();
 }
 function afterPack(){
-  const after=P.opts.after,eqo=P.opts.equip,tro=!!P.opts.trophy;P=null;
+  const after=P.opts.after,eqo=P.opts.equip,tro=!!P.opts.trophy,eqi=P.opts.eqItems;P=null;
+  if(eqi&&eqi.length){offerEquip({items:eqi,after,msg:'手に入れた装備 ─ 付け替えるか選ぼう'});return}
   if(eqo){offerEquip({rare:eqo==='rare',n:2,after,trophy:tro,msg:eqo==='rare'?'ボスの宝 ─ レア装備を1つ選ぼう':'強敵が装備を落とした ─ 1つ選ぼう'});return}
   if(after==='boss')nextLayer();
   else if(after==='shop'){run.pending={kind:'node'};save();showShop(true)}
@@ -1616,7 +1624,7 @@ function showEquip(opts){
         const old=run.equip[EQUIP[id].slot];
         return equipHTML(id,`<div class="now">${old?`いま：${EQUIP[old].name}（${EQUIP[old].text}）`:'いま：なし'}</div><button class="primary small" data-eq="${id}">${old?'付け替える':'装備する'}</button>`);
       }).join('')}</div></div></div>
-      <div class="packCtl"><div class="dim">武器・盾・頭・足に1つずつ付けられる。同じ場所の装備は付け替えになる</div><button id="eqSkip">装備しないで進む</button></div>
+      <div class="packCtl"><div class="dim">武器・盾・頭・足に1つずつ付けられる。同じ場所の装備は付け替えになる</div><button id="eqSkip">${opts.items.every(id=>run.equip[EQUIP[id].slot])?'いまの装備のままにする':'装備しないで進む'}</button></div>
     </div>`;
   bindTop();
   app.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{setEquip(b.dataset.eq);SFX.rare();afterEquip(opts,`「${EQUIP[b.dataset.eq].name}」を装備した`)});
@@ -1799,7 +1807,12 @@ function mgPrize(k){
 }
 function mgApply(p){
   if(p.k==='card'||p.k==='rare'){addCard(p.id);SFX.rare();save();return `「${CARDS[p.id].name}」を手に入れた`}
-  if(p.k==='equip'){setEquip(p.id);SFX.rare();save();return `「${EQUIP[p.id].name}」を装備した`}
+  if(p.k==='equip'){
+    const old=run.equip[EQUIP[p.id].slot];
+    if(!old){setEquip(p.id);SFX.rare();save();return `「${EQUIP[p.id].name}」を装備した`}
+    run.eqQueue=run.eqQueue||[];run.eqQueue.push(p.id);SFX.rare();save();
+    return `「${EQUIP[p.id].name}」を手に入れた（いまの${SLOT[EQUIP[p.id].slot].name}「${EQUIP[old].name}」と付け替えるかは、このあと選べる）`;
+  }
   if(p.k==='gold'){run.gold+=p.n;SFX.play();save();return `金貨+${p.n}`}
   if(p.k==='hp'){run.hp=Math.max(1,run.hp-p.n);SFX.tear();save();return `罠！ HP-${p.n}`}
   if(p.k==='cut'){
@@ -1817,6 +1830,10 @@ function mgScreen(title,grid,ctl){
   bindTop();
 }
 function mgEnd(G){
+  if(G.bonus){G.bonus=false;G.log.push('床をすべて開けた！ ごほうびにレア入りのパック');const q=run.eqQueue;run.eqQueue=null;
+    reward({msg:'罠の床をすべて開けた ─ レア入りパックから1枚',max:1,rare:1,after:'map',eqItems:q});return}
+  if(run.eqQueue&&run.eqQueue.length){const q=run.eqQueue;run.eqQueue=null;
+    offerEquip({items:q,after:'map',msg:'手に入れた装備 ─ 付け替えるか選ぼう'});return}
   const got=G.log.length?G.log.join(' ／ '):'何も起きなかった';
   finishNode(got.length>60?got.slice(0,60)+'…':got);
 }
@@ -1858,45 +1875,59 @@ function showMemory(turns,peekMs){
   setTimeout(()=>{G.up.clear();G.lock=false;G.note='2枚めくろう';draw()},peekMs);
 }
 
-// 罠の床（マインスイーパー風）：開けたマスの数字は、まわり8マスにある罠の数。宝のマスなら中身が手に入る
-function showFloor(steps,hint){
-  const N=4,cells=Array.from({length:N*N},()=>({open:false,p:null,trap:false}));
-  const G={cells,steps,log:[],placed:false,note:hint?'光っているマスは罠だと分かっている':'最初の1マスは必ず安全'};
+// 罠の床（マインスイーパー）：6×6。数字はまわり8マスにある罠の数。旗で罠に印をつけられる
+// 宝のマスを開けると中身が手に入る。罠を踏むと痛いが続けられる。安全なマスをすべて開けるとレア入りパック
+function showFloor(nTreasure,preFlag){
+  const N=6,NT=7,cells=Array.from({length:N*N},()=>({open:false,flag:false,p:null,trap:false}));
+  const G={cells,log:[],placed:false,flagMode:false,bonus:false,note:'どこか1マスを開けよう（最初のマスとまわりは必ず安全）'};
   const around=i=>{const x=i%N,y=(i/N)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y>=0&&Y<N)o.push(Y*N+X)}return o};
+  const count=i=>around(i).filter(j=>cells[j].trap).length;
   const place=first=>{
-    const free=shuffle([...Array(N*N).keys()].filter(i=>i!==first&&!around(first).includes(i)));
-    ['hp5','hp20','cut'].forEach(k=>{const c=cells[free.pop()];c.trap=true;c.p=mgPrize(k)});
-    ['card','equip','gold'].forEach(k=>{const c=cells[free.pop()];c.p=mgPrize(k)});
-    if(hint){const t=cells.findIndex(c=>c.trap&&c.p.n===20);cells[t].hint=true}
+    const safe=new Set([first,...around(first)]);
+    const free=shuffle([...Array(N*N).keys()].filter(i=>!safe.has(i)));
+    ['hp5','hp5','hp5','hp5','hp5','hp20','cut'].slice(0,NT).forEach(k=>{const c=cells[free.pop()];c.trap=true;c.p=mgPrize(k)});
+    // 宝は罠のすぐそば（まわりに罠が2つ以上あるマスを優先）に置く。最初に開くあたりには置かない
+    const spots=shuffle(free.filter(i=>!cells[i].trap)).sort((a,b)=>Math.min(count(b),3)-Math.min(count(a),3));
+    ['card','equip','gold','rare'].slice(0,nTreasure).forEach((k,n)=>{const c=cells[spots[n]];c.p=mgPrize(k==='rare'?(Math.random()<.5?'rare':'card'):k)});
+    if(preFlag)shuffle(cells.map((c,i)=>c.trap?i:-1).filter(i=>i>=0)).slice(0,preFlag).forEach(i=>{cells[i].flag=true;cells[i].known=true});
     G.placed=true;
   };
-  if(hint){place(-1);G.placed=true}
-  const count=i=>around(i).filter(j=>cells[j].trap).length;
-  const draw=()=>{
-    const over=G.steps<=0;
-    const grid=`<div class="mgGrid floor">${cells.map((c,i)=>{
-      if(!c.open)return `<div class="tile stone ${c.hint?'hint':''}" data-i="${i}">${c.hint?`<img src="${IMG.i_skull}">`:''}</div>`;
-      if(c.trap)return `<div class="tile up trap sprung">${tileFace(c.p)}</div>`;
-      const n=count(i);
-      return `<div class="tile open ${c.p?'got':''}">${c.p?tileFace(c.p):''}${n?`<i class="n${n}">${n}</i>`:''}</div>`}).join('')}</div>`;
-    mgScreen('罠の床 ─ 宝を探して進む',grid,`<div>${G.note}</div>
-      <div class="dim">数字は、まわり8マスにある罠の数（罠3つ・宝3つ）。宝のマス（札・装備・金貨）を開けると手に入る</div>
-      <div>残り <b>${Math.max(0,G.steps)}</b> 歩</div>
-      ${G.log.length?`<div class="mgLog">${G.log.join('<br>')}</div>`:''}
-      <button class="${over?'primary':''}" id="mgEnd">${over?'先へ進む':'ここでやめる'}</button>`);
-    $('#mgEnd').onclick=()=>mgEnd(G);
-    app.querySelectorAll('.tile.stone').forEach(el=>el.onclick=()=>step(+el.dataset.i));
+  const safeLeft=()=>cells.filter(c=>!c.trap&&!c.open).length;
+  const open=i=>{
+    const c=cells[i];if(c.open)return;c.open=true;c.flag=false;
+    if(c.p&&!c.trap)G.log.push(mgApply(c.p));
+    // 罠が0のマスは、まわりも安全なので自動で開く（宝のマスは自分で開ける）
+    if(!c.trap&&!count(i))around(i).forEach(j=>{if(!cells[j].open&&!cells[j].trap&&!cells[j].p)open(j)});
   };
+  const draw=()=>{
+    const done=G.placed&&!safeLeft();
+    const flags=cells.filter(c=>c.flag).length;
+    const grid=`<div class="mgGrid floor">${cells.map((c,i)=>{
+      if(!c.open)return `<div class="tile stone ${c.flag?'flagged':''}" data-i="${i}">${c.flag?'<b class="flag">⚑</b>':''}</div>`;
+      if(c.trap)return `<div class="tile up trap sprung"><img src="${IMG[c.p.ic]}"></div>`;
+      const n=count(i);
+      return `<div class="tile open ${c.p?'got':''}">${c.p?`<img src="${IMG[c.p.ic]}">`:''}${n?`<i class="n${n}">${n}</i>`:''}</div>`}).join('')}</div>`;
+    mgScreen('罠の床 ─ 罠をよけて宝を掘り当てる',grid,`<div>${G.note}</div>
+      <div class="dim">数字は、まわり8マスにある罠の数。罠 ${NT}つ（旗 ${flags}）・宝 ${nTreasure}つ。安全なマスをすべて開けるとレア入りパック</div>
+      <div class="row"><button id="flagBtn" class="${G.flagMode?'primary':''}">旗モード：${G.flagMode?'ON（タップで旗を立てる）':'OFF'}</button>
+      <button class="${done?'primary':''}" id="mgEnd">${done?'ごほうびを受け取る':'やめて先へ進む'}</button></div>
+      ${G.log.length?`<div class="mgLog">${G.log.join('<br>')}</div>`:''}`);
+    $('#mgEnd').onclick=()=>{G.bonus=done;mgEnd(G)};
+    $('#flagBtn').onclick=()=>{G.flagMode=!G.flagMode;draw()};
+    app.querySelectorAll('.tile.stone').forEach(el=>{
+      el.onclick=()=>step(+el.dataset.i);
+      el.oncontextmenu=ev=>{ev.preventDefault();toggleFlag(+el.dataset.i)};
+    });
+  };
+  const toggleFlag=i=>{if(!G.placed||cells[i].open)return;cells[i].flag=!cells[i].flag;SFX.play();draw()};
   const step=i=>{
-    if(G.steps<=0)return;
+    if(G.flagMode){toggleFlag(i);return}
+    const c=cells[i];if(c.flag)return;
     if(!G.placed)place(i);
-    const c=cells[i];c.open=true;G.steps--;SFX.flip();
-    if(c.trap){G.log.push(mgApply(c.p));G.note='罠を踏んだ！'}
-    else if(c.p){G.log.push(mgApply(c.p));G.note='宝を見つけた！'}
-    else G.note=count(i)?`まわりに罠が ${count(i)} つある`:'まわりに罠はない ─ まわりのマスが開いた';
-    // 罠が0のマスは、まわりも安全なので歩数を使わずに開く（宝があれば手に入る）
-    const flood=j=>{if(cells[j].trap||count(j))return;around(j).forEach(k=>{const d=cells[k];if(d.open||d.trap)return;d.open=true;if(d.p)G.log.push(mgApply(d.p));flood(k)})};
-    if(!c.trap)flood(i);
+    SFX.flip();
+    if(c.trap){c.open=true;G.log.push(mgApply(c.p));G.note='罠を踏んだ！ まだ続けられる'}
+    else{const before=G.log.length;open(i);G.note=G.log.length>before?'宝を見つけた！':count(i)?`まわりに罠が ${count(i)} つある`:'まわりに罠はない'}
+    if(!safeLeft())G.note='安全なマスをすべて開けた！';
     draw();
   };
   draw();
@@ -1907,9 +1938,9 @@ const GAMES=[
     {label:'じっくり見てから挑む',sub:'最初に5秒見える・3回だけ',do:()=>({game:()=>showMemory(3,5000)})},
     {label:'立ち去る',sub:'何もしない',do:()=>'石板に背を向けた。'},
   ]},
-  {title:'罠の床',text:'床石の下に、宝と罠が埋まっている。数字を手がかりに、宝だけを掘り当てたい。',choices:[
-    {label:'踏み込む',sub:'6歩まで進める',do:()=>({game:()=>showFloor(6,false)})},
-    {label:'慎重に進む',sub:'4歩だけ・いちばん痛い罠の場所が分かる',do:()=>({game:()=>showFloor(4,true)})},
+  {title:'罠の床',text:'床石の下に、宝と罠が埋まっている。開けたマスの数字は、まわりにある罠の数。数字を手がかりに罠をよけて、宝を掘り当てよう。',choices:[
+    {label:'踏み込む',sub:'宝4つ・罠6つ。いつでもやめられる',do:()=>({game:()=>showFloor(4,0)})},
+    {label:'慎重に進む',sub:'宝3つ・罠のうち2つに最初から旗',do:()=>({game:()=>showFloor(3,2)})},
     {label:'立ち去る',sub:'何もしない',do:()=>'遠回りすることにした。'},
   ]},
 ];
