@@ -111,6 +111,21 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .packScreen .msg{font-size:18px;font-weight:bold;color:var(--gold);text-shadow:0 2px 4px #000}
 .packHold{flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%}
 .packStage .pack{margin-bottom:6px}
+.mgGrid{display:grid;grid-template-columns:repeat(4,var(--ts));gap:8px;--ts:clamp(62px,18vw,100px)}
+.tile{position:relative;width:var(--ts);height:var(--ts);border-radius:10px;border:3px solid var(--ink);background:linear-gradient(135deg,#7a2f9e,#3e1a66);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden}
+.tile b{font-size:22px;color:var(--gold);text-shadow:2px 2px 0 #000}
+.tile.up,.tile.open{cursor:default;background:#f4e8cc;box-shadow:inset 0 0 0 3px #8a6a3a,0 3px 0 var(--ink)}
+.tile img{width:46%}
+.tile small{font-size:9px;color:#2b1d16;font-weight:bold;line-height:1.15;padding:0 2px}
+.tile.trap{background:#f0b8a8}.tile.got{box-shadow:inset 0 0 0 3px #3d9a4a,0 0 10px #7fe08a}.tile.sprung{filter:saturate(.7)}
+.tile.stone{background:linear-gradient(135deg,#8a7a6a,#5a4a3e);box-shadow:inset 0 0 0 3px #b8a690,0 3px 0 var(--ink)}
+.tile.stone:hover{filter:brightness(1.15)}.tile.stone.hint{background:linear-gradient(135deg,#b85a4a,#7a2a22)}
+.tile.open{background:#e6d6b4}
+.tile i{position:absolute;right:5px;bottom:2px;font-style:normal;font-weight:bold;font-size:20px;color:#2b5fb0}
+.tile i.n2{color:#3d8a3a}.tile i.n3{color:#c43b3b}
+.tile.open:not(.got) i{position:static;font-size:26px}
+.tile.got i{left:5px;top:1px;right:auto;bottom:auto;font-size:15px}
+.mgLog{font-size:12px;line-height:1.5;color:#7fe08a;max-width:420px}
 .trophyHold{flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
 .packStage .dim{text-shadow:0 1px 3px #000}
 .packCtl{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px;min-height:calc(var(--cw)*1.48 + 26px)}
@@ -1329,7 +1344,7 @@ function resume(sv){
 function pickType(r,layer){
   if(r===0)return 'battle';
   if(r===5)return 'rest';
-  const t=[['battle',40],['elite',r===1?0:16],['event',19],['shop',10],['treasure',15]];
+  const t=[['battle',35],['elite',r===1?0:16],['event',25],['shop',10],['treasure',15]];
   let x=Math.random()*t.reduce((a,b)=>a+b[1],0);
   for(const [k,w] of t){if((x-=w)<0)return k}
   return 'battle';
@@ -1659,54 +1674,193 @@ const EVENTS=[
   {title:'古い泉',text:'澄んだ水が湧いている。',choices:[
     {label:'飲む',sub:'HP+15',do:()=>{run.hp=Math.min(run.max,run.hp+15);return 'からだが軽くなった。HP+15'}},
     {label:'浴びる',sub:'最大HP+5',do:()=>{run.max+=5;run.hp+=5;return '力がみなぎる。最大HP+5'}},
+    {label:'金貨を投げ入れる',sub:'金貨-25 → 装備2つから1つ',do:()=>{if(run.gold<25)return '金貨が足りなかった。';run.gold-=25;return {equip:{msg:'泉の底で何かが光った ─ 装備を1つ選ぼう',n:2,after:'map'}}}},
   ]},
   {title:'血の祭壇',text:'祭壇が血を求めている。捧げれば、珍しい札が手に入るという。',choices:[
     {label:'血を捧げる',sub:'HP-8 → レア確定のパック',do:()=>{run.hp=Math.max(1,run.hp-8);return {reward:{msg:'祭壇が光った ─ 1枚選ぼう',max:1,rare:1,after:'map'}}}},
+    {label:'少しだけ捧げる',sub:'HP-3 → パックから1枚（レアは30%）',do:()=>{run.hp=Math.max(1,run.hp-3);return {reward:{msg:'祭壇がかすかに光った ─ 1枚選ぼう',max:1,rare:.3,after:'map'}}}},
     {label:'立ち去る',sub:'何もしない',do:()=>'何も起きなかった。'},
   ]},
   {title:'迷子の商人',text:'重い荷物を抱えた商人が、運ぶのを手伝ってほしいと言う。',choices:[
     {label:'手伝う',sub:'HP-6・金貨+45',do:()=>{run.hp=Math.max(1,run.hp-6);run.gold+=45;return 'お礼に金貨45枚をもらった。'}},
+    {label:'荷物をこっそり漁る',sub:'金貨+30。ただし半分の確率で見つかってHP-10',do:()=>{run.gold+=30;if(Math.random()<.5){run.hp=Math.max(1,run.hp-10);return '金貨30枚を手にしたが、見つかって殴られた。HP-10'}return 'こっそり金貨30枚を手に入れた。'}},
     {label:'断る',sub:'何もしない',do:()=>'商人は肩を落として去っていった。'},
   ]},
   {title:'修行の石碑',text:'「余計なものを捨てよ」と刻まれている。',choices:[
     {label:'読みふける',sub:'基本カードを1枚取り除く',do:()=>({pick:{title:'取り除く基本カードを選ぶ',filter:id=>CARDS[id].arch==='basic',done:id=>`「${CARDS[id].name}」を手放した。`}})},
+    {label:'石碑を砕く',sub:'ランダムに2枚失う・最大HP+8',do:()=>{const lost=[];for(let i=0;i<2&&run.deck.length>5;i++){const id=run.deck[rnd(run.deck.length)];removeCard(id);lost.push(CARDS[id].name)}run.max+=8;run.hp+=8;return `「${lost.join('」「')}」が砕けて消えた。最大HP+8`}},
     {label:'立ち去る',sub:'何もしない',do:()=>'先を急ぐことにした。'},
   ]},
   {title:'魔石のかけら',text:'壁の割れ目で、魔石が光っている。',choices:[
     {label:'掘り出す',sub:'HP-5・魔石+12（挑戦が終わっても残る）',do:()=>{run.hp=Math.max(1,run.hp-5);meta.stones+=12;saveMeta();return '魔石を12個掘り出した。'}},
+    {label:'深く掘る',sub:'HP-20・魔石+30',do:()=>{run.hp=Math.max(1,run.hp-20);meta.stones+=30;saveMeta();return '崩れた岩で傷を負ったが、魔石を30個掘り出した。'}},
     {label:'立ち去る',sub:'何もしない',do:()=>'先を急ぐことにした。'},
   ]},
   {title:'呪われた像',text:'像の手に、古い札が握られている。触れると呪われそうだ。',choices:[
     {label:'札を取る',sub:'最大HP-6 → レア確定のパック',do:()=>{run.max-=6;run.hp=Math.min(run.hp,run.max);return {reward:{msg:'像が崩れた ─ 1枚選ぼう',max:1,rare:1,after:'map'}}}},
+    {label:'像を壊す',sub:'HP-10・金貨+50',do:()=>{run.hp=Math.max(1,run.hp-10);run.gold+=50;return '像の中から金貨50枚が出てきた。破片でHP-10'}},
     {label:'立ち去る',sub:'何もしない',do:()=>'像の目が、こちらを見ていた気がした。'},
   ]},
   {title:'旅の楽師',text:'楽師が「金貨40枚で、傷が癒える曲を弾こう」と言う。',choices:[
     {label:'聴く',sub:'金貨-40・HP全回復',do:()=>{if(run.gold<40)return '金貨が足りなかった。楽師は肩をすくめた。';run.gold-=40;run.hp=run.max;return '心地よい調べで、傷がすっかり癒えた。'}},
+    {label:'一緒に演奏する',sub:'HP+8・金貨+15',do:()=>{run.hp=Math.min(run.max,run.hp+8);run.gold+=15;return '投げ銭をもらった。HP+8・金貨+15'}},
     {label:'断る',sub:'何もしない',do:()=>'楽師は別の旅人を探しに行った。'},
   ]},
   {title:'古い本棚',text:'ほこりをかぶった魔導書が並んでいる。',choices:[
     {label:'読む',sub:'パックから1枚選ぶ',do:()=>({reward:{msg:'本の間に札が挟まっていた ─ 1枚選ぼう',max:1,rare:.25,after:'map'}})},
+    {label:'売れそうな本を持ち出す',sub:'金貨+35',do:()=>{run.gold+=35;return '古書を売って金貨35枚になった。'}},
     {label:'燃やす',sub:'カードを1枚取り除く',do:()=>({pick:{title:'取り除くカードを選ぶ',filter:()=>true,done:id=>`「${CARDS[id].name}」を本と一緒に燃やした。`}})},
   ]},
   {title:'怪しい宝箱',text:'いかにも怪しい宝箱がある。',choices:[
     {label:'開ける',sub:'金貨+60か、HP-12',do:()=>{if(Math.random()<.5){run.gold+=60;return '金貨が60枚入っていた！'}run.hp=Math.max(1,run.hp-12);return '罠だった！ HP-12'}},
+    {label:'蹴飛ばして開ける',sub:'3割で装備、7割で罠（HP-5）',do:()=>{if(Math.random()<.3)return {equip:{msg:'中から装備が転がり出た ─ 1つ選ぼう',n:2,after:'map'}};run.hp=Math.max(1,run.hp-5);return '罠の針が飛んできた。HP-5'}},
     {label:'開けない',sub:'何もしない',do:()=>'触らぬ神に祟りなし。'},
   ]},
 ];
-function showEvent(){
-  const ev=EVENTS[rnd(EVENTS.length)];
+
+/* ===== ？マスのミニゲーム（札合わせ・罠の床） ===== */
+// 中身：カード・レア・装備・金貨は「当たり」、毒針・落石・盗賊は「罠」
+function mgPrize(k){
+  if(k==='card'){const id=rollPack(0)[0];return {k,id,ic:'i_star',lb:CARDS[id].name}}
+  if(k==='rare'){const id=shuffle(ALL_RARES())[0];return {k,id,ic:'i_star',lb:'レア：'+CARDS[id].name,rare:1}}
+  if(k==='equip'){const id=rollEquip(Math.random()<.25,1)[0]||rollEquip(false,1)[0];return id?{k,id,ic:'i_helm',lb:EQUIP[id].name}:{k:'gold',n:40,ic:'i_coin',lb:'金貨+40'}}
+  if(k==='gold')return {k,n:40,ic:'i_coin',lb:'金貨+40'};
+  if(k==='hp5')return {k:'hp',n:5,ic:'i_drop',lb:'毒針 HP-5',trap:1};
+  if(k==='hp20')return {k:'hp',n:20,ic:'i_skull',lb:'落石 HP-20',trap:1};
+  if(k==='cut')return {k:'cut',n:2,ic:'i_curse',lb:'盗賊 札2枚',trap:1};
+}
+function mgApply(p){
+  if(p.k==='card'||p.k==='rare'){run.deck.push(p.id);if(!meta.owned[p.id]){meta.owned[p.id]=1;saveMeta()}SFX.rare();save();return `「${CARDS[p.id].name}」を手に入れた`}
+  if(p.k==='equip'){setEquip(p.id);SFX.rare();save();return `「${EQUIP[p.id].name}」を装備した`}
+  if(p.k==='gold'){run.gold+=p.n;SFX.play();save();return `金貨+${p.n}`}
+  if(p.k==='hp'){run.hp=Math.max(1,run.hp-p.n);SFX.tear();save();return `罠！ HP-${p.n}`}
+  if(p.k==='cut'){
+    const lost=[];for(let i=0;i<p.n&&run.deck.length>5;i++){const id=run.deck[rnd(run.deck.length)];removeCard(id);lost.push(CARDS[id].name)}
+    SFX.tear();save();return lost.length?`盗賊に「${lost.join('」「')}」を盗まれた`:'盗賊は何も盗めなかった'
+  }
+}
+const tileFace=p=>`<img src="${IMG[p.ic]}"><small>${p.lb}</small>`;
+function mgScreen(title,grid,ctl){
   app.innerHTML=`${topBar()}
-    <div class="room">
-      <img class="px" src="${IMG.i_q}" style="width:64px">
+    <div class="packScreen">
+      <div class="stage packStage" style="background:url(&quot;${BG[run.layer]}&quot;) center bottom/cover"><div class="msg">${title}</div><div class="packHold">${grid}</div></div>
+      <div class="packCtl">${ctl}</div>
+    </div>`;
+  bindTop();
+}
+function mgEnd(G){
+  const got=G.log.length?G.log.join(' ／ '):'何も起きなかった';
+  finishNode(got.length>60?got.slice(0,60)+'…':got);
+}
+
+// 札合わせ（神経衰弱）：最初に少しだけ全部見える → 2枚めくってそろえば手に入る。罠はめくった瞬間に発動
+function showMemory(turns,peekMs){
+  const pairs=['card','rare','equip','gold'].map(mgPrize);
+  const traps=['hp5','hp5','hp20','cut'].map(mgPrize);
+  const tiles=shuffle([...pairs.flatMap((p,i)=>[{p,pid:i},{p,pid:i}]),...traps.map((p,i)=>({p,pid:'t'+i}))]);
+  const G={tiles,up:new Set(tiles.map((_,i)=>i)),done:new Set(),open:[],turns,log:[],lock:true,note:'よく覚えよう…'};
+  const draw=()=>{
+    const grid=`<div class="mgGrid">${G.tiles.map((t,i)=>{
+      const up=G.up.has(i)||G.done.has(i);
+      return `<div class="tile ${up?'up':''} ${up&&t.p.trap?'trap':''} ${G.done.has(i)?(t.p.trap?'sprung':'got'):''}" data-i="${i}">${up?tileFace(t.p):'<b>札</b>'}</div>`}).join('')}</div>`;
+    const over=G.turns<=0||G.tiles.every((t,i)=>G.done.has(i)||t.p.trap);
+    mgScreen('札合わせ ─ そろえた札が手に入る',grid,`<div>${G.note}</div>
+      <div class="dim">2枚めくって同じ絵ならその中身が手に入る。罠の札はめくった瞬間に発動する</div>
+      <div>残り <b>${Math.max(0,G.turns)}</b> 回</div>
+      ${G.log.length?`<div class="mgLog">${G.log.join('<br>')}</div>`:''}
+      <button class="${over?'primary':''}" id="mgEnd">${over?'先へ進む':'ここでやめる'}</button>`);
+    $('#mgEnd').onclick=()=>{if(!G.lock||over)mgEnd(G)};
+    app.querySelectorAll('.tile').forEach(el=>el.onclick=()=>flipT(+el.dataset.i));
+  };
+  const flipT=i=>{
+    if(G.lock||G.turns<=0||G.up.has(i)||G.done.has(i))return;
+    const t=G.tiles[i];G.up.add(i);SFX.flip();
+    if(t.p.trap){
+      G.done.add(i);G.log.push(mgApply(t.p));G.turns--;G.note='罠をめくってしまった…';
+      G.open.forEach(j=>G.up.delete(j));G.open=[];draw();return;
+    }
+    G.open.push(i);
+    if(G.open.length<2){G.note='もう1枚めくる';draw();return}
+    const [a,b]=G.open;G.open=[];G.turns--;
+    if(G.tiles[a].pid===G.tiles[b].pid){G.done.add(a);G.done.add(b);G.log.push(mgApply(t.p));G.note='そろった！';draw();return}
+    G.note='そろわなかった';G.lock=true;draw();
+    setTimeout(()=>{G.up.delete(a);G.up.delete(b);G.lock=false;G.note='';draw()},850);
+  };
+  draw();
+  setTimeout(()=>{G.up.clear();G.lock=false;G.note='2枚めくろう';draw()},peekMs);
+}
+
+// 罠の床（マインスイーパー風）：開けたマスの数字は、まわり8マスにある罠の数。宝のマスなら中身が手に入る
+function showFloor(steps,hint){
+  const N=4,cells=Array.from({length:N*N},()=>({open:false,p:null,trap:false}));
+  const G={cells,steps,log:[],placed:false,note:hint?'光っているマスは罠だと分かっている':'最初の1マスは必ず安全'};
+  const around=i=>{const x=i%N,y=(i/N)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y>=0&&Y<N)o.push(Y*N+X)}return o};
+  const place=first=>{
+    const free=shuffle([...Array(N*N).keys()].filter(i=>i!==first&&!around(first).includes(i)));
+    ['hp5','hp20','cut'].forEach(k=>{const c=cells[free.pop()];c.trap=true;c.p=mgPrize(k)});
+    ['card','equip','gold'].forEach(k=>{const c=cells[free.pop()];c.p=mgPrize(k)});
+    if(hint){const t=cells.findIndex(c=>c.trap&&c.p.n===20);cells[t].hint=true}
+    G.placed=true;
+  };
+  if(hint){place(-1);G.placed=true}
+  const count=i=>around(i).filter(j=>cells[j].trap).length;
+  const draw=()=>{
+    const over=G.steps<=0;
+    const grid=`<div class="mgGrid floor">${cells.map((c,i)=>{
+      if(!c.open)return `<div class="tile stone ${c.hint?'hint':''}" data-i="${i}">${c.hint?`<img src="${IMG.i_skull}">`:''}</div>`;
+      if(c.trap)return `<div class="tile up trap sprung">${tileFace(c.p)}</div>`;
+      const n=count(i);
+      return `<div class="tile open ${c.p?'got':''}">${c.p?tileFace(c.p):''}${n?`<i class="n${n}">${n}</i>`:''}</div>`}).join('')}</div>`;
+    mgScreen('罠の床 ─ 宝を探して進む',grid,`<div>${G.note}</div>
+      <div class="dim">数字は、まわり8マスにある罠の数（罠3つ・宝3つ）。宝のマス（札・装備・金貨）を開けると手に入る</div>
+      <div>残り <b>${Math.max(0,G.steps)}</b> 歩</div>
+      ${G.log.length?`<div class="mgLog">${G.log.join('<br>')}</div>`:''}
+      <button class="${over?'primary':''}" id="mgEnd">${over?'先へ進む':'ここでやめる'}</button>`);
+    $('#mgEnd').onclick=()=>mgEnd(G);
+    app.querySelectorAll('.tile.stone').forEach(el=>el.onclick=()=>step(+el.dataset.i));
+  };
+  const step=i=>{
+    if(G.steps<=0)return;
+    if(!G.placed)place(i);
+    const c=cells[i];c.open=true;G.steps--;SFX.flip();
+    if(c.trap){G.log.push(mgApply(c.p));G.note='罠を踏んだ！'}
+    else if(c.p){G.log.push(mgApply(c.p));G.note='宝を見つけた！'}
+    else G.note=count(i)?`まわりに罠が ${count(i)} つある`:'まわりに罠はない ─ まわりのマスが開いた';
+    // 罠が0のマスは、まわりも安全なので歩数を使わずに開く（宝があれば手に入る）
+    const flood=j=>{if(cells[j].trap||count(j))return;around(j).forEach(k=>{const d=cells[k];if(d.open||d.trap)return;d.open=true;if(d.p)G.log.push(mgApply(d.p));flood(k)})};
+    if(!c.trap)flood(i);
+    draw();
+  };
+  draw();
+}
+const GAMES=[
+  {title:'札合わせの石板',text:'石板に札が12枚伏せてある。そろえた札は持っていってよいらしい。ただし、罠の札もまざっている。',choices:[
+    {label:'挑む',sub:'最初に2秒だけ全部見える・5回めくれる',do:()=>({game:()=>showMemory(5,2000)})},
+    {label:'じっくり見てから挑む',sub:'最初に5秒見える・3回だけ',do:()=>({game:()=>showMemory(3,5000)})},
+    {label:'立ち去る',sub:'何もしない',do:()=>'石板に背を向けた。'},
+  ]},
+  {title:'罠の床',text:'床石の下に、宝と罠が埋まっている。数字を手がかりに、宝だけを掘り当てたい。',choices:[
+    {label:'踏み込む',sub:'6歩まで進める',do:()=>({game:()=>showFloor(6,false)})},
+    {label:'慎重に進む',sub:'4歩だけ・いちばん痛い罠の場所が分かる',do:()=>({game:()=>showFloor(4,true)})},
+    {label:'立ち去る',sub:'何もしない',do:()=>'遠回りすることにした。'},
+  ]},
+];
+function showEvent(){
+  const ev=Math.random()<.4?GAMES[rnd(GAMES.length)]:EVENTS[rnd(EVENTS.length)];
+  app.innerHTML=`${topBar()}
+    <div class="packScreen">
+      <div class="stage packStage" style="background:url(&quot;${BG[run.layer]}&quot;) center bottom/cover">
       <div class="msg">${ev.title}</div>
-      <div class="panel" style="max-width:440px">${ev.text}</div>
-      <div class="choices">${ev.choices.map((c,i)=>`<button data-c="${i}" class="${i===0?'primary':''}">${c.label}<small>${c.sub}</small></button>`).join('')}</div>
+      <div class="packHold trophyHold"><div class="panel" style="max-width:440px">${ev.text}</div><div class="choices">${ev.choices.map((c,i)=>`<button data-c="${i}" class="${i===0?'primary':''}">${c.label}<small>${c.sub}</small></button>`).join('')}</div></div></div>
+      <div class="packCtl"></div>
     </div>`;
   bindTop();
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     const r=ev.choices[+b.dataset.c].do();
     SFX.play();
     if(r&&r.reward){reward(r.reward);return}
+    if(r&&r.game){r.game();return}
+    if(r&&r.equip){offerEquip(r.equip);return}
     if(r&&r.pick){showDeck({title:r.pick.title,filter:r.pick.filter,onPick:id=>{removeCard(id);SFX.tear();finishNode(r.pick.done(id))}});return}
     finishNode(r);
   });
