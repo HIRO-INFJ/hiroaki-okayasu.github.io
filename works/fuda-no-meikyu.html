@@ -136,6 +136,13 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .pack.tear{animation:tear .45s forwards}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes tear{30%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1.4);opacity:0}}
+.card.golden{background:linear-gradient(160deg,#5a4614,#2e2410 60%,#4a3a12);box-shadow:0 0 0 2px #e8b93a,0 0 16px rgba(232,185,58,.75),0 4px 0 #000}
+.card .gtag{color:#ffe08a}
+.card .buffTag{position:absolute;left:-6px;bottom:-8px;z-index:2;background:#7fe08a;color:#0d2a12;font-weight:bold;font-size:12px;padding:1px 6px;border:2px solid var(--ink);border-radius:9px}
+.fav.gold2{background:#ffe08a;box-shadow:0 0 10px #e8b93a}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:50;background:linear-gradient(#5a4614,#2e2410);border:3px solid #e8b93a;border-radius:14px;padding:14px 22px;text-align:center;font-size:16px;line-height:1.5;box-shadow:0 0 30px rgba(232,185,58,.6);animation:toastIn .35s ease-out;transition:opacity .5s}
+.toast b{color:#ffe08a}.toast.out{opacity:0}
+@keyframes toastIn{from{transform:translateX(-50%) scale(.7);opacity:0}}
 .packRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-top:12px;--cw:clamp(96px,17vw,128px)}
 
 /* マップ */
@@ -1122,10 +1129,44 @@ const CARDS={
   m_steam:{name:'蒸気爆発',cost:1,type:'skl',arch:'bridge',pair:['gouka','hyouketsu'],v:[3,3],vp:[4,4],text:v=>`やけど${v[0]}。冷気${v[1]}`,play:v=>{addBurn(v[0]);addFrost(v[1])}},
   m_icicle:{name:'つらら',cost:0,type:'atk',arch:'bridge',pair:['hyouketsu','renei'],v:[3,1],vp:[4,2],text:v=>`${dmgTxt(v[0])}ダメージ。冷気${v[1]}`,play:v=>{hitEnemy(v[0]);addFrost(v[1])}},
   m_firechant:{name:'火の連唱',cost:1,type:'skl',arch:'bridge',pair:['renei','gouka'],v:[1,1],vp:[2,1],text:v=>`やけど${v[0]}＋このターン使ったカード1枚につきやけど${v[1]}${B?now(v[0]+v[1]*(B.cc||0)):''}`,play:v=>addBurn(v[0]+v[1]*(B.cc-1))},
+  // 型ぜんたいを強くする（バトグラの種族バフ。強化は挑戦が終わるまで残る）
+  shihan:{name:'師範の教え',cost:1,costp:0,type:'pow',arch:'kamae',text:()=>`この挑戦のあいだ、デッキの構えカード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('kamae')},
+  kajishi:{name:'鍛冶師の槌',cost:1,costp:0,type:'pow',arch:'teppeki',text:()=>`この挑戦のあいだ、デッキの鉄壁カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('teppeki')},
+  ketsuzoku:{name:'血族の儀',cost:1,costp:0,type:'pow',arch:'kessen',text:()=>`この挑戦のあいだ、デッキの血戦カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('kessen')},
+  m_temple:{name:'火の神殿',cost:1,costp:0,type:'pow',arch:'gouka',text:()=>`この挑戦のあいだ、デッキの業火カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('gouka')},
+  m_crown:{name:'氷の王冠',cost:1,costp:0,type:'pow',arch:'hyouketsu',text:()=>`この挑戦のあいだ、デッキの氷結カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('hyouketsu')},
+  m_library:{name:'詠唱の書庫',cost:1,costp:0,type:'pow',arch:'renei',text:()=>`この挑戦のあいだ、デッキの連詠カード全部を強化+1（ダメージと盾が+1）`,play:()=>tribeBuff('renei')},
+  // 型の枚数で強くなる（デッキの同じ型のカードが多いほど強い。金カードは3枚分に数える）
+  katanosae:{name:'型の冴え',cost:1,type:'atk',arch:'kamae',v:[4,1],vp:[6,1],text:v=>`${v[0]}＋デッキの構えカード1枚につき${v[1]}のダメージ。気合+1${cur(calcDmg(v[0]+v[1]*DN('kamae')))}`,play:v=>{hitEnemy(v[0]+v[1]*DN('kamae'));gainKi(1)}},
+  teppekijin:{name:'鉄壁の陣',cost:1,type:'skl',arch:'teppeki',v:[4,1],vp:[6,1],text:v=>`盾${v[0]}＋デッキの鉄壁カード1枚につき盾${v[1]}${cur('盾'+(v[0]+v[1]*DN('teppeki')))}`,play:v=>gainBlock(v[0]+v[1]*DN('teppeki'))},
+  kenzoku:{name:'血の眷属',cost:1,type:'atk',arch:'kessen',v:[2,3,1],vp:[2,5,1],text:v=>`HPを${v[0]}失う。${v[1]}＋デッキの血戦カード1枚につき${v[2]}のダメージ${cur(calcDmg(v[1]+v[2]*DN('kessen')))}`,play:v=>{loseHP(v[0]);hitEnemy(v[1]+v[2]*DN('kessen'))}},
+  m_flock:{name:'炎の群れ',cost:1,type:'skl',arch:'gouka',v:[2,2],vp:[3,2],text:v=>`やけど${v[0]}＋デッキの業火カード${v[1]}枚につきやけど1${cur('やけど'+(v[0]+Math.floor(DN('gouka')/v[1])))}`,play:v=>addBurn(v[0]+Math.floor(DN('gouka')/v[1]))},
+  m_icearmy:{name:'氷の軍勢',cost:1,type:'skl',arch:'hyouketsu',v:[4,2],vp:[6,2],text:v=>`盾${v[0]}。デッキの氷結カード${v[1]}枚につき冷気1${cur('冷気'+Math.floor(DN('hyouketsu')/v[1]))}`,play:v=>{gainBlock(v[0]);addFrost(Math.floor(DN('hyouketsu')/v[1]))}},
+  m_ring:{name:'連詠の輪',cost:0,type:'atk',arch:'renei',v:[1,2],vp:[2,2],text:v=>`${v[0]}＋デッキの連詠カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(DN('renei')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(DN('renei')/v[1]))},
+  // 挑戦を通して育つ（この挑戦で同じ型のカードを使うほど強くなる。戦闘が終わっても残る）
+  togiba:{name:'研ぎ澄ます刃',cost:1,type:'atk',arch:'kamae',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った構えカード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('kamae')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('kamae')/v[1]))},
+  ootate:{name:'育つ大盾',cost:1,type:'skl',arch:'teppeki',v:[5,2],vp:[8,2],text:v=>`盾${v[0]}＋この挑戦で使った鉄壁カード${v[1]}枚につき盾1${cur('盾'+(v[0]+Math.floor(GN('teppeki')/v[1])))}`,play:v=>gainBlock(v[0]+Math.floor(GN('teppeki')/v[1]))},
+  suuken:{name:'血を吸う剣',cost:1,type:'atk',arch:'kessen',v:[4,2],vp:[6,2],text:v=>`${v[0]}＋この挑戦で使った血戦カード${v[1]}枚につき1のダメージ${cur(calcDmg(v[0]+Math.floor(GN('kessen')/v[1])))}`,play:v=>hitEnemy(v[0]+Math.floor(GN('kessen')/v[1]))},
+  m_tanebi:{name:'くすぶる種火',cost:0,type:'skl',arch:'gouka',v:[1,3],vp:[2,3],text:v=>`やけど${v[0]}＋この挑戦で使った業火カード${v[1]}枚につきやけど1${cur('やけど'+(v[0]+Math.floor(GN('gouka')/v[1])))}`,play:v=>addBurn(v[0]+Math.floor(GN('gouka')/v[1]))},
+  m_mannen:{name:'万年氷',cost:1,type:'atk',arch:'hyouketsu',v:[4,3],vp:[6,3],text:v=>`${dmgTxt(v[0])}ダメージ。冷気1＋この挑戦で使った氷結カード${v[1]}枚につき冷気1${cur('冷気'+(1+Math.floor(GN('hyouketsu')/v[1])))}`,play:v=>{hitEnemy(v[0]);addFrost(1+Math.floor(GN('hyouketsu')/v[1]))}},
+  m_tsumoru:{name:'積もる詠唱',cost:0,type:'skl',arch:'renei',v:[2,3],vp:[3,3],text:v=>`盾${v[0]}＋この挑戦で使った連詠カード${v[1]}枚につき盾1${cur('盾'+(v[0]+Math.floor(GN('renei')/v[1])))}`,play:v=>gainBlock(v[0]+Math.floor(GN('renei')/v[1]))},
   // 敵が混ぜる呪い（戦闘が終わると消える）
   curse:{name:'呪い',cost:'-',type:'curse',arch:'curse',unplayable:1,text:()=>`使えない。戦闘が終わると消える`,play:()=>{}},
 };
 const archsOf=id=>{const c=CARDS[id];return c.pair||[c.arch]};
+// 金カード（同じカード3枚で1枚の金カードに。使うと2回発動）
+const isGold=id=>!!(run&&run.golden&&run.golden[id]);
+// デッキの型の枚数（金カードは3枚分）／この挑戦で使った型のカードの枚数
+const DN=t=>run?run.deck.reduce((a,k)=>a+(archsOf(k).includes(t)?(isGold(k)?3:1):0),0):0;
+const GN=t=>run&&run.grow?run.grow[t]||0:0;
+const cur=s=>run?`<span class="now">（いま${s}）</span>`:'';
+// 強化（カードごとに残る。ダメージと盾に足される）
+const BUFF=id=>run&&run.buff?run.buff[id]||0:0;
+function tribeBuff(t){
+  run.buff=run.buff||{};let n=0;
+  [...new Set(run.deck)].forEach(k=>{if(CARDS[k].type!=='pow'&&archsOf(k).includes(t)){run.buff[k]=(run.buff[k]||0)+1;n++}});
+  fx('player',`${ARCH[t].name}のカード${n}種 強化+1`,'sp');
+}
 // カードがどのキャラのものか
 const chOf=id=>{const c=CARDS[id];return c.ch||(c.pair?ARCH[c.pair[0]].ch:ARCH[c.arch].ch)||'warrior'};
 const myCard=id=>!['basic','curse'].includes(CARDS[id].arch)&&chOf(id)===meta.ch;
@@ -1223,11 +1264,12 @@ function cardHTML(id,extra='',up=null){
   const cost=U&&c.costp!=null?c.costp:c.cost;
   const icon=a.icon||(c.type==='atk'?'i_sword':'i_shield');
   const tag=c.pair?c.pair.map(p=>ARCH[p].name).join('×'):a.name;
-  return `<div class="card ${c.rare?'rare':''} ${extra}" style="--ac:${a.color}">
-    <div class="cost">${cost}</div>
+  const G=run&&run.deck&&run.deck.includes(id)&&isGold(id);
+  return `<div class="card ${c.rare?'rare':''} ${G?'golden':''} ${extra}" style="--ac:${G?'#e8b93a':a.color}">
+    <div class="cost">${cost}</div>${run&&run.deck&&run.deck.includes(id)&&BUFF(id)?`<div class="buffTag">+${BUFF(id)}</div>`:''}
     <div class="cname">${c.name}${U?'<span class="plus">+</span>':''}</div>
     <div class="art"><img class="px" src="${IMG[icon]}" alt=""></div>
-    <div class="ctag">${TYPE_NAME[c.type]}${c.type==='curse'?'':'・'+tag}${c.rare?'・レア':''}</div>
+    <div class="ctag">${G?'<b class="gtag">金・2回発動</b>':`${TYPE_NAME[c.type]}${c.type==='curse'?'':'・'+tag}${c.rare?'・レア':''}`}</div>
     <div class="ctext">${cardText(id,up)}</div>
   </div>`;
 }
@@ -1380,6 +1422,7 @@ function available(){
   return run.map[row][idx].next.map(j=>[row+1,j]);
 }
 function showMap(msg=''){
+  if(run&&run.discover>0){run.discover--;reward({msg:'金カードのごほうび ─ レア3枚から1枚選ぼう',max:1,rareOnly:true,after:'map'});return}
   B=null;P=null;
   const map=run.map,H=7*76+30,yOf=r=>H-46-r*76;
   const av=available().map(([r,i])=>r+'-'+i);
@@ -1440,25 +1483,30 @@ function favArch(){
   for(const k in n)if(n[k]>bv){bv=n[k];best=k}
   return best;
 }
-const POOL=()=>Object.keys(CARDS).filter(k=>myCard(k)&&meta.owned[k]);
+// 挑戦中のパック・ショップには、持っていないカードも含めてそのキャラの全カードが出る（金カードになったものは出ない）
+const POOL=()=>Object.keys(CARDS).filter(k=>myCard(k)&&!isGold(k));
 // このキャラのレアすべて（コレクションに無くても）。迷宮で取るとコレクションにも入る
 const ALL_RARES=()=>Object.keys(CARDS).filter(k=>myCard(k)&&CARDS[k].rare);
 function rollPack(rare,rareOnly){
-  if(rareOnly)return shuffle(ALL_RARES()).slice(0,3);
-  const ids=POOL();
-  const commons=shuffle(ids.filter(k=>!CARDS[k].rare));
-  let rares=ids.filter(k=>CARDS[k].rare);
-  if(!rares.length||rare>=1)rares=ALL_RARES();
-  const out=[];
-  for(let i=0;i<5;i++)out.push(commons.length?commons.pop():ids.filter(k=>!CARDS[k].rare)[rnd(ids.filter(k=>!CARDS[k].rare).length)]);
-  if(rares.length&&Math.random()<rare)out[rnd(5)]=rares[rnd(rares.length)];
-  const fav=favArch();
-  const cand=ids.filter(k=>CARDS[k].arch===fav&&!CARDS[k].rare);
-  if(fav&&cand.length&&!out.some(k=>archsOf(k).includes(fav))){
-    const slots=out.map((k,i)=>CARDS[k].rare?-1:i).filter(i=>i>=0);
-    out[slots[rnd(slots.length)]]=cand[rnd(cand.length)];
+  if(rareOnly)return shuffle(ALL_RARES().filter(k=>!isGold(k))).slice(0,3);
+  const ids=POOL(),commons=ids.filter(k=>!CARDS[k].rare),rares=ids.filter(k=>CARDS[k].rare);
+  const fav=favArch(),inFav=k=>fav&&archsOf(k).includes(fav);
+  // 型が決まってきたら、5枚のうち3枚（はじめは2枚）をその型から出す
+  const nFav=!fav?0:archCount(run.deck)[fav]>=2?3:2;
+  const out=[];const put=k=>{if(k&&!out.includes(k)&&out.length<5)out.push(k)};
+  // 2枚持っているカードは「あと1枚で金カード」なので、1枠に出やすくする
+  const twos=[...new Set(run.deck)].filter(k=>!CARDS[k].rare&&!['basic','curse'].includes(CARDS[k].arch)&&!isGold(k)&&run.deck.filter(x=>x===k).length===2);
+  if(twos.length&&Math.random()<.6)put(twos[rnd(twos.length)]);
+  // 1枚持っているカードも、ときどき出る（3枚そろえる道すじ）
+  const ones=[...new Set(run.deck)].filter(k=>commons.includes(k)&&run.deck.filter(x=>x===k).length===1);
+  if(ones.length&&Math.random()<.5)put(ones[rnd(ones.length)]);
+  shuffle(commons.filter(inFav)).forEach(k=>{if(out.filter(inFav).length<nFav)put(k)});
+  shuffle(commons.slice()).forEach(put);
+  if(rares.length&&Math.random()<rare){
+    const fr=rares.filter(inFav),pool=fr.length&&Math.random()<.6?fr:rares;
+    out[rnd(out.length)]=pool[rnd(pool.length)];
   }
-  return out;
+  return shuffle(out);
 }
 // パック開封の報酬。opts: {msg, max, rare, after:'map'|'boss'|'node'}
 function reward(opts){
@@ -1471,7 +1519,7 @@ function showPack(opts){
   P={opts,cards,flipped:cards.map(()=>false),picked:[],max:opts.max,opened:false,msg:opts.msg,last:-1,fav:favArch()};
   renderPack();
 }
-const SKIP_GOLD=10;
+const SKIP_GOLD=10,REROLL=8;
 function renderPack(){
   const allFlipped=P.flipped.every(Boolean);
   let mid,ctl;
@@ -1483,13 +1531,14 @@ function renderPack(){
       if(!P.flipped[i])return `<div class="card back" data-i="${i}"></div>`;
       const isFav=P.fav&&archsOf(id).includes(P.fav);
       const isNew=!meta.owned[id];
-      return `<div data-i="${i}" style="position:relative">${cardHTML(id,(P.picked.includes(i)?'picked ':'')+(P.last===i?'flipin':''))}${isNew?'<div class="fav new">NEW</div>':isFav?'<div class="fav">あなたの型</div>':''}</div>`;
+      return `<div data-i="${i}" style="position:relative">${cardHTML(id,(P.picked.includes(i)?'picked ':'')+(P.last===i?'flipin':''))}${run.deck.filter(k=>k===id).length===2?'<div class="fav gold2">あと1枚で金</div>':isNew?'<div class="fav new">NEW</div>':isFav?'<div class="fav">あなたの型</div>':''}</div>`;
     }).join('')}</div>`;
     ctl=`<div>${allFlipped?`選んだカード：<b>${P.picked.length}/${P.max}</b>（タップで選ぶ）`:'カードをタップしてめくる'}</div>
     <div class="row">
       ${allFlipped?'':'<button id="flipAll">ぜんぶめくる</button>'}
       <button class="primary" id="take" ${allFlipped&&P.picked.length?'':'disabled'}>デッキに入れて進む</button>
       <button id="skip" ${allFlipped?'':'disabled'}>取らずに進む（金貨+${SKIP_GOLD}）</button>
+      ${allFlipped&&!P.opts.rareOnly?`<button id="reroll" ${run.gold>=REROLL?'':'disabled'}>引き直す（金貨${REROLL}）</button>`:''}
     </div>`;
   }
   app.innerHTML=`${topBar()}
@@ -1514,8 +1563,10 @@ function renderPack(){
   });
   const fa=$('#flipAll');
   if(fa)fa.onclick=async()=>{for(let i=0;i<P.cards.length;i++)if(!P.flipped[i]){flip(i);await sleep(160)}};
-  $('#take').onclick=()=>{let nw=0;P.picked.forEach(i=>{const id=P.cards[i];run.deck.push(id);if(!meta.owned[id]){meta.owned[id]=1;nw++}});if(nw)saveMeta();afterPack()};
+  $('#take').onclick=()=>{P.picked.forEach(i=>addCard(P.cards[i]));afterPack()};
   $('#skip').onclick=()=>{run.gold+=SKIP_GOLD;afterPack()};
+  const rr=$('#reroll');
+  if(rr)rr.onclick=()=>{if(run.gold<REROLL)return;run.gold-=REROLL;save();P.cards=rollPack(P.opts.rare,false);P.flipped=P.cards.map(()=>true);P.picked=[];P.last=-1;SFX.tear();renderPack()};
 }
 function flip(i){
   P.flipped[i]=true;P.last=i;
@@ -1618,7 +1669,24 @@ function showDeck(opts=null){
   m.onclick=e=>{if(e.target===m||e.target.id==='closeDeck')m.remove()};
   if(opts)m.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{m.remove();opts.onPick(el.dataset.id)});
 }
-function removeCard(id){const i=run.deck.indexOf(id);if(i>=0)run.deck.splice(i,1)}
+function removeCard(id){const i=run.deck.indexOf(id);if(i>=0)run.deck.splice(i,1);if(isGold(id)&&!run.deck.includes(id))delete run.golden[id]}
+// デッキにカードを入れる（コレクションにも入れ、3枚そろったら金カードにする）
+function addCard(id){
+  run.deck.push(id);
+  if(!meta.owned[id]){meta.owned[id]=1;saveMeta()}
+  if(['basic','curse'].includes(CARDS[id].arch)||isGold(id))return '';
+  if(run.deck.filter(k=>k===id).length>=3){
+    removeCard(id);removeCard(id);
+    run.golden=run.golden||{};run.golden[id]=1;run.discover=(run.discover||0)+1;SFX.rare();
+    toast(`「${CARDS[id].name}」が3枚そろって<b>金カード</b>になった！<br><small>使うと2回発動・マップに戻ったらレアを3枚から1枚選べる</small>`);
+    return id;
+  }
+  return '';
+}
+function toast(html){
+  const t=document.createElement('div');t.className='toast';t.innerHTML=html;document.body.appendChild(t);
+  setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3200);
+}
 
 /* ===== 休憩 ===== */
 function showRest(){
@@ -1661,7 +1729,7 @@ function showShop(keep=false){
     </div>`;
   bindTop();
   app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
-    const c=SHOP.cards[+b.dataset.buy];run.gold-=c.price;c.sold=true;run.deck.push(c.id);SFX.rare();save();showShop(true);
+    const c=SHOP.cards[+b.dataset.buy];run.gold-=c.price;c.sold=true;addCard(c.id);SFX.rare();save();showShop(true);
   });
   $('#buyPack').onclick=()=>{run.gold-=SHOP.pack.price;SHOP.pack.sold=true;reward({msg:'パックを買った ─ 1枚選ぼう',max:1,rare:.35,after:'shop'})};
   $('#buyRemove').onclick=()=>showDeck({title:'取り除くカードを選ぶ',onPick:id=>{run.gold-=SHOP.remove.price;SHOP.remove.sold=true;removeCard(id);SFX.tear();save();showShop(true)}});
@@ -1730,7 +1798,7 @@ function mgPrize(k){
   if(k==='cut')return {k:'cut',n:2,ic:'i_curse',lb:'盗賊 札2枚',trap:1};
 }
 function mgApply(p){
-  if(p.k==='card'||p.k==='rare'){run.deck.push(p.id);if(!meta.owned[p.id]){meta.owned[p.id]=1;saveMeta()}SFX.rare();save();return `「${CARDS[p.id].name}」を手に入れた`}
+  if(p.k==='card'||p.k==='rare'){addCard(p.id);SFX.rare();save();return `「${CARDS[p.id].name}」を手に入れた`}
   if(p.k==='equip'){setEquip(p.id);SFX.rare();save();return `「${EQUIP[p.id].name}」を装備した`}
   if(p.k==='gold'){run.gold+=p.n;SFX.play();save();return `金貨+${p.n}`}
   if(p.k==='hp'){run.hp=Math.max(1,run.hp-p.n);SFX.tear();save();return `罠！ HP-${p.n}`}
@@ -2255,13 +2323,14 @@ function drawCards(n){
   }
 }
 function hitEnemy(base){
+  if(B.inCard&&B.bonus)base+=B.bonus;
   const e=B.e;let d=calcDmg(base);
   const ab=Math.min(e.block,d);e.block-=ab;d-=ab;e.hp=Math.max(0,e.hp-d);
   if(d>0){fx('enemy',`-${d}`,'dmg');SFX.hit();anim('#ef .spr','shake')}
   else{fx('enemy','防がれた','blk');SFX.block()}
   return d;
 }
-function gainBlock(n){if(B.inCard&&skillOn('t2a'))n+=1;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
+function gainBlock(n){if(B.inCard&&skillOn('t2a'))n+=1;if(B.inCard&&B.bonus)n+=B.bonus;B.p.block+=n;fx('player',`盾+${n}`,'blk');SFX.block()}
 function addBurn(n,raw){if(!raw&&skillOn('f5a'))n+=1;if(n<=0)return;B.e.burn=(B.e.burn||0)+n;fx('enemy',`やけど+${n}`,'burn');SFX.hit()}
 function addFrost(n){if(n<=0)return;B.e.frost=(B.e.frost||0)+n;fx('enemy',`冷気+${n}`,'ice');SFX.block();
   if(skillOn('i5b')&&!B.breath&&B.e.frost>=12){B.breath=true;B.e.frozen=true;setTimeout(()=>fx('enemy','凍結！','ice'),150)}}
@@ -2319,11 +2388,13 @@ async function playCard(i){
   if(c.type==='atk')anim('#pf .spr','lunge-r');
   B.cc=(B.cc||0)+1;
   B.played=(B.played||0)+1;
-  B.inCard=true;c.play(V(id));
+  B.inCard=true;B.bonus=BUFF(id);c.play(V(id));
+  if(isGold(id)&&B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','金：2回発動','sp');c.play(V(id))}
+  archsOf(id).forEach(t=>{if(ARCH[t]&&ARCH[t].ch){run.grow=run.grow||{};run.grow[t]=(run.grow[t]||0)+1}});
   if((eq('swift')&&B.played===1)||(eq('pegasus')&&B.played<=2)){if(B.e.hp>0&&(!c.canPlay||c.canPlay())){fx('player','靴：2回発動','sp');c.play(V(id))}}
   if(eq('acro')&&costOf(id)===0)gainBlock(1);
   if(c.type==='atk'&&skillOn('r5b')&&!B.dbl&&B.e.hp>0){B.dbl=true;fx('player','二重詠唱','sp');c.play(V(id))}
-  B.inCard=false;
+  B.inCard=false;B.bonus=0;
   if(c.type==='atk'&&skillOn('f2a'))addBurn(1);
   if(B.cc===5&&skillOn('r2a')){B.p.energy++;fx('player','エネルギー+1','sp')}
   if(B.pw.kiwami){B.e.hp=Math.max(0,B.e.hp-B.pw.kiwami);setTimeout(()=>fx('enemy',`極み -${B.pw.kiwami}`,'dmg'),100)}
