@@ -28,7 +28,8 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .titleBg{position:fixed;inset:0;z-index:0;background:#15111c center top/cover no-repeat;pointer-events:none}
 .title h1{margin-top:6px}
 .title>*:not(.titleBg){position:relative;z-index:1}
-.title>.dim{color:#d8cde8;text-shadow:0 2px 4px #000,0 0 10px #15111c}
+.title .dim{color:#e6dcf2;text-shadow:0 0 3px #15111c,0 0 6px #15111c,0 2px 4px #000}
+.title .modes{background:rgba(21,17,28,.62);border-radius:14px;padding:12px 14px;box-shadow:0 0 24px rgba(21,17,28,.6)}
 .title .hero{display:flex;align-items:flex-end;gap:30px;margin:6px 0}
 .archs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;width:100%}
 .archs .panel{text-align:left;font-size:13px;line-height:1.6}
@@ -50,7 +51,7 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .card.rare{box-shadow:inset 0 0 0 2px var(--gold),0 0 14px rgba(232,185,58,.7),0 5px 12px rgba(0,0,0,.55)}
 .card.rare .cname{color:var(--gold)}
 .card.dim{filter:grayscale(.75) brightness(.65)}
-.card .fav{position:absolute;right:-6px;top:-10px;background:var(--gold);color:#000;font-size:10px;font-weight:bold;padding:2px 5px;border:2px solid #000}
+.card .fav,.packRow .fav{position:absolute;right:-6px;top:-10px;background:var(--gold);color:#000;font-size:10px;font-weight:bold;padding:2px 5px;border:2px solid #000}
 .card.back{background:repeating-linear-gradient(45deg,#4a2d6b 0 6px,#3b2356 6px 12px);box-shadow:inset 0 0 0 3px var(--gold),0 5px 12px rgba(0,0,0,.55);justify-content:center}
 .card.back::after{content:"札";font-size:calc(var(--cw)*.36);color:var(--gold);text-shadow:3px 3px 0 #000;font-weight:bold}
 .card.picked{transform:translateY(-12px);outline:4px solid #7fe08a;outline-offset:2px}
@@ -104,8 +105,13 @@ h1{font-size:44px;letter-spacing:.15em;color:var(--gold);text-shadow:3px 3px 0 #
 .hint{font-size:11px;color:var(--dim);text-align:center}
 
 /* パック */
-.packScreen{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px;text-align:center}
-.packScreen .msg{font-size:18px;font-weight:bold;color:var(--gold)}
+/* 戦闘と同じ枠の中でパックを開ける（目線が上下に飛ばないように） */
+.packScreen{flex:1;display:flex;flex-direction:column;text-align:center}
+.packStage{flex-direction:column;justify-content:space-between;align-items:center;gap:8px;padding:14px 8px 20px}
+.packScreen .msg{font-size:18px;font-weight:bold;color:var(--gold);text-shadow:0 2px 4px #000}
+.packHold{flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.packStage .pack{margin-bottom:6px}
+.packCtl{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px;min-height:calc(var(--cw)*1.48 + 26px)}
 .pack{width:150px;height:200px;background:linear-gradient(135deg,#7a2f9e,#3e1a66);border:4px solid #000;box-shadow:inset 0 0 0 4px var(--gold),0 6px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;animation:bob 1.6s ease-in-out infinite}
 .pack::before{content:"";position:absolute;left:0;right:0;top:-4px;height:14px;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,#000 10px 12px)}
 .pack b{font-size:30px;color:var(--gold);text-shadow:3px 3px 0 #000}
@@ -229,7 +235,7 @@ button.primary:hover{background:linear-gradient(#dc6b49,#a83c2b)}
 .orb{border-color:var(--ink);box-shadow:0 3px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.4)}
 .pack{border-radius:12px;border-color:var(--ink)}
 .card .cost{border-color:var(--ink)}
-.card .fav{border-radius:8px;border-color:var(--ink)}
+.card .fav,.packRow .fav{z-index:2;border-radius:8px;border-color:var(--ink)}
 .eqMini span{border-color:var(--ink)}
 .branch{border-color:var(--ink);border-radius:12px}
 .skill{border-radius:9px;box-shadow:0 2px 0 var(--ink)}
@@ -1451,18 +1457,18 @@ function showPack(opts){
 const SKIP_GOLD=10;
 function renderPack(){
   const allFlipped=P.flipped.every(Boolean);
-  let body;
+  let mid,ctl;
   if(!P.opened){
-    body=`<div class="pack" id="pack" ${P.opts.rareOnly?'style="background:linear-gradient(135deg,#e8b93a,#7a4a10)"':''}><b>札</b><span>${P.opts.rareOnly?'レア札のパック':CH[run.ch].name+'のパック'}</span><span class="dim">${P.cards.length}枚入り</span></div>
-      <div class="dim">パックをタップして開ける</div>`;
+    mid=`<div class="pack" id="pack" ${P.opts.rareOnly?'style="background:linear-gradient(135deg,#e8b93a,#7a4a10)"':''}><b>札</b><span>${P.opts.rareOnly?'レア札のパック':CH[run.ch].name+'のパック'}</span><span class="dim">${P.cards.length}枚入り</span></div>`;
+    ctl=`<div class="dim">パックをタップして開ける</div>`;
   }else{
-    body=`<div class="packRow">${P.cards.map((id,i)=>{
+    mid=`<div class="packRow">${P.cards.map((id,i)=>{
       if(!P.flipped[i])return `<div class="card back" data-i="${i}"></div>`;
       const isFav=P.fav&&archsOf(id).includes(P.fav);
       const isNew=!meta.owned[id];
       return `<div data-i="${i}" style="position:relative">${cardHTML(id,(P.picked.includes(i)?'picked ':'')+(P.last===i?'flipin':''))}${isNew?'<div class="fav new">NEW</div>':isFav?'<div class="fav">あなたの型</div>':''}</div>`;
-    }).join('')}</div>
-    <div>${allFlipped?`選んだカード：<b>${P.picked.length}/${P.max}</b>（タップで選ぶ）`:'カードをタップしてめくる'}</div>
+    }).join('')}</div>`;
+    ctl=`<div>${allFlipped?`選んだカード：<b>${P.picked.length}/${P.max}</b>（タップで選ぶ）`:'カードをタップしてめくる'}</div>
     <div class="row">
       ${allFlipped?'':'<button id="flipAll">ぜんぶめくる</button>'}
       <button class="primary" id="take" ${allFlipped&&P.picked.length?'':'disabled'}>デッキに入れて進む</button>
@@ -1470,7 +1476,10 @@ function renderPack(){
     </div>`;
   }
   app.innerHTML=`${topBar()}
-    <div class="packScreen"><div class="msg">${P.msg}</div>${body}</div>`;
+    <div class="packScreen">
+      <div class="stage packStage" style="background:url(&quot;${BG[run.layer]}&quot;) center bottom/cover"><div class="msg">${P.msg}</div><div class="packHold">${mid}</div></div>
+      <div class="packCtl">${ctl}</div>
+    </div>`;
   bindTop();
   if(!P.opened){
     $('#pack').onclick=async()=>{$('#pack').classList.add('tear');SFX.tear();await sleep(420);P.opened=true;renderPack()};
