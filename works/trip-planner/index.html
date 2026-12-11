@@ -322,6 +322,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="spots.js"></script>
 <script src="regions/tokyo.js"></script>
+<script src="regions/tokyo-daytrip1.js"></script>
+<script src="regions/tokyo-daytrip2.js"></script>
 <script src="regions/kyoto.js"></script>
 <script src="regions/osaka.js"></script>
 <script src="regions/fukuoka.js"></script>
@@ -877,14 +879,14 @@
 
   // situations: rainy day / early morning / evening out / short stop
   const SCENES = {
-    local: s => !!s.local, rain: s => !!s.rain, early: s => !!s.early, late: s => !!s.late, short: s => s.dur <= 60
+    local: s => !!s.local, daytrip: s => !!s.daytrip, rain: s => !!s.rain, early: s => !!s.early, late: s => !!s.late, short: s => s.dur <= 60
   };
-  const SCENE_ICON = { local: '🤫', rain: '☔', early: '🌅', late: '🌙', short: '⏱️' };
+  const SCENE_ICON = { local: '🤫', daytrip: '🚃', rain: '☔', early: '🌅', late: '🌙', short: '⏱️' };
   // travel styles: with kids / solo / couple / easy pace / budget
   const WHO = ['kids', 'solo', 'couple', 'easy', 'budget'];
   const WHO_ICON = { kids: '👨‍👩‍👧', solo: '🧍', couple: '💑', easy: '🐢', budget: '💸' };
   function renderScenes() {
-    document.getElementById('scenes').innerHTML = Object.keys(SCENES).map(k =>
+    document.getElementById('scenes').innerHTML = Object.keys(SCENES).filter(k => k !== 'daytrip' || SPOTS.some(s => s.daytrip)).map(k =>
       `<button class="scene ${filter.scene === k ? 'on' : ''}" data-scene="${k}">${SCENE_ICON[k]} ${esc(t('scene_' + k))}</button>`).join('');
     document.getElementById('whoLabel').textContent = t('whoLabel');
     document.getElementById('whos').innerHTML = WHO.map(k =>
@@ -915,7 +917,7 @@
   }
 
   // ---------- model plans ----------
-  const GROUPS = ['day', 'who', 'story', 'rain', 'morning', 'night'];
+  const GROUPS = ['day', 'daytrip', 'who', 'story', 'rain', 'morning', 'night'];
   const isShort = p => p.group === 'morning' || p.group === 'night';
   function renderPlans() {
     const el = document.getElementById('pane-plans');
