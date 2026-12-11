@@ -1540,13 +1540,13 @@ Object.assign(CARDS,{
   pr_sanctu:{name:'不可侵',cost:2,costp:1,type:'pow',arch:'kago',rare:1,text:()=>`この戦闘のあいだ、ターンの始めに盾5、毒と弱体を消す`,play:()=>{B.pw.sanctu=(B.pw.sanctu||0)+5}},
 });
 Object.assign(CH,{
-  alch:{name:'錬金術師',img:'alch',hp:62,types:['chougou','bakuyaku','hensei'],starter:['al_flask','al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_coat','al_brew','al_brew'],
+  alch:{name:'錬金術師',img:'alch',hp:58,types:['chougou','bakuyaku','hensei'],starter:['al_flask','al_flask','al_flask','al_flask','al_coat','al_coat','al_coat','al_coat','al_brew','al_brew'],
     sub:'薬・爆薬・変成の3つの型',unlock:()=>meta.clears>=1,lockText:'どれかのキャラで1回踏破すると使える',
     deckAdd:[['c3a','al_elixir'],['c3b','al_potent'],['e3a','al_chain'],['e3b','al_bigbang'],['h3a','al_stone'],['h3b','al_gold']]},
   hunter:{name:'狩人',img:'hunter',hp:64,types:['shirushi','wana','rensha'],starter:['hu_shot','hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_aim'],
     sub:'印・罠・連射の3つの型',unlock:()=>meta.runs>=2,lockText:'2回挑戦すると使える',
     deckAdd:[['m3a','hu_eye'],['m3b','hu_execute'],['w3a','hu_minefield'],['w3b','hu_reflex'],['a3a','hu_storm'],['a3b','hu_endless']]},
-  priest:{name:'僧侶',img:'priest',hp:62,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
+  priest:{name:'僧侶',img:'priest',hp:58,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
     sub:'祈り・聖光・加護の3つの型',unlock:()=>meta.runs>=3,lockText:'3回挑戦すると使える',
     deckAdd:[['p3a','pr_miracle'],['p3b','pr_saint'],['l3a','pr_holy'],['l3b','pr_resur'],['g3a','pr_angel'],['g3b','pr_retri']]},
 });
@@ -1622,7 +1622,7 @@ const ENEMY={
   bigslime:{name:'大スライム',hp:74,img:'bigslime',elite:1,tr:{wet:1,split:1},moves:[{k:'atk',d:13},{k:'atk',d:7,n:2},{k:'def',b:12,d:8}]},
   mushroom:{name:'毒キノコ',hp:42,img:'mushroom',tr:{fireweak:1},moves:[{k:'poison',p:3,d:4},{k:'atk',d:9},{k:'def',b:6,d:5}]},
   wspider:{name:'森の大蜘蛛',hp:78,img:'wspider',elite:1,tr:{fireweak:1,thorns:1},moves:[{k:'weak',w:2,d:8},{k:'atk',d:5,n:3},{k:'atk',d:14}]},
-  golem:{name:'石の番人',hp:90,img:'golem',boss:1,tr:{armor:1,coldres:1},moves:[{k:'buff',s:2,b:10},{k:'atk',d:10},{k:'atk',d:4,n:3},{k:'atk',d:14}]},
+  golem:{name:'石の番人',hp:90,img:'golem',boss:1,tr:{armor:1},moves:[{k:'buff',s:2,b:10},{k:'atk',d:10},{k:'atk',d:4,n:3},{k:'atk',d:14}]},
   // 第2層 墓所
   skel:{name:'骸骨騎士',hp:60,img:'skel',tr:{undead:1},moves:[{k:'atk',d:11},{k:'shatter',d:8},{k:'def',b:10,d:6}]},
   ghost:{name:'亡霊',hp:50,img:'ghost',tr:{undead:1,spirit:1},moves:[{k:'curse',c:2,d:5},{k:'atk',d:11},{k:'def',b:9,d:7}]},
