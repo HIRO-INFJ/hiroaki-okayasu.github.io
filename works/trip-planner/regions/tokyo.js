@@ -768,25 +768,325 @@
     shopNotes: ["1950年創業、昼から飲める名店。うなぎと鯉の料理で知られ、鯉のあらいが名物です。", "駅近くの安い立ち飲み。注文ごとに払うスタイルで、赤羽のはしご酒の最初の1軒に。"]
   });
 
+  local({
+    id: 'tky_ningyocho', name: 'Ningyocho & Suitengu Shrine', ja: '人形町・水天宮', gq: '水天宮', area: 'Ningyocho',
+    cats: ['culture', 'food', 'temple'], lat: 35.6836, lng: 139.7850, dur: 90, time: 'any', cost: '¥', who: ['solo', 'couple', 'easy'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Tokyo_Suitengu_201604a.jpg/960px-Tokyo_Suitengu_201604a.jpg', 'https://commons.wikimedia.org/wiki/File:Tokyo_Suitengu_201604a.jpg', 'tak1701d', 'CC BY-SA 3.0'),
+    hours: 'Shrine grounds open daily (check the official site for times) · shops roughly late morning to early evening',
+    history: "Suitengu began in 1818 at the Edo mansion of the Arima lords of Kurume and moved here, to the site of another Arima residence, in 1872. Since the Edo period people have come to pray for safe childbirth and for children. The shrine was rebuilt on a quake-proof base and reopened in April 2016. The neighbouring town of Ningyocho ('puppet town') is said to take its name from the puppeteers who once lived here.",
+    highlights: ['Suitengu, the shrine for safe childbirth', 'Old shops along Amazake-yokocho lane', 'Taiyaki and roasted hojicha to eat walking', 'Quiet back streets of old Nihonbashi'],
+    tip: "On 'dog days' (inu no hi) in the old calendar, the shrine fills with expectant families; pick another day if you only want to look around.",
+    insider: "In the Edo period this was Tokyo's theatre district: the Nakamura-za and Ichimura-za kabuki theatres stood in the blocks just west of Ningyocho-dori until a fire in 1841, after which the shogunate moved them out to Asakusa. The street name Omon-dori is a leftover from the original Yoshiwara pleasure quarter, which was also here before it was moved. At Suitengu, look for the 'kodakara inu' statue of a dog with its puppy, and the kappa statue for safe birth and child-rearing.",
+    shops: [
+      shop('Yanagiya', '柳屋', 'sweets', 'https://tabelog.com/tokyo/A1302/A130204/13003065/', 'Taiyaki stand counted among the three great taiyaki shops of Tokyo — thin, crisp shells baked one by one. Expect a queue; closed Sundays and Mondays.'),
+      shop('Morinoen', '森乃園', 'shop', 'https://tabelog.com/tokyo/A1302/A130204/13041947/', 'Hojicha tea shop on Amazake-yokocho, founded in 1914, that roasts its leaves in the shop — you can smell it from the street. Try the hojicha soft-serve.')
+    ]
+  }, {
+    name: '人形町・水天宮', hours: '境内は毎日（時間は公式サイトで確認） · 店はおよそ昼前〜夕方',
+    history: "水天宮は1818年、久留米藩主・有馬家の江戸屋敷で始まり、1872年に有馬家の別の屋敷跡だった今の場所へ移りました。江戸時代から安産・子授けの神様として親しまれています。社殿は免震構造で建て替えられ、2016年4月に再び参拝できるようになりました。となりの人形町は、人形遣いが多く住んでいたことが名前の由来とされています。",
+    highlights: ['安産・子授けの水天宮', '甘酒横丁の老舗', '食べ歩きのたい焼きと焙じたてのほうじ茶', '日本橋らしい静かな裏通り'],
+    tip: "戌の日は安産祈願の家族でとても混みます。見て回るだけなら別の日がおすすめです。",
+    insider: "江戸時代、ここは芝居の町でした。人形町通りのすぐ西の一帯に中村座・市村座の芝居小屋があり、1841年の火事のあと幕府の命で浅草（猿若町）へ移されました。「大門通り」という名は、移転する前の元吉原がこのあたりにあった名残です。水天宮では、子犬を連れた「子宝いぬ」や「安産子育河童」の像を探してみてください。",
+    shopNotes: ["東京三大たい焼きの一つに数えられる店。一匹ずつ焼く皮が薄くパリッとしています。行列は覚悟で。日・月曜休み。", "1914年創業、甘酒横丁のほうじ茶専門店。店内で茶葉を焙じていて、通りまで香りが届きます。ほうじ茶ソフトをぜひ。"]
+  });
+
+  local({
+    id: 'tky_jinbocho', name: 'Jimbocho Book Town', ja: '神保町の古書店街', gq: '神保町駅', area: 'Jimbocho',
+    cats: ['culture', 'food'], lat: 35.6959, lng: 139.7577, dur: 120, time: 'any', cost: 'Free', rain: true, who: ['solo', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Used_bookstore_in_Jinb%C5%8Dch%C5%8D_001.jpg/960px-Used_bookstore_in_Jinb%C5%8Dch%C5%8D_001.jpg', 'https://commons.wikimedia.org/wiki/File:Used_bookstore_in_Jinb%C5%8Dch%C5%8D_001.jpg', '007 Tanuki', 'CC BY-SA 2.0'),
+    hours: 'Streets always open · bookshops roughly late morning to early evening, many closed Sundays or holidays',
+    history: "One of the largest book districts in the world, made up mostly of small new and second-hand bookshops. After a fire in 1913, a teacher named Iwanami Shigeo opened a used bookshop on the burnt-out site — the start of the publisher Iwanami Shoten — and students and scholars followed. Today the area is also famous for its curry restaurants and old coffee houses.",
+    highlights: ['Second-hand bookshops by specialist subject', 'Bargain carts outside the shops', 'Old kissaten coffee houses', 'Curry, the unofficial food of the book town'],
+    tip: "Many bookshops close on Sundays and holidays, so come on a weekday or Saturday. Each shop specialises — art, film, old maps, foreign books — so look at the signs before going in.",
+    insider: "Notice that most bookshops on the south side of Yasukuni-dori face north: it keeps direct sunlight off the books. After browsing, do as the locals do and read your new old book over coffee in a kissaten, then have curry — the area has a dense concentration of curry restaurants and holds its own curry contest.",
+    season: "The Kanda Used Book Festival fills Yasukuni-dori with book carts every autumn (in 2026, late October to 1 November).",
+    shops: [
+      shop('Ladrio', 'ラドリオ', 'cafe', 'https://tabelog.com/tokyo/A1310/A131003/13006555/', 'Coffee house opened in 1949 in a lane off the main street, known as the birthplace of Japan\'s Vienna coffee (coffee topped with cream). Closed Tuesdays.'),
+      shop('Kyoeido', 'スマトラカレー 共栄堂', 'food', 'https://visit-chiyoda.tokyo/app/spot/detail/350', 'Basement curry house founded in 1924, said to be the oldest in Jimbocho — a dark, spicy "Sumatra curry" made without flour. Closed Sundays.')
+    ]
+  }, {
+    name: '神保町の古書店街', hours: '通りはいつでも · 書店はおよそ昼前〜夕方、日曜・祝日休みの店が多い',
+    history: "世界最大級の書店街で、その多くは小さな新刊書店や古書店です。1913年の大火のあと、教師だった岩波茂雄が焼け跡に古書店を開き、それが岩波書店の始まりになりました。そこへ学生や学者が集まり、町が育ちました。今はカレーの店と昔ながらの喫茶店の町としても知られています。",
+    highlights: ['分野ごとに専門のある古書店', '店先の均一本のワゴン', '老舗の喫茶店', '本の町のもう一つの名物、カレー'],
+    tip: "日曜・祝日に休む書店が多いので、平日か土曜に。美術・映画・古地図・洋書など店ごとに専門があるので、看板を見てから入りましょう。",
+    insider: "靖国通りの南側の古書店は、多くが北向きに店を構えています。本に直射日光が当たって傷むのを防ぐためです。本を買ったら、地元の人のように喫茶店で読み、それからカレーを。このあたりはカレー店が集まっていて、町のカレーグランプリまで開かれています。",
+    season: "毎年秋に「神田古本まつり」があり、靖国通りに本のワゴンが並びます（2026年は10月下旬〜11月1日）。",
+    shopNotes: ["1949年開店、大通りから入った路地の喫茶店。ウインナーコーヒー（生クリームをのせたコーヒー）発祥の店として知られます。火曜定休。", "1924年創業、神保町で最も古いとされる地下のカレー店。小麦粉を使わない黒くスパイシーな「スマトラカレー」が名物です。日曜定休。"]
+  });
+
+  local({
+    id: 'tky_koishikawa', name: 'Koishikawa Botanical Garden', ja: '小石川植物園', gq: '小石川植物園', area: 'Koishikawa',
+    cats: ['nature', 'culture'], lat: 35.7192, lng: 139.7454, dur: 90, time: 'morning', cost: '¥', who: ['solo', 'couple', 'kids'], yearEnd: true,
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Koishikawa_Botanical_Gardens_20211106.jpg/960px-Koishikawa_Botanical_Gardens_20211106.jpg', 'https://commons.wikimedia.org/wiki/File:Koishikawa_Botanical_Gardens_20211106.jpg', 'Suicasmo', 'CC BY-SA 4.0'),
+    hours: '9:00–16:30 · closed days vary — check the official site',
+    history: "In 1684 the shogunate moved its herb garden here, to a villa of Tokugawa Tsunayoshi. In 1722 a free clinic for the poor, the Koishikawa Yojosho, was opened inside it — the setting of the story and Kurosawa film Red Beard. Since 1877 it has belonged to the University of Tokyo, and it is now one of the oldest botanical gardens in Japan, about 16 hectares of slopes, woods and a Japanese garden.",
+    highlights: ['A large Japanese garden with a pond at the bottom of the slope', "Grafts of 'Newton's apple tree' and 'Mendel's grape'", 'The ginkgo in which plant sperm was discovered', 'The well left from the Edo-period clinic'],
+    tip: "The nearest stations are Hakusan (Mita Line) and Myogadani (Marunouchi Line). Wear walking shoes — the garden sits on a slope with unpaved paths.",
+    insider: "Look for the well near the old clinic site: it dates from the Yojosho days and was used for drinking water after the 1923 earthquake. Scientists come for the historic trees — a ginkgo where sperm cells were first found in a seed plant, and grafts from Newton's apple tree and Mendel's grape vine. Most visitors stay at the top; walk down to the Japanese garden at the bottom, which is the quietest part.",
+    season: "Cherry blossoms in late March, calmer than the big parks; the big ginkgo and maples turn in late November.",
+    shops: [
+      shop('Ikkoan', '一幸庵', 'sweets', 'https://tabelog.com/tokyo/A1323/A132302/13005076/', 'Wagashi shop opened in 1977 near Myogadani Station, whose master is respected even in the world of Western pastry; famous for warabi-mochi. Open Wednesday to Saturday only.')
+    ]
+  }, {
+    name: '小石川植物園', hours: '9:00〜16:30 · 休園日は公式サイトで確認',
+    history: "1684年、幕府の薬草園が徳川綱吉の別邸だったこの地に移されました。1722年には園内に貧しい人のための診療所「小石川養生所」が開かれ、山本周五郎の小説や黒澤明の映画『赤ひげ』の舞台になりました。1877年から東京大学の植物園となり、斜面や林、日本庭園を含む約16ヘクタールの、日本有数の古い植物園です。",
+    highlights: ['斜面の下にある池のある日本庭園', '「ニュートンのリンゴ」と「メンデルのブドウ」', '精子発見のイチョウ', '養生所の時代から残る井戸'],
+    tip: "最寄りは白山駅（三田線）と茗荷谷駅（丸ノ内線）。斜面に土の道が多いので歩きやすい靴で。",
+    insider: "養生所の跡近くにある井戸を探してみてください。養生所の時代のもので、1923年の関東大震災では飲み水として使われました。研究者が見に来るのは歴史のある木々です。種子植物で初めて精子が見つかったイチョウ、ニュートンのリンゴの木やメンデルのブドウを接ぎ木したもの。多くの人は上の方だけで帰りますが、坂を下りた先の日本庭園がいちばん静かです。",
+    season: "3月下旬の桜は、大きな公園より落ち着いて見られます。大イチョウやカエデは11月下旬に色づきます。",
+    shopNotes: ["1977年創業、茗荷谷駅近くの和菓子店。主人は洋菓子の世界からも注目される職人で、わらび餅が名物です。営業は水〜土曜のみ。"]
+  });
+
+  local({
+    id: 'tky_tateishi', name: 'Tateishi', ja: '立石', gq: '立石仲見世', area: 'Tateishi',
+    cats: ['food', 'night', 'culture'], lat: 35.7383, lng: 139.8486, dur: 120, time: 'any', cost: '¥', who: ['solo', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Tateishi_ekidori_shopping_street_katsushika_2014.jpg/960px-Tateishi_ekidori_shopping_street_katsushika_2014.jpg', 'https://commons.wikimedia.org/wiki/File:Tateishi_ekidori_shopping_street_katsushika_2014.jpg', 'Kentin', 'CC BY-SA 4.0'),
+    hours: 'Streets always open · many bars open from mid-afternoon; some close early once sold out',
+    history: "A working-class town in Katsushika that grew fast after the war; a covered market, today's Tateishi Nakamise, formed on the south side of Keisei-Tateishi Station. It is known as a 'senbero' town where a few coins buy a drink and snacks. The area around the station is now being redeveloped along with the elevation of the Keisei Oshiage Line, and shops on the north side closed or moved before work began in 2023.",
+    highlights: ['The narrow Tateishi Nakamise arcade', 'Motsu-yaki (grilled offal) bars that open in the afternoon', 'Cheap old-style izakaya', 'The little stone that gave the town its name'],
+    tip: "The famous bars open in the afternoon and close early — come on a weekday from about 2 p.m. Bring cash.",
+    insider: "The name Tateishi ('standing stone') comes from a real stone, Tateishi-sama, kept in a small shrine beside a children's park in Tateishi 8-chome. In the Edo period it stood over 60 cm high; today only a few centimetres show, because people chipped off pieces as charms and the ground has sunk. Because of the redevelopment, the old townscape around the station is changing — this is a place to see while it lasts.",
+    shops: [
+      shop('Uchida', '宇ち多゛', 'bar', 'https://tabelog.com/tokyo/A1324/A132403/13003087/', 'Legendary motsu-yaki bar in the Nakamise arcade, with its own shorthand for ordering. Weekdays from 14:00, Saturdays only in the morning, closed Sundays and holidays; it ends when sold out.')
+    ]
+  }, {
+    name: '立石', hours: '通りはいつでも · 昼過ぎから開く飲み屋が多く、売り切れで早じまいする店も',
+    history: "戦後に人口が急に増えた葛飾区の下町です。京成立石駅の南側にアーケードの市場ができ、今の立石仲見世になりました。少しのお金で飲める「せんべろの町」として知られています。今は京成押上線の高架化とあわせて駅前の大きな再開発が進み、北口の店は2023年の工事開始の前に閉店や移転をしました。",
+    highlights: ['狭いアーケードの立石仲見世', '昼過ぎから開くもつ焼きの店', '安い昔ながらの居酒屋', '町の名前になった小さな石'],
+    tip: "名店は昼過ぎに開いて早く閉まります。平日の14時ごろからがおすすめ。現金を持って。",
+    insider: "「立石」という地名は、立石八丁目の児童遊園の横の小さな祠に祀られた「立石様」という石から来ています。江戸時代には60cm以上あったのに、今は地面から数cmしか出ていません。かけらをお守りに削り取る人が多かったことや、地盤沈下のためです。再開発で駅前の風景は変わりつつあるので、見ておくなら今のうちです。",
+    shopNotes: ["仲見世にある伝説的なもつ焼きの店。独特の注文の言い方があります。平日は14時から、土曜は午前のみ、日・祝休み。売り切れたら終わりです。"]
+  });
+
+  local({
+    id: 'tky_horikiri', name: 'Horikiri Iris Garden', ja: '堀切菖蒲園', gq: '堀切菖蒲園', area: 'Horikiri',
+    cats: ['nature', 'culture'], lat: 35.7424, lng: 139.8260, dur: 60, time: 'morning', cost: 'Free', who: ['easy', 'budget', 'couple'], yearEnd: true, early: true,
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Horikiri_Shobuen_20100613.jpg/960px-Horikiri_Shobuen_20100613.jpg', 'https://commons.wikimedia.org/wiki/File:Horikiri_Shobuen_20100613.jpg', 'Tak1701d', 'Public domain'),
+    hours: 'About 9:00–17:00, longer in June · closed over New Year (check the official site)',
+    history: "Iris growing in Horikiri goes back at least to the Edo period, when the gardens here were drawn by ukiyo-e artists including Utagawa Hiroshige. Before the war there were several iris gardens in the area; Tokyo bought one of them, Horikiri-en, in 1959, and it has been run by Katsushika Ward since 1975. About 200 varieties and 6,000 plants of Japanese iris grow here, including old Edo types.",
+    highlights: ['About 200 varieties of Japanese iris', 'Old Edo-type irises', 'The Horikiri Iris Festival in June', 'Free entry'],
+    tip: "From Horikiri-Shobuen Station on the Keisei Main Line it is about 10 minutes' walk. In June, come right at opening, before the crowds and the heat.",
+    insider: "This is the garden Hiroshige painted in his One Hundred Famous Views of Edo — the irises were already an outing for Edo townspeople. Outside June it is a small, almost empty garden; locals use it as a quiet bench in the neighbourhood, and it is a good start to a walk along the Arakawa embankment nearby.",
+    season: "Irises peak in mid-June, during the Horikiri Katsushika Iris Festival (early to about 20 June), when hours are extended."
+  }, {
+    name: '堀切菖蒲園', hours: 'およそ9:00〜17:00、6月は延長 · 年末年始休み（公式サイトで確認）',
+    history: "堀切の花菖蒲づくりは少なくとも江戸時代にさかのぼり、歌川広重ら浮世絵師にも描かれました。戦前には周辺にいくつもの菖蒲園がありましたが、そのうちの「堀切園」を1959年に東京都が買い取って公開し、1975年からは葛飾区が管理しています。江戸系の貴重な品種を含む約200種・6,000株の花菖蒲が植えられています。",
+    highlights: ['約200種の花菖蒲', '江戸系の古い品種', '6月の堀切菖蒲まつり', '入園無料'],
+    tip: "京成本線・堀切菖蒲園駅から歩いて約10分。6月は混雑と暑さを避けて開園直後に。",
+    insider: "広重が『名所江戸百景』に描いたのがこの堀切の花菖蒲で、江戸の町人にとってもすでに行楽の場所でした。6月以外は小さく人の少ない庭園で、地元の人は近所のベンチのように使っています。近くの荒川の土手さんぽの出発点にもちょうどよい場所です。",
+    season: "見ごろは6月中旬。6月上旬〜20日ごろの「堀切かつしか菖蒲まつり」の期間は開園時間が延びます。"
+  });
+
+  local({
+    id: 'tky_kyojima', name: 'Kyojima & Kirakira Tachibana Street', ja: '京島・キラキラ橘商店街', gq: 'キラキラ橘商店街', area: 'Kyojima',
+    cats: ['culture', 'food'], lat: 35.7131, lng: 139.8231, dur: 90, time: 'morning', cost: '¥', who: ['solo', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Kirakira_Tachibana_Shopping_street_01.jpg/960px-Kirakira_Tachibana_Shopping_street_01.jpg', 'https://commons.wikimedia.org/wiki/File:Kirakira_Tachibana_Shopping_street_01.jpg', 'Suikotei', 'CC BY-SA 4.0'),
+    hours: 'Street always open · shops mostly morning to early evening',
+    history: "Kyojima, about 1 km east of Tokyo Skytree, suffered relatively little in the 1923 earthquake and the wartime air raids. As a result, row houses (nagaya) from the Taisho and early Showa eras still stand here, mixed with small workshops along narrow alleys. Its main street is the roughly 400 m Kirakira Tachibana shopping street.",
+    highlights: ['Pre-war wooden row houses and alleys', 'An everyday shopping street with old shops', 'A revived Taisho-era bakery', 'New cafés in old shop buildings'],
+    tip: "From Keisei-Hikifune or Hikifune Station it is about 10 minutes' walk. Morning is best: the old bakery opens early and some shops close by mid-afternoon.",
+    insider: "Step a few metres off the shopping street and you are among the wooden row houses that make Kyojima special — the 2-chome and 3-chome blocks are ranked among the most earthquake-vulnerable in Tokyo exactly because so many old houses survive. These are people's homes, so walk quietly. Sumida Ward and the street run a scheme that turns empty shops into new businesses, which is why old storefronts now hold cafés.",
+    shops: [
+      shop('Hatoya Bakery', 'ハト屋パン店', 'food', 'https://san-tatsu.jp/spots/91809/', 'Koppe-pan (soft bread roll) bakery dating from the Taisho era, closed in 2017 and reopened in 2020 by a new owner who kept the old wooden shop. Opens early on weekdays; closed Fridays.'),
+      shop('Machiyasu', 'ホットケーキ&生パスタ マチヤス', 'cafe', 'https://san-tatsu.jp/spots/131350/', 'Former fruit shop (founded 1924) turned café in 2020 by the founders\' grandchild — thick hotcakes griddled on copper and fruit sherbet. Closed Tuesdays.')
+    ]
+  }, {
+    name: '京島・キラキラ橘商店街', hours: '通りはいつでも · 店はおもに朝〜夕方',
+    history: "東京スカイツリーから東へ約1kmの京島は、関東大震災や戦争中の空襲の被害が比較的少なかった町です。そのため大正から昭和はじめの長屋が、細い路地沿いに小さな工場とまじって今も残っています。町の中心は全長約400mの「キラキラ橘商店街」です。",
+    highlights: ['戦前の木造長屋と路地', '老舗が残るふだんの商店街', 'よみがえった大正からのパン屋', '古い店を生かした新しいカフェ'],
+    tip: "京成曳舟駅・曳舟駅から歩いて約10分。老舗のパン屋は朝早く開き、昼過ぎに閉まる店もあるので午前中がおすすめです。",
+    insider: "商店街から数メートル入るだけで、京島らしい木造長屋の路地に出ます。京島二丁目・三丁目は、古い家が多く残るからこそ、都内で建物倒壊の危険度が最も高い地域に数えられています。人の住まいなので静かに歩きましょう。墨田区と商店街が空き店舗を新しい店に貸し出す取り組みをしていて、古い店構えにカフェが入っているのはそのためです。",
+    shopNotes: ["大正時代から続いたコッペパンの店。2017年にいったん閉店し、2020年に新しい店主が古い木造の店のまま再開しました。平日は朝早くから。金曜定休。", "1924年創業の果物店を、創業者の孫が2020年にカフェにした店。銅板で焼く厚いホットケーキと果物のシャーベットが名物です。火曜定休。"]
+  });
+
+  local({
+    id: 'tky_torigoe', name: 'Torigoe Shrine & Okazu Yokocho', ja: '鳥越神社・おかず横丁', gq: '鳥越神社', area: 'Torigoe',
+    cats: ['temple', 'food', 'culture'], lat: 35.7019, lng: 139.7856, dur: 60, time: 'any', cost: 'Free', who: ['solo', 'budget', 'easy'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/%E9%B3%A5%E8%B6%8A%E7%A5%9E%E7%A4%BE%E7%A4%BE%E6%AE%BF20220423-P1350761.jpg/960px-%E9%B3%A5%E8%B6%8A%E7%A5%9E%E7%A4%BE%E7%A4%BE%E6%AE%BF20220423-P1350761.jpg', 'https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E8%B6%8A%E7%A5%9E%E7%A4%BE%E7%A4%BE%E6%AE%BF20220423-P1350761.jpg', 'くろふね', 'CC BY 4.0'),
+    hours: 'Shrine grounds always open · shops in the alley roughly morning to evening, many closed Sundays',
+    history: "Torigoe Shrine is traditionally dated to 651 and enshrines Yamato Takeru. A later legend says a white bird showed Minamoto no Yoriyoshi and his son a shallow ford here — hence 'Torigoe', 'bird crossing'. A few minutes away, Okazu Yokocho ('side-dish alley') is a 230 m street of food shops that grew up to feed the many small factories of the area.",
+    highlights: ['A quiet neighbourhood shrine with a 1,300-year tradition', "Okazu Yokocho, Tokyo's 'side-dish alley'", 'Miso, pickles and simmered dishes sold by weight', 'Walkable from Kuramae and Asakusabashi'],
+    tip: "It is about 10 minutes' walk from Kuramae Station — easy to add to a Kuramae walk. Shops in the alley close on Sundays and holidays, so come on a weekday or Saturday.",
+    insider: "Okazu Yokocho got its name because families in this district of small workshops bought their dinner side dishes here; at its busiest it is said to have had over a hundred food shops. Today far fewer remain, but the old miso and pickle shops still sell from wooden barrels. If you are here in June, the Torigoe Festival's huge 'Senkan' portable shrine, said to be one of the heaviest in Tokyo, returns to the shrine at 9 p.m. surrounded by tall paper lanterns.",
+    season: "Torigoe Matsuri is held on the Saturday and Sunday nearest 9 June; the night-time return of the main mikoshi is the highlight. Tondo-yaki (burning of New Year decorations) on 8 January.",
+    shops: [
+      shop('Gunji Miso Tsukemono-ten', '郡司味噌漬物店', 'shop', 'https://www.takashimaya.co.jp/store/special/ajihyaku/intro05.html', 'Miso specialist in Okazu Yokocho founded in 1957, selling naturally brewed miso from breweries all over Japan out of wooden barrels; trusted by Japanese restaurant chefs.')
+    ]
+  }, {
+    name: '鳥越神社・おかず横丁', hours: '境内はいつでも · 横丁の店はおよそ朝〜夕方、日曜休みが多い',
+    history: "鳥越神社は651年の創建と伝わり、日本武尊を祀ります。のちに源頼義・義家父子が白い鳥に浅瀬を教えられて川を渡ったという言い伝えから「鳥越」の名になったといわれます。歩いて数分の「おかず横丁」は、まわりに多かった町工場で働く人たちの食卓を支えた、延長約230mの食べもの屋の通りです。",
+    highlights: ['1300年の言い伝えをもつ町の神社', '東京の「おかず横丁」', '量り売りの味噌・漬物・煮もの', '蔵前・浅草橋から歩ける'],
+    tip: "蔵前駅から歩いて約10分。蔵前さんぽに足しやすい場所です。横丁の店は日曜・祝日休みが多いので、平日か土曜に。",
+    insider: "おかず横丁の名は、町工場の多いこの地域で、家族がここで夕飯のおかずを買ったことから。最盛期には惣菜の店が100軒を超えたともいわれます。今は店がだいぶ減りましたが、老舗の味噌店や漬物店は今も木の樽から量り売りしています。6月に来たら鳥越祭へ。都内最大級といわれる「千貫神輿」が、夜9時に高張提灯に囲まれて神社に戻ってきます。",
+    season: "鳥越祭は6月9日に近い土・日曜。夜の本社神輿の宮入りが見どころです。1月8日にはとんど焼き。",
+    shopNotes: ["1957年創業、おかず横丁の味噌専門店。全国の蔵から選んだ天然醸造の味噌を樽で量り売りし、和食の料理人からも信頼されています。"]
+  });
+
+  local({
+    id: 'tky_jindaiji', name: 'Jindai-ji Temple', ja: '深大寺', gq: '深大寺', area: 'Jindaiji',
+    cats: ['temple', 'nature', 'food'], lat: 35.6675, lng: 139.5505, dur: 120, time: 'morning', cost: '¥', who: ['couple', 'kids', 'easy'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Jindai-ji_in_Chofu%2C_Tokyo_002.jpg/960px-Jindai-ji_in_Chofu%2C_Tokyo_002.jpg', 'https://commons.wikimedia.org/wiki/File:Jindai-ji_in_Chofu,_Tokyo_002.jpg', '掬茶', 'CC BY-SA 3.0'),
+    hours: 'Temple grounds open in the daytime (check the official site) · soba shops mostly until late afternoon',
+    history: "Traditionally founded in 733, Jindai-ji is said to be the oldest temple in Tokyo after Senso-ji. Its name is linked to Jinja Daio, a water god said to have protected the monk Xuanzang, and the site's springs made it sacred before Buddhism arrived. A 7th-century bronze seated Buddha, found here in 1909, was designated a National Treasure in 2017. The spring water is also why the temple town became famous for soba.",
+    highlights: ['A National Treasure Buddha from the 7th century', 'Soba shops along the approach', 'Spring water and the Fudo waterfall', 'Jindai Botanical Garden next door'],
+    tip: "Buses run from Chofu, Tsutsujigaoka and Mitaka stations. Soba shops get busy at lunchtime and many close in the late afternoon.",
+    insider: "Visit the Shaka-do hall to see the National Treasure Buddha — a rare Asuka-period bronze, found in 1909 under the floor of another hall. The temple's Ganzan Daishi is also called the 'demon Daishi', so at the Setsubun bean-throwing here people shout 'fortune in' but never 'demons out'. The Fudo waterfall in the grounds is fed by a spring listed among Tokyo's 57 famous springs.",
+    season: "The Daruma Fair on 3–4 March, one of Japan's three big daruma markets, fills the grounds with stalls. Fresh green in May and maples in late November.",
+    shops: [
+      shop('Ganso Shimadaya', '元祖嶋田家', 'food', 'https://www.guidoor.jp/spots/163', 'Soba restaurant at the temple gate dating from the 1860s, with seats around the Benzaiten pond — known for its wild-plant tempura set. Closed Mondays.')
+    ]
+  }, {
+    name: '深大寺', hours: '境内は日中（公式サイトで確認） · そば店はたいてい夕方まで',
+    history: "733年の創建と伝わり、都内では浅草寺に次ぐ古いお寺とされます。寺の名は、玄奘三蔵を守ったという水の神「深沙大王」にちなむといわれ、湧き水のあるこの地は仏教が伝わる前から聖地でした。1909年に境内で見つかった7世紀の銅造釈迦如来倚像は、2017年に国宝に指定されています。湧き水があることが、門前のそばが名物になった理由でもあります。",
+    highlights: ['7世紀の国宝の仏像', '参道に並ぶそば店', '湧き水と不動の滝', 'となりの神代植物公園'],
+    tip: "調布駅・つつじヶ丘駅・三鷹駅からバスで。そば店はお昼に混み、夕方には閉まる店が多いです。",
+    insider: "釈迦堂で国宝の仏像を見てください。1909年に別のお堂の下から見つかった、飛鳥時代の珍しい金銅仏です。この寺の元三大師は「鬼大師」とも呼ばれるため、節分の豆まきでは「福は内」とだけ唱え、「鬼は外」とは言いません。境内の不動の滝は「東京の名湧水57選」に選ばれた湧き水です。",
+    season: "3月3・4日のだるま市は日本三大だるま市の一つで、境内に露店が並びます。5月の新緑と11月下旬の紅葉も。",
+    shopNotes: ["1860年代（文久年間）創業、山門前のそば店。弁財天池を囲む席があり、野草の天ぷらのセットが人気です。月曜定休。"]
+  });
+
+  local({
+    id: 'tky_takao', name: 'Mt. Takao (local routes)', ja: '高尾山（地元の歩き方）', gq: '高尾山', area: 'Takao',
+    cats: ['nature', 'temple', 'view'], lat: 35.6253, lng: 139.2436, dur: 240, time: 'morning', cost: '¥', who: ['kids', 'couple', 'budget'], early: true,
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Summit_of_Mount_Takao_%2810602293126%29.jpg/960px-Summit_of_Mount_Takao_%2810602293126%29.jpg', 'https://commons.wikimedia.org/wiki/File:Summit_of_Mount_Takao_(10602293126).jpg', 'Guilhem Vellut from Annecy, France', 'CC BY 2.0'),
+    hours: 'Trails always open · cable car and chairlift in the daytime (check the official site)',
+    history: "A 599 m mountain at the western edge of Tokyo, about an hour from Shinjuku on the Keio Line. Yakuo-in temple is said to have been founded in 744 by the monk Gyoki, and the mountain has long been a centre of tengu and mountain-worship belief. The cable car opened in 1927. With over 2.5 million visitors a year, it is one of the most climbed mountains in the world, and has held three stars in the Michelin Green Guide since 2007.",
+    highlights: ['Yakuo-in temple and its tengu statues', 'Trail 6 along a mountain stream', 'Views towards Mt. Fuji from the summit', 'Tororo (grated yam) soba at the foot'],
+    tip: "Go up early on a weekday. Most people take Trail 1 or the cable car; for a quieter climb choose Trail 6 up and the Inariyama ridge trail down.",
+    insider: "Locals avoid the paved Trail 1: Trail 6 follows a stream past the Biwa waterfall and is cool even in summer, and Trail 4 crosses a suspension bridge through the forest. Most visitors turn back at the crowded summit — walk on through the cedar woods towards Itchodaira and Shiroyama, where it gets much quieter. Over 60 plant species were first discovered on this mountain.",
+    season: "Autumn leaves in mid to late November. For several days around the winter solstice the sun sets exactly behind Mt. Fuji — the 'Diamond Fuji' seen from the summit.",
+    shops: [
+      shop('Takahashiya', '高橋家', 'food', 'https://rurubu.jp/andmore/spot/80012323', 'Soba restaurant near the Kiyotaki cable car station, founded in the late Edo period (Tenpo era) — the place for tororo soba after the climb. Cash only.')
+    ]
+  }, {
+    name: '高尾山（地元の歩き方）', hours: '登山道はいつでも · ケーブルカー・リフトは日中（公式サイトで確認）',
+    history: "東京の西の端、新宿から京王線で約1時間の標高599mの山です。薬王院は744年に行基が開いたと伝わり、天狗と山岳信仰の山として古くから信仰されてきました。ケーブルカーは1927年に開業。年間260万人を超える人が登る世界有数の山で、2007年からミシュラン・グリーンガイドで三つ星を得ています。",
+    highlights: ['天狗の像が立つ薬王院', '沢沿いを歩く6号路', '山頂から富士山の眺め', 'ふもとのとろろそば'],
+    tip: "平日の朝早くに。多くの人は1号路かケーブルカーで登ります。静かに歩くなら、登りは6号路、下りは稲荷山コースがおすすめです。",
+    insider: "地元の人は舗装された1号路を避けます。6号路はびわ滝の横を通る沢沿いの道で夏でも涼しく、4号路は吊り橋を渡る森の道です。混んだ山頂で引き返す人がほとんどですが、杉林を抜けて一丁平や城山へ足をのばすと人がぐっと減ります。この山で初めて見つかった植物は60種を超えます。",
+    season: "紅葉は11月中旬〜下旬。冬至の前後の数日は、山頂から富士山の頂に夕日が沈む「ダイヤモンド富士」が見られます。",
+    shopNotes: ["ケーブルカー清滝駅近くのそば店。江戸後期（天保年間）創業で、山歩きのあとのとろろそばならここ。現金のみ。"]
+  });
+
+  local({
+    id: 'tky_ikegami', name: 'Ikegami Honmon-ji', ja: '池上本門寺', gq: '池上本門寺', area: 'Ikegami',
+    cats: ['temple', 'culture', 'view'], lat: 35.5789, lng: 139.7053, dur: 90, time: 'any', cost: 'Free', who: ['solo', 'couple', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Ikegami_Honmon-ji_precincts.jpg/960px-Ikegami_Honmon-ji_precincts.jpg', 'https://commons.wikimedia.org/wiki/File:Ikegami_Honmon-ji_precincts.jpg', 'ペン太', 'CC BY 2.5'),
+    hours: 'Temple grounds always open · halls and shops in the daytime',
+    history: "The Buddhist teacher Nichiren died here in 1282, at the house of a follower named Ikegami Munenaka, and a great temple of the Nichiren school grew on the hill. Its five-storey pagoda, built in the early 17th century, survived the wartime air raids and is an Important Cultural Property. In 1868 Saigo Takamori and Katsu Kaishu met in the temple's garden to talk over the handover of Edo Castle.",
+    highlights: ['A five-storey pagoda from the early 1600s', 'The 96 stone steps up the hill', 'Kuzumochi shops on the approach', 'Views over south Tokyo from the hilltop'],
+    tip: "From Ikegami Station (Tokyu Ikegami Line) it is about 10 minutes' walk. Buy kuzumochi on the approach on the way back down.",
+    insider: "Count the stone steps up to the main gate: there are 96, matching the 96 characters of a verse of the Lotus Sutra, and they are said to have been donated by the warlord Kato Kiyomasa. The Shotoen garden where Saigo and Katsu met is normally closed and opens only for limited periods each year — check before you go. The wrestler Rikidozan is buried here, which is why wrestlers often join the Setsubun bean-throwing.",
+    season: "Oeshiki, the anniversary of Nichiren's death, is held 11–13 October; on the night of the 12th, processions with flower-decorated lanterns climb the hill.",
+    shops: [
+      shop('Asanoya Honten', '浅野屋本店', 'sweets', 'https://tabelog.com/tokyo/A1317/A131714/13008272/', 'Kuzumochi shop by Ikegami Station on the temple approach, which says it was founded in 1752 — chewy fermented-wheat cakes with brown sugar syrup and kinako. Closed Mondays and Thursdays.')
+    ]
+  }, {
+    name: '池上本門寺', hours: '境内はいつでも · お堂や店は日中',
+    history: "1282年、日蓮は信者の池上宗仲の屋敷で亡くなり、その地の丘に日蓮宗の大寺院が育ちました。17世紀はじめに建てられた五重塔は戦争中の空襲を生きのび、重要文化財に指定されています。1868年には、境内の庭園で西郷隆盛と勝海舟が江戸城の明け渡しについて会見しました。",
+    highlights: ['1600年代はじめの五重塔', '丘へ上る96段の石段', '参道のくず餅の店', '丘の上からの城南の眺め'],
+    tip: "東急池上線・池上駅から歩いて約10分。帰りに参道でくず餅を。",
+    insider: "総門から本堂へ上る石段「此経難持坂」の段数を数えてみてください。法華経の一節の96文字にちなんで96段あり、加藤清正の寄進と伝わります。西郷と勝が会見した松濤園はふだん非公開で、毎年限られた期間だけ公開されるので、行く前に確認を。力道山の墓があり、節分の豆まきにプロレスラーがよく参加するのはそのためです。",
+    season: "日蓮の命日にあたるお会式は10月11〜13日。12日の夜には花で飾った万灯の行列が丘を上ります。",
+    shopNotes: ["池上駅前、参道のくず餅の店。1752年創業とされます。もちもちのくず餅に黒蜜ときな粉をかけて。月・木曜休み。"]
+  });
+
+  local({
+    id: 'tky_kuhonbutsu', name: 'Kuhonbutsu Joshin-ji', ja: '九品仏 浄真寺', gq: '九品仏浄真寺', area: 'Kuhonbutsu',
+    cats: ['temple', 'nature'], lat: 35.6082, lng: 139.6609, dur: 60, time: 'morning', cost: 'Free', who: ['couple', 'easy', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Joshinji_%28Kuhombutsu%29.jpg/960px-Joshinji_%28Kuhombutsu%29.jpg', 'https://commons.wikimedia.org/wiki/File:Joshinji_(Kuhombutsu).jpg', 'Suikotei', 'CC BY-SA 4.0'),
+    hours: 'Temple grounds open in the daytime (check the official site)',
+    history: "A Pure Land temple founded in 1678 by the monk Kaseki on the site of Okusawa Castle, a stronghold of the Kira family abandoned after 1590. Its popular name, Kuhonbutsu ('nine Buddhas'), comes from the nine statues of Amida enshrined in three halls facing the main hall, each with a different hand gesture.",
+    highlights: ['Nine Amida Buddhas in three halls', 'Old ginkgo trees designated a Tokyo natural monument', 'A long, tree-lined approach', 'Five minutes from Kuhonbutsu Station'],
+    tip: "Kuhonbutsu Station on the Tokyu Oimachi Line is right at the start of the approach. Jiyugaoka is a 15-minute walk away — pair the two.",
+    insider: "The nine Buddhas stand for the nine grades of rebirth in the Pure Land, from the highest to the lowest — compare their hand positions as you walk past the three halls. The fashionable neighbour Jiyugaoka owes the temple more than it shows: its station was called Kuhonbutsu Station when it first opened. Every three years the temple holds the Omen-kaburi, a ceremony with people wearing bodhisattva masks (most recently in 2024, on 5 May).",
+    season: "The ginkgo trees and maples colour the approach in late November and early December.",
+    shops: [
+      shop('Mont-Blanc', '自由が丘 モンブラン', 'sweets', 'https://rurubu.jp/andmore/article/25633', 'Jiyugaoka cake shop founded in 1933, known as the shop that brought the Mont Blanc chestnut cake to Japan — the yellow Japanese version uses candied Japanese chestnuts. Moved into Jiyugaoka Muse Square in 2026.')
+    ]
+  }, {
+    name: '九品仏 浄真寺', hours: '境内は日中（公式サイトで確認）',
+    history: "1678年、珂碩上人が開いた浄土宗の寺院です。場所は、小田原征伐のあと廃城となった世田谷吉良氏の奥沢城の跡地です。「九品仏」という通称は、本堂と向き合う3つのお堂に、手の形（印）の異なる9体の阿弥陀如来が祀られていることから来ています。",
+    highlights: ['3つのお堂の9体の阿弥陀如来', '東京都の天然記念物のイチョウ', '木々に囲まれた長い参道', '九品仏駅から5分'],
+    tip: "東急大井町線・九品仏駅の目の前が参道の入口です。自由が丘から歩いて15分ほどなので、合わせて回るのがおすすめ。",
+    insider: "9体の仏像は、極楽往生の9つの段階（上品上生〜下品下生）を表しています。3つのお堂を順に回りながら手の形を見比べてみてください。おしゃれな町・自由が丘とのつながりも深く、自由が丘駅は開業当時「九品仏駅」という名前でした。3年に一度、菩薩の面をかぶった人々が練り歩く「お面かぶり」（二十五菩薩来迎会）が行われます（直近は2024年の5月5日）。",
+    season: "11月下旬〜12月上旬、参道のイチョウとカエデが色づきます。",
+    shopNotes: ["1933年創業の自由が丘の洋菓子店。日本にモンブランを広めた店として知られ、和栗の甘露煮を使った黄色いモンブランが元祖の味です。2026年に自由が丘ミューズスクエアへ移りました。"]
+  });
+
+  local({
+    id: 'tky_yushima', name: 'Yushima Tenmangu', ja: '湯島天満宮（湯島天神）', gq: '湯島天満宮', area: 'Yushima',
+    cats: ['temple', 'culture'], lat: 35.7078, lng: 139.7682, dur: 60, time: 'any', cost: 'Free', who: ['solo', 'couple', 'easy', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/YushimaTenmangu.JPG/960px-YushimaTenmangu.JPG', 'https://commons.wikimedia.org/wiki/File:YushimaTenmangu.JPG', 'Dennis Boller', 'CC BY-SA 3.0'),
+    hours: 'Grounds open from early morning (check the official site for times)',
+    history: "Said to have been founded in 458, the shrine has enshrined the scholar Sugawara no Michizane since 1355, so students come from all over Tokyo to pray before entrance exams. The present main hall was rebuilt in 1995. It is one of the three great Tenjin shrines of the Kanto region, together with Kameido Tenjin and Yaho Tenmangu.",
+    highlights: ['Walls of wooden ema prayer plaques for exams', 'Plum blossoms in February and March', 'The lost-child stone from the Edo period', 'A short walk from Ueno and Shinobazu Pond'],
+    tip: "From Yushima Station (Chiyoda Line) it is 2 minutes; from Ueno it is an easy walk past Shinobazu Pond.",
+    insider: "There are three ways up the hill — Otokozaka (the steep 'men's slope'), Onnazaka (the gentler 'women's slope') and Meotozaka ('couple's slope'). In the grounds, find the Kien Hyojin-seki, a stone used in Edo times to help find lost children, where people put up notes about missing and found children. The bronze torii is a Tokyo-designated cultural property.",
+    season: "The Plum Festival runs from early February to early March; the Chrysanthemum Festival from 1 to 23 November. Students fill the shrine before the January–February exam season.",
+    shops: [
+      shop('Mitsubachi', '甘味処 みつばち 本店', 'sweets', 'https://tabelog.com/tokyo/A1311/A131101/13003590/', 'Sweet shop that began as an ice dealer in 1909 and is known as the birthplace of ogura ice (red-bean ice), made only from azuki, sugar, salt and water.')
+    ]
+  }, {
+    name: '湯島天満宮（湯島天神）', hours: '境内は早朝から（時間は公式サイトで確認）',
+    history: "458年の創建と伝わり、1355年から菅原道真を祀っています。そのため受験の前には東京中から学生がお参りに来ます。今の本殿は1995年に建て替えられました。亀戸天神・谷保天満宮と並ぶ「関東三大天神」の一つです。",
+    highlights: ['合格祈願の絵馬がびっしり', '2〜3月の梅', '江戸時代の迷子探しの石', '上野・不忍池から歩いてすぐ'],
+    tip: "千代田線・湯島駅から2分。上野からなら不忍池を通って歩けます。",
+    insider: "境内へは男坂（急な石段）・女坂（ゆるやかな坂）・夫婦坂の3つの坂があります。境内では「奇縁氷人石」を探してみてください。江戸時代に迷子を探す手がかりとして貼り紙がされた「迷子探しの石」です。銅製の鳥居は東京都の文化財です。",
+    season: "梅まつりは2月上旬〜3月上旬、菊まつりは11月1〜23日。1〜2月の受験シーズンの前は学生でいっぱいになります。",
+    shopNotes: ["1909年に氷屋として創業した甘味処。小豆・砂糖・塩・水だけで作る「小倉アイス」の元祖として知られます。"]
+  });
+
+  local({
+    id: 'tky_yaho', name: 'Yaho Tenmangu', ja: '谷保天満宮', gq: '谷保天満宮', area: 'Yaho',
+    cats: ['temple', 'nature', 'culture'], lat: 35.6802, lng: 139.4437, dur: 60, time: 'any', cost: 'Free', who: ['solo', 'kids', 'budget'],
+    photo: P('https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yaho_Tenmangu.jpg/960px-Yaho_Tenmangu.jpg', 'https://commons.wikimedia.org/wiki/File:Yaho_Tenmangu.jpg', 'Binh Giang', 'Public domain'),
+    hours: 'Grounds open daily (check the official site for times)',
+    history: "Traditionally founded in 903, when a son of Sugawara no Michizane is said to have made a shrine to his father, it is called the oldest Tenmangu in eastern Japan and is one of the three great Tenjin shrines of Kanto. The grounds are wooded, with a plum grove facing the old Koshu Kaido road.",
+    highlights: ['A quiet, wooded Tenjin shrine', 'Plum grove by the old Koshu Kaido', "A memorial of Japan's first 'drive tour' (1908)", 'Five minutes from Yaho Station'],
+    tip: "Yaho Station on the JR Nambu Line is a 5-minute walk; buses also run from Kunitachi and Fuchu stations.",
+    insider: "On 1 August 1908 Prince Arisugawa Takehito led a convoy of 11 cars along the Koshu Kaido and held a lunch in this plum grove — described as Japan's first drive tour. A memorial stone remains, and the shrine calls itself a birthplace of traffic-safety prayers; a classic car festival is held here in December. A popular story links the word 'yabo' (unrefined) to a comic poem about this 'Yabo Tenjin', though scholars think that connection was added later.",
+    season: "The plum festival is held in March. The autumn festival on 25 September (and the nearest weekend) has lanterns and an old-style lion dance.",
+    shops: [
+      shop('Marushin Chuka Soba', '丸信中華そば', 'food', 'https://tabelog.com/tokyo/A1325/A132503/13091589/', 'Neighbourhood ramen shop founded in Kunitachi in 1965, in an alley a minute from Yaho Station — old-style chuka soba. Closed Tuesdays and Wednesdays.')
+    ]
+  }, {
+    name: '谷保天満宮', hours: '境内は毎日（時間は公式サイトで確認）',
+    history: "903年、菅原道真の子が父を祀ったのが始まりと伝わり、「東日本最古の天満宮」とされる関東三大天神の一つです。境内は木々に囲まれ、旧甲州街道側には梅林があります。",
+    highlights: ['木立に囲まれた静かな天神さま', '旧甲州街道沿いの梅林', '日本初の「ドライブツアー」（1908年）の記念碑', '谷保駅から歩いて5分'],
+    tip: "JR南武線・谷保駅から歩いて5分。国立駅・府中駅からバスでも行けます。",
+    insider: "1908年8月1日、有栖川宮威仁親王が11台の自動車を連ねて甲州街道を走り、この梅林で昼食会を開きました。日本初のドライブツアーとされ、記念碑が残っています。神社は「交通安全祈願発祥の地」とされ、12月にはクラシックカーの催しも開かれます。「野暮」という言葉がこの「やぼ天神」をよんだ狂歌から生まれたという話も知られていますが、研究ではあとから結びつけられたものと考えられています。",
+    season: "3月に梅まつり。9月25日の例大祭（とその近くの週末）には万灯や古式の獅子舞があります。",
+    shopNotes: ["1965年に国立で創業した町の中華そば店。谷保駅から1分の路地にあり、昔ながらの中華そばの店です。火・水曜休み。"]
+  });
+
   // ---------- Plans ----------
   window.PLANS.push(
     { id: 'tky_localDay', region: R, icon: '🏮', tags: ['culture', 'food'], start: 8, stops: ['tky_monnaka', 'tky_kiyosumi', 'tky_kuramae', 'tky_kitasenju'] },
     { id: 'tky_soloChuo', region: R, group: 'who', who: 'solo', icon: '📚', tags: ['pop', 'food'], start: 10, stops: ['inokashira', 'tky_nishiogi', 'tky_koenji'] },
-    { id: 'tky_amTodoroki', region: R, group: 'morning', icon: '🍃', tags: ['nature', 'temple'], start: 8, stops: ['tky_todoroki'] }
+    { id: 'tky_amTodoroki', region: R, group: 'morning', icon: '🍃', tags: ['nature', 'temple'], start: 8, stops: ['tky_todoroki'] },
+    { id: 'tky_eastShitamachi', region: R, icon: '🏘️', tags: ['culture', 'food'], start: 9, stops: ['tky_horikiri', 'tky_kyojima', 'tky_tateishi'] },
+    { id: 'tky_westGreen', region: R, icon: '⛰️', tags: ['nature', 'temple'], start: 8, stops: ['tky_takao', 'tky_yaho', 'tky_jindaiji'] }
   );
   Object.assign(window.REGION_TEXT.en.plans, {
     tky_localDay: { title: 'Tokyo through local eyes', desc: 'Start with the morning fire ritual in Fukagawa, stroll a Mitsubishi founder\'s garden and the coffee streets of Kiyosumi-Shirakawa, browse the workshops of Kuramae, and end the day in the old post town of Kita-Senju with the locals at an izakaya.' },
     tky_soloChuo: { title: 'Solo along the Chuo Line', desc: 'A morning walk round Inokashira Pond, antiques and a long coffee in Nishi-Ogikubo, then vintage shops and an evening drink in Koenji — three stops on one train line.' },
-    tky_amTodoroki: { title: 'Morning in Todoroki Valley', desc: 'A cool forest walk along a stream in the middle of the city, ending with matcha at Todoroki Fudo above the trees.' }
+    tky_amTodoroki: { title: 'Morning in Todoroki Valley', desc: 'A cool forest walk along a stream in the middle of the city, ending with matcha at Todoroki Fudo above the trees.' },
+    tky_eastShitamachi: { title: 'East Tokyo along the Keisei Line', desc: 'Irises (or a quiet bench) at Horikiri in the morning, koppe-pan and pre-war alleys in Kyojima before noon, then an afternoon of motsu-yaki in Tateishi — three old downtown towns a few stops apart. Best on a weekday, when the Tateishi bars are open.' },
+    tky_westGreen: { title: 'West Tokyo: mountain, shrine and soba', desc: 'Climb Mt. Takao early by the quiet stream trail, stop for old-style ramen and the oldest Tenjin shrine in eastern Japan at Yaho, and end at Jindai-ji with its spring water and soba. Soba shops close in the late afternoon, so keep moving.' }
   });
   Object.assign(TJ.plans, {
     tky_localDay: { title: '地元目線の東京', desc: '朝は深川不動堂の護摩から。三菱の創業者の庭園と清澄白河のコーヒーの町を歩き、蔵前のものづくりの店をのぞいて、夜は宿場町・北千住の居酒屋で地元の人と一杯。' },
     tky_soloChuo: { title: 'ひとりで中央線さんぽ', desc: '朝は井の頭池をひと回り、西荻窪で骨董とゆっくりコーヒー、夕方からは高円寺の古着屋と一杯。中央線の3つの町をめぐります。' },
-    tky_amTodoroki: { title: '等々力渓谷の朝さんぽ', desc: '都会の真ん中の渓流沿いを涼しい森の中で歩き、木々を見下ろす等々力不動尊の茶屋で抹茶を。' }
+    tky_amTodoroki: { title: '等々力渓谷の朝さんぽ', desc: '都会の真ん中の渓流沿いを涼しい森の中で歩き、木々を見下ろす等々力不動尊の茶屋で抹茶を。' },
+    tky_eastShitamachi: { title: '京成線でめぐる東の下町', desc: '朝は堀切菖蒲園（花の時期以外は静かな庭）、昼前に京島でコッペパンと戦前の路地、午後は立石でもつ焼き。数駅ずつ離れた3つの下町をめぐります。立石の店が開く平日がおすすめ。' },
+    tky_westGreen: { title: '西東京の山と天神とそば', desc: '朝早く沢沿いの道で高尾山へ。谷保で昔ながらの中華そばと東日本最古の天満宮に寄り、湧き水とそばの深大寺で締めくくります。そば店は夕方には閉まるので早めの移動を。' }
   });
   Object.assign(TJ.areas, {
     'Kiyosumi-Shirakawa': '清澄白河', Kuramae: '蔵前', Togoshi: '戸越', Todoroki: '等々力', Koenji: '高円寺', 'Nishi-Ogikubo': '西荻窪',
-    Sangenjaya: '三軒茶屋', 'Kita-Senju': '北千住', 'Monzen-Nakacho': '門前仲町', Zoshigaya: '雑司が谷', Jujo: '十条', Akabane: '赤羽'
+    Sangenjaya: '三軒茶屋', 'Kita-Senju': '北千住', 'Monzen-Nakacho': '門前仲町', Zoshigaya: '雑司が谷', Jujo: '十条', Akabane: '赤羽',
+    Ningyocho: '人形町', Jimbocho: '神保町', Koishikawa: '小石川', Tateishi: '立石', Horikiri: '堀切', Kyojima: '京島', Torigoe: '鳥越',
+    Jindaiji: '深大寺', Takao: '高尾', Ikegami: '池上', Kuhonbutsu: '九品仏', Yushima: '湯島', Yaho: '谷保'
   });
 
 })();

@@ -39,6 +39,18 @@
     kyo_funaoka: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Funaoka_Onsen_20180410_02.jpg/960px-Funaoka_Onsen_20180410_02.jpg", "page": "https://commons.wikimedia.org/wiki/File:Funaoka_Onsen_20180410_02.jpg", "by": "Thirteen-fri", "lic": "CC BY-SA 4.0"},
     kyo_honenin: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Hounenin5848.jpg/960px-Hounenin5848.jpg", "page": "https://commons.wikimedia.org/wiki/File:Hounenin5848.jpg", "by": "Mariemon at Japanese Wikipedia", "lic": "CC BY 3.0"},
     kyo_rokudo: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/150124_Rokudo-Chinnoji_Kyoto_Japan02n.jpg/960px-150124_Rokudo-Chinnoji_Kyoto_Japan02n.jpg", "page": "https://commons.wikimedia.org/wiki/File:150124_Rokudo-Chinnoji_Kyoto_Japan02n.jpg", "by": "663highland", "lic": "CC BY 2.5"},
+    kyo_daitokuji: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Daitokuji_%28Kita-Ku_Kyoto%29_Sanmon_hdsr_S5_02.jpg/960px-Daitokuji_%28Kita-Ku_Kyoto%29_Sanmon_hdsr_S5_02.jpg", "page": "https://commons.wikimedia.org/wiki/File:Daitokuji_(Kita-Ku_Kyoto)_Sanmon_hdsr_S5_02.jpg", "by": "Hyppolyte de Saint-Rambert", "lic": "CC BY 4.0"},
+    kyo_myoshinji: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Garden%2C_Taiz%C5%8D-in%2C_My%C5%8Dshin-ji_temple%2C_Kyoto_-_Jun_20%2C_2015.jpg/960px-Garden%2C_Taiz%C5%8D-in%2C_My%C5%8Dshin-ji_temple%2C_Kyoto_-_Jun_20%2C_2015.jpg", "page": "https://commons.wikimedia.org/wiki/File:Garden,_Taiz%C5%8D-in,_My%C5%8Dshin-ji_temple,_Kyoto_-_Jun_20,_2015.jpg", "by": "squeuei", "lic": "CC BY 2.0"},
+    kyo_sennyuji: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Sennyuji_%28Higashiyama_Kyoto%29_Butsuden_hdsr_S5_01.jpg/960px-Sennyuji_%28Higashiyama_Kyoto%29_Butsuden_hdsr_S5_01.jpg", "page": "https://commons.wikimedia.org/wiki/File:Sennyuji_(Higashiyama_Kyoto)_Butsuden_hdsr_S5_01.jpg", "by": "Hyppolyte de Saint-Rambert", "lic": "CC BY 4.0"},
+    kyo_sanjokai: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Takenobu_Inari-jinja_003.jpg/960px-Takenobu_Inari-jinja_003.jpg", "page": "https://commons.wikimedia.org/wiki/File:Takenobu_Inari-jinja_003.jpg", "by": "Brakeet", "lic": "CC0"},
+    kyo_takagamine: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Koetsuji-Fence-2.jpg/960px-Koetsuji-Fence-2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Koetsuji-Fence-2.jpg", "by": "Fg2", "lic": "Public domain"},
+    kyo_manshuin: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Manshuin_Garden_Nov_16%2C_2010.jpg/960px-Manshuin_Garden_Nov_16%2C_2010.jpg", "page": "https://commons.wikimedia.org/wiki/File:Manshuin_Garden_Nov_16,_2010.jpg", "by": "Lordcolus", "lic": "CC BY 2.0"},
+    kyo_yamashina: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Yamasina_Lake_Biwa_Canal_and_Cherry_Blossom_Viewing_%285%29.JPG/960px-Yamasina_Lake_Biwa_Canal_and_Cherry_Blossom_Viewing_%285%29.JPG", "page": "https://commons.wikimedia.org/wiki/File:Yamasina_Lake_Biwa_Canal_and_Cherry_Blossom_Viewing_(5).JPG", "by": "Shigeru-a24", "lic": "CC BY-SA 3.0"},
+    kyo_umekoji: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/250503_Suzaku-no-niwa_in_Umekoji_Park_Kyoto_Japan07s3.jpg/960px-250503_Suzaku-no-niwa_in_Umekoji_Park_Kyoto_Japan07s3.jpg", "page": "https://commons.wikimedia.org/wiki/File:250503_Suzaku-no-niwa_in_Umekoji_Park_Kyoto_Japan07s3.jpg", "by": "663highland", "lic": "CC BY-SA 4.0"},
+    kyo_mibu: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Mibu-dera_Kyoto_Japan01s3.jpg/960px-Mibu-dera_Kyoto_Japan01s3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Mibu-dera_Kyoto_Japan01s3.jpg", "by": "663highland", "lic": "CC BY 2.5"},
+    kyo_mimurotoji: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Mimurotoji5544.JPG/960px-Mimurotoji5544.JPG", "page": "https://commons.wikimedia.org/wiki/File:Mimurotoji5544.JPG", "by": "Jnn", "lic": "CC BY 2.1 jp"},
+    kyo_shoseien: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/SyoseienBoukakaku.jpg/960px-SyoseienBoukakaku.jpg", "page": "https://commons.wikimedia.org/wiki/File:SyoseienBoukakaku.jpg", "by": "＋－ at Japanese Wikipedia", "lic": "CC BY-SA 3.0"},
+    kyo_senbon: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Daihoonji_temple_6.jpg/960px-Daihoonji_temple_6.jpg", "page": "https://commons.wikimedia.org/wiki/File:Daihoonji_temple_6.jpg", "by": "Motokoka", "lic": "CC BY-SA 4.0"},
   };
 
   window.SPOTS.push(
@@ -605,6 +617,190 @@
         { name: "Minatoya Yurei Kosodate Ame", ja: "みなとや 幽霊子育飴本舗", kind: "sweets", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260301/26013243/",
           what: "A tiny old shop selling amber malt-sugar candy wrapped in paper, with the ghost legend told on the bag. A strange, very Kyoto souvenir." }
       ]
+    },
+    {
+      id: "kyo_daitokuji", region: R, name: "Daitoku-ji sub-temples", ja: "大徳寺の塔頭", gq: "大徳寺",
+      area: "Murasakino", local: true, cats: ["temple", "culture", "food"],
+      lat: 35.0428, lng: 135.7466, dur: 120, time: "morning", cost: "¥",
+      who: ["solo", "couple"], photo: PH.kyo_daitokuji,
+      hours: "Grounds open; each sub-temple has its own hours and fee (check before you go)",
+      history: "A large Zen temple founded in the early 14th century by the monk Shuho Myocho. It burned in the Onin War and was rebuilt with the help of the monk Ikkyu and merchants of Sakai. Because figures such as Murata Juko and Sen no Rikyu trained or worked here, Daitoku-ji is closely tied to the tea ceremony. The precinct holds over twenty sub-temples, of which only a handful open to the public all year.",
+      highlights: ["Kinmokaku, the two-storey main gate completed by Sen no Rikyu", "Daisen-in's dry garden, a Special Place of Scenic Beauty", "Ryogen-in, said to be the oldest sub-temple, with several small gardens", "Quiet stone-paved lanes between the walls of the sub-temples"],
+      tip: "Pick two or three sub-temples rather than trying them all. Combine with Imamiya Shrine's grilled mochi just to the north-west.",
+      insider: "Look up at the main gate: Rikyu finished its upper storey in 1589 and a wooden statue of him was placed inside, and the popular story is that this angered Hideyoshi and became one reason Rikyu was ordered to take his own life. Most of the sub-temples stay closed, so the lanes between their earthen walls are quiet even on busy days — walk them slowly rather than rushing between gardens. Outside the south gate, Daitokuji Ikkyu still makes 'Daitokuji natto', salty fermented soybeans that were a temple food long before they became a souvenir.",
+      season: "Several sub-temples hold special openings in spring and autumn; maples in November.",
+      shops: [
+        { name: "Daitokuji Ikkyu", ja: "大徳寺一久", kind: "food", url: "https://tabelog.com/kyoto/A2601/A260503/26001288/",
+          what: "A family shop at the temple gate that has cooked Zen vegetarian food for Daitoku-ji for centuries, and makes the salty, dark 'Daitokuji natto'. Meals by reservation; the natto can be bought to take home." },
+        { name: "Matsuya Tobei", ja: "松屋藤兵衛", kind: "sweets", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260503/26005947/",
+          what: "An old confectioner in front of the temple, known for 'Murasakino matsukaze', a soft miso-flavoured baked sweet served at tea ceremonies, and the jewel-like 'Shugyoku Orihime'." }
+      ]
+    },
+    {
+      id: "kyo_myoshinji", region: R, name: "Myoshin-ji & Taizo-in", ja: "妙心寺と退蔵院", gq: "退蔵院",
+      area: "Hanazono", local: true, cats: ["temple", "nature", "food"],
+      lat: 35.0232, lng: 135.7202, dur: 90, time: "morning", cost: "¥",
+      who: ["solo", "couple", "budget"], photo: PH.kyo_myoshinji,
+      hours: "Grounds free to walk through · Taizo-in and the halls have their own hours and fees (check the official site)",
+      history: "Myoshin-ji, the head temple of a large Rinzai Zen school, was founded in the 14th century on the villa of Emperor Hanazono, with the monk Kanzan Egen as first abbot. Its walled precinct holds more than forty sub-temples, making it a small town of Zen. Taizo-in, founded in 1404, owns 'Catching a Catfish with a Gourd', an early ink painting by Josetsu and a National Treasure.",
+      highlights: ["Kano Tan'yu's dragon on the ceiling of the Lecture Hall, which took eight years to paint", "Japan's oldest bell with a dated inscription (698)", "Taizo-in's dry garden attributed to Kano Motonobu", "Yokoen, a strolling garden by Nakane Kinsaku"],
+      tip: "The precinct is open to walk through for free; pay only for the halls and the sub-temples you enter. Hanazono Station (JR Sagano Line) is a short walk.",
+      insider: "The painting at Taizo-in shows a man trying to catch a slippery catfish with a smooth gourd — a Zen riddle with no answer, commissioned by the shogun Ashikaga Yoshimochi, with verses by thirty monks above it. The one on display is a copy; the original is kept at the Kyoto National Museum. Inside the Lecture Hall, Tan'yu's ceiling dragon is painted so that it seems to look at you wherever you stand. Kyoto people also know Myoshin-ji for its frugal 'abacus face' reputation — its old account books are prized historical records.",
+      season: "Weeping cherry in Taizo-in's Yokoen garden in late March to early April; green maples in early summer.",
+      shops: [
+        { name: "Ajiro", ja: "精進料理 阿じろ 本店", kind: "food", price: "¥¥", url: "https://tabelog.com/kyoto/A2601/A260402/26000112/",
+          what: "A Zen vegetarian restaurant beside Myoshin-ji whose founder learned the temple's way of cooking. Known for fresh yuba and udon dusted with kinako; reservations recommended." }
+      ]
+    },
+    {
+      id: "kyo_sennyuji", region: R, name: "Sennyu-ji & Imakumano Kannon-ji", ja: "泉涌寺と今熊野観音寺", gq: "泉涌寺",
+      area: "Higashiyama South", local: true, cats: ["temple", "nature", "culture"],
+      lat: 34.9781, lng: 135.7803, dur: 90, time: "morning", cost: "¥",
+      who: ["solo", "couple", "easy"], photo: PH.kyo_sennyuji,
+      hours: "Daytime (check the official site)",
+      history: "Sennyu-ji is called 'Mitera' — 'the honourable temple' — because it has long served as the memorial temple of the imperial family. The monk Shunjo rebuilt it from 1218 in the style of Song China, and the name comes from a spring that welled up during construction. Emperors from the Kamakura to the Edo period are buried on its grounds, and it held imperial funerals until the Meiji era.",
+      highlights: ["The Yokihi Kannon, a Song-dynasty statue linked to the Chinese beauty Yang Guifei", "The Buddha Hall with a ceiling painting attributed to Kano Tan'yu", "Imperial mausoleums at the back of the precinct", "Imakumano Kannon-ji in a wooded valley below"],
+      tip: "About a 15-minute uphill walk from JR/Keihan Tofukuji Station. Pair it with Tofuku-ji on the same morning.",
+      insider: "Most temples make you climb; at Sennyu-ji you pass the main gate and then look down the approach to the Buddha Hall below — an unusual layout that makes the first view feel like a reveal. Because it is the imperial family's temple, the mood is formal and very quiet even when nearby Tofuku-ji is packed for autumn leaves. On the way up, turn off to Imakumano Kannon-ji, a sub-temple in a small valley where a red bridge crosses a stream under maples.",
+      season: "Maples around Imakumano Kannon-ji in late November, with far fewer people than at Tofuku-ji.",
+      shops: [
+        { name: "Kanza", ja: "今熊野観音寺 茶所 閑坐", kind: "cafe", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260304/26043049/",
+          what: "A small teahouse inside Imakumano Kannon-ji, opened in recent years, serving matcha with a sweet while you look out at the temple garden." }
+      ]
+    },
+    {
+      id: "kyo_sanjokai", region: R, name: "Sanjokai Shopping Street & Takenobu Inari", ja: "三条会商店街と武信稲荷", gq: "三条会商店街",
+      area: "Nijo", local: true, cats: ["food", "pop", "culture"],
+      lat: 35.0086, lng: 135.7431, dur: 75, time: "any", cost: "¥",
+      rain: true, who: ["budget", "solo", "kids"], photo: PH.kyo_sanjokai,
+      hours: "Arcade always open · shops roughly daytime to early evening; many close one day a week",
+      history: "A covered shopping street of about 800 m running along Sanjo-dori from Horikawa to Senbon, just south of Nijo Castle. It began in 1914 and grew quickly in the early Showa era; today around 180 shops sell everyday food, clothes and household goods. Just south of its east end stands Takenobu Inari Shrine, founded in 859.",
+      highlights: ["Everyday Kyoto shops: delis, butchers, tofu, pickles and old coffee houses", "Takenobu Inari's huge sacred hackberry (enoki) tree, a city natural monument", "A deli run by a catering shop founded in 1863", "Old-fashioned rice-cracker shop near Omiya-Oike"],
+      tip: "Five minutes south of Nijo Castle — a good place for a cheap lunch after the castle. It is covered, so it works in the rain.",
+      insider: "This is where Kyoto people shop, not tourists: buy simmered fish and tempura from the counter of a 160-year-old caterer and eat like a local. Then walk to Takenobu Inari. Opposite the shrine once stood the Rokkaku prison where many loyalists were held; the story goes that Sakamoto Ryoma and Oryo climbed the enoki to look for news of her imprisoned father, and that Ryoma carved the character 'ryu' (dragon) into it as a message — so the tree is called 'en no ki', the tree of bonds. The tree itself is said to have been brought from Itsukushima by Taira no Shigemori and is over 850 years old.",
+      season: "In July the street is close to the Gion Festival's Matabisha, a resting place for the shrine's portable shrines.",
+      shops: [
+        { name: "Sugiichi Shidashi-ten", ja: "杉市仕出し店", kind: "food", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260203/26018185/",
+          what: "A catering house founded in 1863 at Sanjo-Omiya that also sells its home-style dishes over the counter — simmered mackerel, tempura and chirashi-zushi. Locals buy dinner here." },
+        { name: "Tosaka Beika", ja: "京あられ 東坂米菓", kind: "shop", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260203/26028596/",
+          what: "A rice-cracker maker founded in 1916, with old glass cases full of arare sold by weight. Ask the owner which is which — mayonnaise-flavoured 'aji-matsuba' is a local favourite." }
+      ]
+    },
+    {
+      id: "kyo_takagamine", region: R, name: "Takagamine: Koetsu-ji & Genko-an", ja: "鷹峯（光悦寺・源光庵）", gq: "光悦寺",
+      area: "Takagamine", local: true, cats: ["temple", "nature", "culture"],
+      lat: 35.0535, lng: 135.7302, dur: 120, time: "morning", cost: "¥",
+      who: ["couple", "solo"], photo: PH.kyo_takagamine,
+      hours: "Daytime (check each temple's official site; closures for events)",
+      history: "In 1615 Tokugawa Ieyasu gave the artist Hon'ami Koetsu land at Takagamine, on the northern edge of Kyoto, and Koetsu settled more than a hundred relatives and craftspeople here, forming an artists' village. After his death his house became Koetsu-ji. Nearby Genko-an, a Zen temple founded in 1346 and revived in 1694, is known for two windows in its main hall.",
+      highlights: ["Koetsu-gaki, a bamboo fence that gradually changes height", "Seven tea houses scattered through Koetsu-ji's grounds", "Genko-an's round 'Window of Enlightenment' and square 'Window of Confusion'", "The 'blood ceiling' made from floorboards of Fushimi Castle"],
+      tip: "Buses take about 30 minutes from central Kyoto; get off at Takagamine Genko-an-mae. Koetsu-ji is about 3 minutes from the stop.",
+      insider: "At Genko-an, sit in front of the two windows: the round one stands for enlightenment and the universe, the square one for the four sufferings of life — birth, ageing, illness and death. Then look up. The ceiling boards are from Fushimi Castle, where Torii Mototada and his men killed themselves in 1600, and footprints and handprints in blood are still visible. At Koetsu-ji, walk to the edge of the garden for the view of Takagamine's three low peaks — the same view Koetsu's craftspeople lived with.",
+      season: "Maples in mid to late November, when buses get crowded — come early.",
+      shops: [
+        { name: "Koetsu Chaya", ja: "光悦茶家", kind: "food", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260503/26001702/",
+          what: "An old-style roadside tea house on the Takagamine road serving simple soba, herring soba and zenzai. Opens until mid-afternoon; closed Tuesdays (open every day in November)." }
+      ]
+    },
+    {
+      id: "kyo_manshuin", region: R, name: "Manshu-in & the Shugakuin hillside", ja: "曼殊院と修学院の山すそ", gq: "曼殊院門跡",
+      area: "Sakyo", local: true, cats: ["temple", "nature", "culture"],
+      lat: 35.0488, lng: 135.8031, dur: 90, time: "morning", cost: "¥",
+      who: ["couple", "solo"], photo: PH.kyo_manshuin,
+      hours: "Daytime (check the official site) · Shugakuin Imperial Villa by application to the Imperial Household Agency",
+      history: "Manshu-in is one of the five Tendai 'monzeki' temples, traditionally headed by members of the imperial family. Its 29th head, Prince Ryosho, moved it to the foot of the Higashiyama hills in 1656 and built the present halls and garden. For centuries its heads also served as administrators of Kitano Tenmangu.",
+      highlights: ["Shoin halls from 1656 with fittings in the style of Katsura Villa — hence 'little Katsura'", "A dry garden that is a national Place of Scenic Beauty", "A quiet hillside road linking Manshu-in to Shisen-do and Shugakuin", "The old Kirara-zaka path up Mount Hiei"],
+      tip: "About 20 minutes on foot from Shugakuin Station (Eizan Railway). Combine with the Ichijoji area to the south.",
+      insider: "Because the halls were built by an imperial prince, look closely at the small things — door pulls, nail covers and transoms are worked with the same playful refinement seen at Katsura Villa, which is why people call Manshu-in 'little Katsura'. The garden is meant to be seen sitting on the veranda, not walking. Walk the hillside lanes between Manshu-in and Shugakuin: fields, old houses and views over the city, with few people. At the foot of the Kirara-zaka path, Honode has sold miso-pickled aubergines since 1689.",
+      season: "Autumn leaves in mid to late November; fresh green in May.",
+      shops: [
+        { name: "Honode", ja: "雲母漬老舗 穂野出", kind: "shop", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260303/26014281/",
+          what: "A pickle shop at the foot of the Kirara-zaka path up Mount Hiei, said to date from 1689. Its 'kirara-zuke' are small aubergines pickled in Kyoto white miso." }
+      ]
+    },
+    {
+      id: "kyo_yamashina", region: R, name: "Yamashina Canal & Bishamon-do", ja: "山科疏水と毘沙門堂", gq: "毘沙門堂門跡",
+      area: "Yamashina", local: true, cats: ["nature", "temple", "view"],
+      lat: 35.0016, lng: 135.8189, dur: 120, time: "any", cost: "¥",
+      who: ["couple", "solo", "budget"], photo: PH.kyo_yamashina,
+      hours: "Canal path always open · Bishamon-do daytime (check the official site)",
+      history: "The Lake Biwa Canal, opened in the Meiji era to bring water and power to Kyoto, runs along the hillside of Yamashina east of the city, with a walking path beside it. Above it stands Bishamon-do, a Tendai 'monzeki' temple rebuilt on this site in the 17th century and completed in 1665; in 1693 halls were moved here from the Imperial Palace.",
+      highlights: ["A quiet canal-side path lined with cherry trees", "Bishamon-do's 116 sliding-door paintings by Kano Masunobu", "The Hannya weeping cherry in April", "Stone steps covered with fallen maple leaves in late November"],
+      tip: "From JR/subway/Keihan Yamashina Station it is about 20 minutes on foot to Bishamon-do. Walk part of the canal path on the way.",
+      insider: "Kyoto people come to the Yamashina canal for cherry blossoms without the crowds of the Philosopher's Path: the path runs along the hillside with views over the Yamashina basin. At Bishamon-do, the sliding-door paintings use reverse perspective — wherever you stand, the scene seems to centre on you, so walk slowly past them and watch the lines shift. In late autumn the stone steps are covered with red leaves — come in the morning for the best light.",
+      season: "Cherry blossoms along the canal and the weeping cherry at Bishamon-do in early April; maples in late November."
+    },
+    {
+      id: "kyo_umekoji", region: R, name: "Umekoji Park & Kyoto Railway Museum", ja: "梅小路公園と京都鉄道博物館", gq: "梅小路公園",
+      area: "Umekoji", local: true, cats: ["nature", "pop", "experience"],
+      lat: 34.9865, lng: 135.7456, dur: 150, time: "any", cost: "¥",
+      who: ["kids", "easy", "budget"], photo: PH.kyo_umekoji,
+      hours: "Park always open · museum and gardens have set hours and closing days (check the official sites)",
+      history: "Umekoji Park opened in 1995 on the site of a freight station, to mark the 1,200th anniversary of the Heian capital. Its southern part is said to correspond to the residence of Taira no Kiyomori. The Kyoto Railway Museum opened in 2016 next to the park, expanding the older steam locomotive museum.",
+      highlights: ["Suzaku no Niwa, a modern Japanese garden with a pond", "Inochi no Mori, a planted woodland", "Old Kyoto streetcars preserved in the park", "The railway museum's roundhouse full of steam locomotives"],
+      tip: "About 15 minutes on foot from Kyoto Station, or 4 minutes from Umekoji-Kyoto-Nishi Station on the JR Sagano Line. Bring a picnic — Kyoto families spend whole days on the lawn.",
+      insider: "Most visitors go to the aquarium or museum and miss Suzaku no Niwa, a garden inside the park that won a Japanese landscape award in 1996 — calm, green and a short walk from Kyoto Station. The park is where Kyoto families come on weekends, so it shows a side of the city far from temples.",
+      season: "Cherry blossoms in early April; a winter skating rink near the Shichijo entrance in some years."
+    },
+    {
+      id: "kyo_mibu", region: R, name: "Mibu-dera & the Shinsengumi quarter", ja: "壬生寺と新選組の屯所", gq: "壬生寺",
+      area: "Mibu", local: true, cats: ["temple", "culture", "experience"],
+      lat: 35.0017, lng: 135.7434, dur: 75, time: "any", cost: "Free",
+      who: ["solo", "budget", "kids"], photo: PH.kyo_mibu,
+      hours: "Grounds open in the daytime (check the official site)",
+      history: "Tradition says Mibu-dera was founded in 991; it is dedicated to Jizo. It is famous for Mibu Kyogen, a wordless masked comic drama said to date from 1300 and designated an Important Intangible Folk Cultural Property. In the 1860s the Shinsengumi, the shogunate's police force, were based at the Yagi family house next door and trained in the temple grounds.",
+      highlights: ["Mibu Kyogen performances at Setsubun, in spring and in autumn", "Mibu-zuka, graves of Shinsengumi members, with a bust of Kondo Isami", "A pagoda of about 1,000 stone Buddhas, some dug up during subway construction", "The Yagi house nearby, the Shinsengumi's first base"],
+      tip: "Five minutes from Omiya Station (Hankyu) or Shijo-Omiya. Combine with the Sanjokai shopping street to the north.",
+      insider: "Mibu Kyogen is performed in silence with masks and gestures, to the sound of a bell, flute and drum — you don't need Japanese to follow it. One famous piece ends with stacks of clay plates offered at Setsubun being smashed from the stage. The thousand-Buddha pagoda gathers about 1,000 small stone Buddhas, some dug up during subway construction; the temple also lends stone Jizo to neighbourhoods that have none for their summer Jizo-bon festival. A guided tour of the Yagi house includes 'tonsho-mochi' and matcha at the sweet shop on the corner.",
+      season: "Mibu Kyogen at Setsubun (early February) and in spring and autumn — check dates.",
+      shops: [
+        { name: "Kyoto Tsuruya Tsurujuan", ja: "御菓子司 京都 鶴屋 鶴壽庵", kind: "sweets", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260203/26005809/",
+          what: "A wagashi shop in the former Shinsengumi quarters, where you buy tickets for the Yagi house tour. Try 'tonsho-mochi', mochi with chopped mibuna greens and red bean paste." }
+      ]
+    },
+    {
+      id: "kyo_mimurotoji", region: R, name: "Mimuroto-ji", ja: "三室戸寺", gq: "三室戸寺",
+      area: "Uji", local: true, cats: ["temple", "nature"],
+      lat: 34.9005, lng: 135.8192, dur: 75, time: "morning", cost: "¥",
+      who: ["couple", "easy"], photo: PH.kyo_mimurotoji,
+      hours: "Daytime (check the official site; hours change by season)",
+      history: "Temple number 10 on the Saigoku 33 Kannon pilgrimage, said to have been founded in 770. Its principal Kannon is a strictly hidden image; before 2009 it had last been shown in 1925. The present main hall was rebuilt in 1814.",
+      highlights: ["About 20,000 azaleas and 1,000 rhododendrons in May", "About 10,000 hydrangeas in June", "Lotus pots in front of the main hall in July", "A stone snake of the god Ugajin before the main hall"],
+      tip: "About 15 minutes on foot from Mimuroto Station on the Keihan Uji Line, one stop before Uji. Visit Byodo-in the same day.",
+      insider: "Kyoto people call it the 'flower temple' and plan visits around the calendar: azaleas in May, a valley of hydrangeas in June and lotus in July. Come at opening time in the hydrangea season, before the extra buses arrive. Outside flower season it is a quiet hillside temple few visitors to Uji ever reach.",
+      season: "Azaleas in May, hydrangeas in June, lotus in July, maples in November."
+    },
+    {
+      id: "kyo_shoseien", region: R, name: "Shosei-en Garden", ja: "渉成園（枳殻邸）", gq: "渉成園",
+      area: "Kyoto Station", local: true, cats: ["nature", "culture"],
+      lat: 34.9914, lng: 135.7630, dur: 45, time: "any", cost: "¥",
+      who: ["easy", "couple", "solo"], photo: PH.kyo_shoseien,
+      hours: "Open year-round (check times) · garden-upkeep donation of ¥700 or more",
+      history: "A detached garden of Higashi Hongan-ji, about 15 minutes' walk from Kyoto Station. The land was granted by the shogun Tokugawa Iemitsu in 1641, and in 1653 the temple's 13th head retired here. Its other name, Kikokutei, comes from the trifoliate orange (karatachi) hedge that once surrounded it. The buildings burned in 1858 and 1864 and were rebuilt from 1865.",
+      highlights: ["Ingetsu-chi, a pond that covers about a sixth of the garden", "Thirteen scenic views chosen by the scholar Rai San'yo", "Bokakaku, an unusual two-storey gate tower", "Sliding-door paintings by Munakata Shiko in the Enrin-do hall"],
+      tip: "Kyoto's best quick escape near the station — 45 minutes before a train is enough. A guidebook comes with the donation.",
+      insider: "Many people walk past its walls between Kyoto Station and Higashi Hongan-ji without knowing there is a strolling garden of about 3.4 hectares inside. From the main hall, Rofu-tei, the garden is designed to frame Mount Amida in the eastern hills. In Enrin-do hall, look for the bold sliding-door paintings by the print artist Munakata Shiko from 1958 and 1960 — a surprise in a 17th-century garden.",
+      season: "Cherry blossoms around Bokakaku in early April; maples in late November.",
+      shops: [
+        { name: "Imanishiken", ja: "今西軒", kind: "sweets", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260201/26002101/",
+          what: "An ohagi (sweet rice and red bean) shop near Karasuma-Gojo, founded in 1897 and revived in 2002 after a break. Opens in the morning and closes when sold out; phone reservations are accepted." }
+      ]
+    },
+    {
+      id: "kyo_senbon", region: R, name: "Senbon Shaka-do (Daihoon-ji)", ja: "千本釈迦堂（大報恩寺）", gq: "千本釈迦堂",
+      area: "Kinugasa", local: true, cats: ["temple", "culture"],
+      lat: 35.0319, lng: 135.7399, dur: 45, time: "any", cost: "¥",
+      who: ["solo", "budget"], photo: PH.kyo_senbon,
+      hours: "Daytime (check the official site)",
+      history: "Daihoon-ji was revived in 1220 by the monk Giku, and its main hall was completed around 1227. It survived the Onin War and is one of the oldest buildings in central Kyoto, now a National Treasure. Its treasure hall holds sets of the Ten Great Disciples and Six Kannon statues from the Kamakura period.",
+      highlights: ["The main hall from around 1227, a National Treasure", "The Okame mound and many Okame figures", "Kamakura-period statues in the treasure hall", "Daikon-taki, simmered radish served in December"],
+      tip: "A short walk from the Kamishichiken bus stop. Combine with Kitano Tenmangu and Kamishichiken.",
+      insider: "Kyoto had wars and fires for centuries, so a wooden hall from the early 13th century standing in the middle of the city is rare — this is older than almost anything else you will see downtown. The temple is full of Okame, the round-faced lucky woman: legend says the master carpenter's wife, Okame, saved her husband when he cut a key pillar too short, then died before the hall was finished. In December, the Daikon-taki memorial draws many locals for bowls of simmered radish, said to ward off illness.",
+      season: "Daikon-taki in early December; Setsubun events at the Okame mound.",
+      shops: [
+        { name: "Taisho Seipanjo", ja: "大正製パン所", kind: "shop", price: "¥", url: "https://tabelog.com/kyoto/A2601/A260501/26000211/",
+          what: "A bakery on Imadegawa-Senbon open since 1919, selling old-fashioned Japanese breads, sandwiches and sweet buns to the neighbourhood. Closed Sundays, Mondays and holidays." }
+      ]
     }
   );
 
@@ -620,7 +816,9 @@
     { id: "kyo_rain", region: R, icon: "☔", tags: ["culture", "food"], group: "rain", start: 9, stops: ["kyo_sanjusangendo", "kyo_nishiki", "kyo_teramachi", "kyo_station"] },
     { id: "kyo_night", region: R, icon: "🏮", tags: ["night", "food"], group: "night", start: 17, stops: ["kyo_yasaka", "kyo_gion", "kyo_pontocho", "kyo_teramachi"] },
     { id: "kyo_story", region: R, icon: "📜", tags: ["culture", "temple"], group: "story", start: 8, stops: ["kyo_toji", "kyo_gosho", "kyo_nijo", "kyo_okazaki"] },
-    { id: "kyo_morning", region: R, icon: "🌅", tags: ["temple", "nature"], group: "morning", start: 6, stops: ["kyo_fushimiinari", "kyo_tofukuji"] }
+    { id: "kyo_morning", region: R, icon: "🌅", tags: ["temple", "nature"], group: "morning", start: 6, stops: ["kyo_fushimiinari", "kyo_tofukuji"] },
+    { id: "kyo_northwest", region: R, icon: "🍵", tags: ["temple", "culture"], start: 9, stops: ["kyo_takagamine", "kyo_daitokuji", "kyo_senbon", "kyo_kitano"] },
+    { id: "kyo_stationwest", region: R, icon: "🚃", tags: ["food", "culture"], start: 9, stops: ["kyo_shoseien", "kyo_umekoji", "kyo_mibu", "kyo_sanjokai"] }
   );
 
   window.REGION_TEXT = window.REGION_TEXT || {};
@@ -637,7 +835,9 @@
     kyo_rain: { title: "Rainy-day Kyoto", desc: "The indoor hall of 1,001 statues, the covered Nishiki Market and Teramachi arcades, and the giant station building." },
     kyo_night: { title: "Lanterns after dark", desc: "Yasaka Shrine's lit lanterns, Gion's teahouse lanes and the canal, dinner in Pontocho and a nightcap at an old standing bar." },
     kyo_story: { title: "1,100 years of the capital", desc: "From To-ji (796) to the emperors' palace, the castle where the shoguns' era began and ended, and the Meiji canal that rescued the city." },
-    kyo_morning: { title: "Before the crowds", desc: "The torii tunnels of Fushimi Inari at dawn, then the halls of Tofuku-ji as they open." }
+    kyo_morning: { title: "Before the crowds", desc: "The torii tunnels of Fushimi Inari at dawn, then the halls of Tofuku-ji as they open." },
+    kyo_northwest: { title: "Artists' village to the geisha quarter", desc: "A second local day in the north-west: the windows and blood ceiling of Takagamine, the Zen lanes of Daitoku-ji, a 13th-century hall at Senbon Shaka-do and Kitano Tenmangu. Buses link each stop." },
+    kyo_stationwest: { title: "West of the station, the everyday side", desc: "A hidden garden by Kyoto Station, Umekoji Park and its trains, the Shinsengumi temple at Mibu, and lunch from the counters of an old covered shopping street." }
   });
   Object.assign(window.REGION_TEXT.ja.plans, {
     kyo_east: { title: "王道の東山めぐり", desc: "開門直後の清水寺から坂を下り、「あの世の入口」六道珍皇寺、八坂神社と祇園を歩いて、夜は先斗町で食事。" },
@@ -651,12 +851,15 @@
     kyo_rain: { title: "雨の日の京都", desc: "屋内で見られる三十三間堂、屋根のある錦市場と寺町・新京極、大きな京都駅ビル。" },
     kyo_night: { title: "灯りの夜さんぽ", desc: "提灯がともる八坂神社、祇園の路地と白川、先斗町で夕食、締めは昭和初期からの立ち飲み風の店で。" },
     kyo_story: { title: "千百年の都をたどる", desc: "796年の東寺から、天皇の御所、徳川の始まりと終わりの二条城、都を立て直した明治の琵琶湖疏水まで。" },
-    kyo_morning: { title: "人が来る前に", desc: "夜明けの伏見稲荷の千本鳥居、開門すぐの東福寺へ。" }
+    kyo_morning: { title: "人が来る前に", desc: "夜明けの伏見稲荷の千本鳥居、開門すぐの東福寺へ。" },
+    kyo_northwest: { title: "芸術村から花街へ", desc: "地元目線の2日目。鷹峯の悟りの窓と血天井、大徳寺の塔頭の静かな路地、鎌倉時代の本堂が残る千本釈迦堂、そして北野天満宮へ。バスでつなげます。" },
+    kyo_stationwest: { title: "駅の西側、ふだんの京都", desc: "京都駅すぐの隠れた庭・渉成園、梅小路公園と鉄道、新選組ゆかりの壬生寺、締めは三条会商店街のお惣菜でお昼。" }
   });
   Object.assign(window.REGION_TEXT.ja.areas, {
     Higashiyama: "東山", "Higashiyama South": "東山・七条", Gion: "祇園", Downtown: "四条河原町", Fushimi: "伏見", Kinugasa: "衣笠・北野",
     Sakyo: "左京", Arashiyama: "嵐山・嵯峨野", Nijo: "二条", Okazaki: "岡崎", Kamigyo: "上京", "Kyoto Station": "京都駅",
-    Uji: "宇治", "Kurama-Kibune": "鞍馬・貴船", Ohara: "大原", Murasakino: "紫野・西陣", Kamigamo: "上賀茂"
+    Uji: "宇治", "Kurama-Kibune": "鞍馬・貴船", Ohara: "大原", Murasakino: "紫野・西陣", Kamigamo: "上賀茂",
+    Hanazono: "花園", Takagamine: "鷹峯", Yamashina: "山科", Umekoji: "梅小路", Mibu: "壬生"
   });
 
   Object.assign(window.REGION_TEXT.ja.spots, {
@@ -883,7 +1086,88 @@
       tip: "清水寺の坂の下や建仁寺から5分。近くの六波羅蜜寺と一緒に。",
       insider: "8月上旬（7〜10日ごろ）、京都の家々はお盆に先祖の霊を迎える「六道まいり」にここへ来ます。鐘はお堂の中に隠れていて、外から綱を引いて鳴らします。その音はあの世まで届くと言われます。角を曲がった「みなとや」では「幽霊子育飴」を売っています。お産で亡くなった女性が幽霊になり、墓の中で生まれた赤ちゃんのために毎晩飴を買いに来たという言い伝えの飴です。京都の人が子どものころから聞いて育つ話で、飴は素朴な麦芽の水飴です。",
       season: "六道まいりは8月7〜10日ごろ。",
-      shopNotes: ["琥珀色の麦芽の飴を紙に包んで売る小さな古い店で、袋には幽霊の言い伝えが書かれています。不思議で、とても京都らしいおみやげです。"] }
+      shopNotes: ["琥珀色の麦芽の飴を紙に包んで売る小さな古い店で、袋には幽霊の言い伝えが書かれています。不思議で、とても京都らしいおみやげです。"] },
+    kyo_daitokuji: { name: "大徳寺の塔頭", hours: "境内は通り抜けできます。塔頭ごとに拝観時間・拝観料が違います（行く前に確認を）",
+      history: "14世紀前半、宗峰妙超（大燈国師）が開いた大きな禅寺です。応仁の乱で焼けたあと、一休宗純が堺の商人らの力を借りて立て直しました。村田珠光や千利休らが関わったことから茶の湯と縁が深く、境内には20以上の塔頭がありますが、ふだん公開しているのはそのうちの数か寺だけです。",
+      highlights: ["千利休が上層を完成させた山門「金毛閣」", "特別名勝の枯山水がある大仙院", "大徳寺でいちばん古い塔頭とされ、小さな庭がいくつもある龍源院", "塔頭の土塀にはさまれた石畳の路地"],
+      tip: "全部回ろうとせず、2〜3か寺にしぼるのがおすすめです。北西すぐの今宮神社のあぶり餅と一緒に。",
+      insider: "山門を見上げてください。1589年に利休が上層を完成させ、そこに利休の木像が置かれました。これが秀吉の怒りを買い、利休が切腹を命じられた理由のひとつになったという話がよく知られています。塔頭の多くは非公開なので、土塀のあいだの路地は混む日でも静かです。庭から庭へ急がず、路地そのものをゆっくり歩いてみてください。南の門前の「大徳寺一久」では、いまも「大徳寺納豆」を作っています。おみやげになるずっと前から、寺の食べものだった塩辛い発酵の豆です。",
+      season: "春と秋に特別公開をする塔頭があります。紅葉は11月。",
+      shopNotes: ["大徳寺の門前で長く大徳寺の精進料理を手がけてきた店で、黒く塩辛い「大徳寺納豆」も作っています。食事は予約制、納豆は持ち帰りで買えます。", "大徳寺前の老舗の和菓子店。茶席でも出される、味噌風味のしっとりした焼き菓子「紫野松風」や、宝石のような「珠玉織姫」で知られます。"] },
+    kyo_myoshinji: { name: "妙心寺と退蔵院", hours: "境内は無料で通り抜けできます。退蔵院やお堂の拝観は時間・料金が別です（公式サイトで確認を）",
+      history: "妙心寺は臨済宗妙心寺派の大本山で、14世紀、花園法皇の離宮を寺にあらため、関山慧玄を開山として開かれました。塀の中に40以上の塔頭が並び、ひとつの禅の町のようです。1404年創建の塔頭・退蔵院は、如拙の水墨画で国宝の「瓢鮎図」を伝えています。",
+      highlights: ["描くのに8年かかったという、法堂天井の狩野探幽の雲龍図", "年号の銘がある日本最古の梵鐘（698年）", "狩野元信の作と伝わる退蔵院の枯山水「元信の庭」", "中根金作が作った池泉回遊式の庭「余香苑」"],
+      tip: "境内は無料で通り抜けできます。お金がかかるのは入るお堂と塔頭だけ。JR嵯峨野線の花園駅から歩いてすぐです。",
+      insider: "退蔵院の絵は、つるつるの瓢箪でぬるぬるのナマズを捕まえようとする男を描いたもの。答えのない禅の問い（公案）で、足利義持の命で描かれ、上には30人の禅僧の詩が書かれています。寺で見られるのは模写で、本物は京都国立博物館に寄託されています。法堂の天井の龍は、どこに立っても自分を見ているように描かれています。妙心寺は質素で帳簿に細かい「算盤面」とも呼ばれ、残された会計の記録は歴史の貴重な資料になっています。",
+      season: "退蔵院・余香苑の紅しだれ桜は3月下旬〜4月上旬。初夏の青もみじも見ごろです。",
+      shopNotes: ["妙心寺のそばにある精進料理の店で、初代は寺から精進料理の作法を学んだとされます。生湯葉と、きなこをかけたうどんが名物。予約がおすすめです。"] },
+    kyo_sennyuji: { name: "泉涌寺と今熊野観音寺", hours: "日中に拝観できます（公式サイトで確認を）",
+      history: "泉涌寺は皇室の菩提所として「御寺（みてら）」と呼ばれます。1218年から月輪大師・俊芿が宋の様式で建て直し、工事中に泉が湧いたことが寺の名の由来です。境内には鎌倉時代から江戸時代までの天皇の陵があり、明治まで天皇の葬儀が営まれていました。",
+      highlights: ["楊貴妃ゆかりと伝わる宋時代の「楊貴妃観音」", "狩野探幽筆と伝わる天井画のある仏殿", "境内の奥にある天皇陵", "谷あいにたたずむ塔頭・今熊野観音寺"],
+      tip: "JR・京阪の東福寺駅から上り坂を歩いて15分ほど。東福寺と同じ朝に回れます。",
+      insider: "たいていのお寺は上っていきますが、泉涌寺は大門をくぐると、参道の先に下った所に仏殿が見えます。見下ろす形で最初の景色が現れる、めずらしい配置です。皇室の寺なので、紅葉の季節に東福寺がこみ合っていても、ここは改まった、とても静かな空気です。上る途中で今熊野観音寺に寄ってみてください。小さな谷にあり、もみじの下で赤い橋が流れを渡っています。",
+      season: "今熊野観音寺のまわりの紅葉は11月下旬。東福寺よりずっと人が少なめです。",
+      shopNotes: ["今熊野観音寺の境内にここ数年でできた小さな茶所。お寺の庭を眺めながら、抹茶とお菓子をいただけます。"] },
+    kyo_sanjokai: { name: "三条会商店街と武信稲荷", hours: "アーケードはいつでも通れます。お店はだいたい日中〜夕方まで、週に1日休む店が多いです",
+      history: "二条城のすぐ南、三条通の堀川から千本までの約800mのアーケード商店街です。1914年に始まり、昭和の初めに大きく発展しました。いまも約180のお店が、毎日の食べもの・衣類・日用品を売っています。東の端のすぐ南には、859年創建の武信稲荷神社があります。",
+      highlights: ["お惣菜・精肉・豆腐・漬物・古い喫茶店など、京都の日常のお店", "京都市の天然記念物、武信稲荷の大きな御神木のエノキ", "1863年創業の仕出し屋さんのお惣菜", "大宮御池近くの昔ながらのあられ屋さん"],
+      tip: "二条城から南へ5分。城を見たあとの安いお昼にちょうどよい場所です。屋根があるので雨の日も歩けます。",
+      insider: "ここは観光客ではなく、京都の人が買いものをする商店街です。創業160年を超える仕出し屋さんの店先でサバの煮付けや天ぷらを買って、地元の人のように食べてみてください。それから武信稲荷へ。幕末、神社の向かいには勤王の志士が捕らえられた六角獄舎がありました。坂本龍馬とおりょうが、捕らえられたおりょうの父の様子を知るためにこのエノキに登ったとも、龍馬が「龍」の字を木に彫って伝言を残したとも伝わり、「縁の木」と呼ばれています。木そのものも、平重盛が厳島神社から移したと伝わる、樹齢850年以上の大木です。",
+      season: "7月の祇園祭では、近くの又旅社（御供社）が神輿の立ち寄り所になります。",
+      shopNotes: ["1863年に三条大宮で創業した仕出し屋さんで、店頭でお惣菜も売っています。サバの味噌煮、天ぷら、ちらし寿司など。地元の人が夕飯を買いに来ます。", "1916年創業のあられ屋さん。昔ながらのガラスケースにあられが並び、量り売りしています。どれが何かはご主人に聞いてみてください。マヨネーズ味の「味松葉」が地元で人気です。"] },
+    kyo_takagamine: { name: "鷹峯（光悦寺・源光庵）", hours: "日中に拝観できます（行事で休むことがあるので各寺の公式サイトで確認を）",
+      history: "1615年、徳川家康は芸術家・本阿弥光悦に、京都の北のはずれ・鷹峯の土地を与えました。光悦は一族や職人たち100人以上とここに移り住み、「光悦村」と呼ばれる芸術村ができました。光悦の死後、その屋敷が光悦寺になりました。近くの源光庵は1346年創建、1694年に再興された禅寺で、本堂の2つの窓で知られます。",
+      highlights: ["高さが少しずつ変わる竹垣「光悦垣」", "光悦寺の境内に点在する7つの茶室", "源光庵の丸い「悟りの窓」と四角い「迷いの窓」", "伏見城の床板を使った「血天井」"],
+      tip: "市内中心からバスで約30分、「鷹峯源光庵前」で降ります。光悦寺はバス停から歩いて3分ほどです。",
+      insider: "源光庵では、2つの窓の前に座ってみてください。丸い窓は悟りと大宇宙を、四角い窓は生・老・病・死という人生の4つの苦しみを表しています。それから天井を見上げます。この板は、1600年に鳥居元忠らが自刃した伏見城の床板で、血の足跡や手の跡がいまも見えます。光悦寺では庭の端まで歩いて、鷹峯の3つの低い山並みを眺めてください。光悦村の職人たちが毎日見ていたのと同じ景色です。",
+      season: "紅葉は11月中旬〜下旬。バスがこむので朝早めに。",
+      shopNotes: ["鷹峯街道沿いの、昔ながらの街道茶屋の雰囲気の店。ざるそば、にしんそば、ぜんざいなど素朴な品がそろいます。営業は昼過ぎまで、火曜休み（11月は無休）。"] },
+    kyo_manshuin: { name: "曼殊院と修学院の山すそ", hours: "日中に拝観できます（公式サイトで確認を）・修学院離宮は宮内庁への申し込みで参観",
+      history: "曼殊院は、皇族が住職を務めてきた天台宗の五門跡のひとつです。29世の良尚法親王が1656年に東山のふもとのいまの場所へ移し、いまの建物と庭を整えました。代々の住職は、長く北野天満宮の管理も務めていました。",
+      highlights: ["1656年の書院。桂離宮に通じる意匠から「小さな桂離宮」と呼ばれます", "国の名勝の枯山水庭園", "曼殊院から詩仙堂・修学院へ続く静かな山すその道", "比叡山へ上る古道・雲母坂"],
+      tip: "叡山電車の修学院駅から歩いて約20分。南の一乗寺と組み合わせるのがおすすめです。",
+      insider: "皇族が建てた書院なので、細かい所をよく見てください。引手や釘隠しなどの金具や欄間に、桂離宮と同じような遊び心のある洗練が見られ、「小さな桂離宮」と呼ばれる理由になっています。庭は歩くより、縁側に座って眺めるためのものです。曼殊院と修学院のあいだの山すその道も歩いてみてください。畑や古い家、町を見下ろす景色があり、人はわずかです。雲母坂の上り口では、穂野出が1689年から白味噌の茄子漬けを売っています。",
+      season: "紅葉は11月中旬〜下旬、新緑は5月。",
+      shopNotes: ["比叡山へ上る雲母坂のふもとにある漬物の老舗で、1689年創業とされます。「雲母漬」は小茄子を京都の白味噌に漬けたものです。"] },
+    kyo_yamashina: { name: "山科疏水と毘沙門堂", hours: "疏水沿いの道はいつでも歩けます・毘沙門堂は日中（公式サイトで確認を）",
+      history: "京都に水と電力を運ぶために明治に開かれた琵琶湖疏水は、市内の東、山科の山すそを流れていて、そばに散歩道があります。その上に建つ毘沙門堂は天台宗の門跡寺院で、17世紀にこの地で再興が始まり1665年に完成しました。1693年には御所から建物が移されています。",
+      highlights: ["桜並木が続く、静かな疏水沿いの道", "狩野益信による毘沙門堂の襖絵116面", "4月の枝垂れ桜「般若桜」", "11月下旬、散りもみじにおおわれる石段"],
+      tip: "JR・地下鉄・京阪の山科駅から毘沙門堂まで歩いて約20分。途中で疏水沿いの道を少し歩いてみてください。",
+      insider: "京都の人は、哲学の道ほどこまない桜の名所として山科疏水に来ます。山すそを流れる疏水沿いの道から、山科の町を見渡せます。毘沙門堂の襖絵は逆遠近法で描かれていて、どこに立っても自分が絵の中心にいるように見えます。ゆっくり歩きながら、線の向きが変わっていくのを見てください。晩秋には石段が赤い葉でおおわれます。光のきれいな朝がおすすめです。",
+      season: "疏水の桜と毘沙門堂の枝垂れ桜は4月上旬、紅葉は11月下旬。" },
+    kyo_umekoji: { name: "梅小路公園と京都鉄道博物館", hours: "公園はいつでも入れます・博物館や庭園は開館時間と休みの日があります（公式サイトで確認を）",
+      history: "梅小路公園は、平安建都1200年を記念して、貨物駅の跡地に1995年に開かれました。公園の南側は平清盛の屋敷があった場所にあたると言われます。京都鉄道博物館は、それまでの梅小路蒸気機関車館を広げて2016年に公園のとなりに開館しました。",
+      highlights: ["池のある現代の日本庭園「朱雀の庭」", "植えて育てた森「いのちの森」", "公園に保存されている京都市電の車両", "蒸気機関車が並ぶ鉄道博物館の扇形車庫"],
+      tip: "京都駅から歩いて約15分、JR嵯峨野線の梅小路京都西駅からなら4分。お弁当を持っていくのがおすすめです。京都の家族連れは芝生で一日過ごします。",
+      insider: "多くの人は水族館や博物館に行き、公園の中の庭「朱雀の庭」を見逃します。1996年に日本造園学会の賞を受けた庭で、落ち着いた緑の中を歩けて、京都駅からも近い場所です。週末は京都の家族連れが集まる公園で、お寺とはまったく違う京都の顔が見られます。",
+      season: "桜は4月上旬。年によっては、七条側の入口近くに冬のスケートリンクができます。" },
+    kyo_mibu: { name: "壬生寺と新選組の屯所", hours: "境内は日中に参拝できます（公式サイトで確認を）",
+      history: "寺伝では991年の創建とされる、地蔵菩薩をまつる寺です。1300年に始まったと伝わる無言の仮面劇「壬生狂言」で知られ、国の重要無形民俗文化財になっています。1860年代、幕府の警察組織・新選組は、となりの八木家を屯所とし、寺の境内で訓練をしていました。",
+      highlights: ["節分・春・秋に演じられる壬生狂言", "近藤勇の胸像がある、新選組隊士の墓「壬生塚」", "約1000体の石仏を集めた千体仏塔。地下鉄工事で出てきたものも", "すぐ近くの新選組の最初の屯所、八木邸"],
+      tip: "阪急大宮駅・四条大宮から歩いて5分。北の三条会商店街と一緒に回れます。",
+      insider: "壬生狂言は、鉦・太鼓・笛の音に合わせ、面と身ぶりだけで演じられます。言葉がないので、日本語がわからなくても楽しめます。節分に奉納された素焼きの皿「炮烙」を舞台から落として割る演目が有名です。千体仏塔には約1000体の小さな石仏が集められ、地下鉄工事で掘り出されたものも含まれます。寺は、地蔵盆のお地蔵さんがない町内に石の地蔵を貸し出してもいます。八木邸のガイド付き見学には、角の和菓子屋さんでいただく「屯所餅」と抹茶がついています。",
+      season: "壬生狂言は節分（2月上旬）と春・秋に。日程は確認を。",
+      shopNotes: ["新選組の屯所跡にある和菓子店で、八木邸の見学券もここで買います。壬生菜を刻み込んだお餅で粒あんを包んだ「屯所餅」をぜひ。"] },
+    kyo_mimurotoji: { name: "三室戸寺", hours: "日中に拝観できます（季節で時間が変わるので公式サイトで確認を）",
+      history: "西国三十三所の第10番札所で、770年の創建と伝わります。本尊の千手観音は厳重な秘仏で、2009年の公開の前は1925年が最後でした。いまの本堂は1814年に再建されたものです。",
+      highlights: ["5月の約2万株のツツジと約1000本のシャクナゲ", "6月の約1万株のアジサイ", "7月、本堂前に並ぶハスの鉢", "本堂前の宇賀神の蛇の石像"],
+      tip: "京阪宇治線の三室戸駅から歩いて約15分。宇治のひとつ手前の駅です。平等院と同じ日に回れます。",
+      insider: "京都の人は「花の寺」と呼び、暦に合わせて訪ねます。5月はツツジ、6月は谷いっぱいのアジサイ、7月はハス。アジサイの季節は、臨時バスで人が増える前の開門すぐがおすすめです。花の季節以外は、宇治に来た人もほとんど足をのばさない静かな山寺です。",
+      season: "ツツジは5月、アジサイは6月、ハスは7月、紅葉は11月。" },
+    kyo_shoseien: { name: "渉成園（枳殻邸）", hours: "一年中公開（時間は確認を）・庭園維持のための寄付金700円以上",
+      history: "東本願寺の飛地境内の庭園で、京都駅から歩いて15分ほどです。1641年に三代将軍・徳川家光から土地が寄進され、1653年に東本願寺13代の宣如がここに隠居しました。別名「枳殻邸」は、まわりにカラタチの生け垣があったことから。1858年と1864年に建物が焼け、1865年から建て直されました。",
+      highlights: ["庭の約6分の1をしめる池「印月池」", "儒学者・頼山陽が選んだ「渉成園十三景」", "めずらしい2階建ての門「傍花閣」", "園林堂の棟方志功の襖絵"],
+      tip: "京都駅のそばで一番手軽に静けさにひたれる場所。電車の前の45分でも十分です。寄付をするとガイドブックがもらえます。",
+      insider: "京都駅と東本願寺のあいだで、多くの人がこの塀の前を通り過ぎますが、中に約3.4ヘクタールの回遊式庭園があることはあまり知られていません。書院・閬風亭からは、東山の阿弥陀ヶ峰が景色に収まるように作られています。園林堂では、版画家・棟方志功が1958年と1960年に描いた力強い襖絵を探してみてください。17世紀の庭の中での、思いがけない出会いです。",
+      season: "傍花閣のまわりの桜は4月上旬、紅葉は11月下旬。",
+      shopNotes: ["烏丸五条近くのおはぎの店。1897年創業で、一度店を閉めたあと2002年に再開しました。朝に開いて売り切れたら閉店。電話予約もできます。"] },
+    kyo_senbon: { name: "千本釈迦堂（大報恩寺）", hours: "日中に拝観できます（公式サイトで確認を）",
+      history: "大報恩寺は1220年に義空が再興し、本堂は1227年ごろに完成しました。応仁の乱でも焼けずに残り、京都の市街地でもっとも古い建物のひとつとして国宝になっています。霊宝館には、鎌倉時代の十大弟子像や六観音像がそろっています。",
+      highlights: ["1227年ごろの国宝の本堂", "おかめ塚と、たくさんのおかめ", "霊宝館の鎌倉時代の仏像", "12月の大根焚き"],
+      tip: "バス停「上七軒」から歩いてすぐ。北野天満宮・上七軒と一緒に回れます。",
+      insider: "京都は何百年も戦や火事が続いたので、13世紀初めの木造のお堂が町の真ん中に残っているのはめずらしいことです。市街地で見るほかのどの建物よりも古いと言ってよいほどです。境内はおかめだらけ。棟梁が大事な柱を短く切りすぎたとき、妻のおかめが助けたものの、お堂の完成を見ずに亡くなったという言い伝えがあります。12月の大根焚きには、病を遠ざけるという大根の炊いたんを求めて、たくさんの地元の人が集まります。",
+      season: "大根焚きは12月上旬。節分にはおかめ塚の前で行事があります。",
+      shopNotes: ["今出川千本で1919年から続くパン屋さん。昔ながらの食パンやサンドイッチ、菓子パンを近所の人に売っています。日曜・月曜・祝日休み。"] }
   });
 
   window.REGION_GUIDE = window.REGION_GUIDE || {};
