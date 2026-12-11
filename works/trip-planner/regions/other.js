@@ -4,7 +4,7 @@
   const R = 'other';
   window.REGIONS = window.REGIONS || {};
   window.REGIONS[R] = { id: R, icon: '🚃', center: [35.75, 139.45], zoom: 8, car: false,
-    name: { en: 'Other places', ja: 'その他' } };
+    name: { en: 'Other places', ja: 'その他' }, title: { en: 'Day trips from Tokyo', ja: '東京から日帰り' } };
   const move = x => { if ((x.region || 'tokyo') === 'tokyo') x.region = R; };
   (window.SPOTS || []).filter(s => s.daytrip).forEach(move);
   // the prefecture, shown with the area name so you can tell where each place is

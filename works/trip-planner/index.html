@@ -257,6 +257,8 @@
   .app.reading .regions button { background: none; border: 0; border-radius: 0; padding: 4px 2px; margin-right: 14px; font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--sub); }
   .app.reading .regions button.on { color: var(--ink); background: none; border-bottom: 2px solid var(--accent); }
   .app.reading .regions button .ri { display: none; }
+  .app.reading .regions { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
+  @media (max-width: 480px) { .app.reading .regions button { margin-right: 8px; font-size: 14px; } }
   .app.reading .tab { font-weight: 600; letter-spacing: .06em; }
   .app.reading .tab.on { border-color: var(--ink); }
   .app.reading .tab .badge { background: var(--accent); border-radius: 0; }
@@ -525,6 +527,8 @@
     PLANS = PLANS_ALL.filter(p => (p.region || 'tokyo') === region);
   }
   const RX = () => ((window.REGION_TEXT || {})[lang] || {});
+  // longer name for page titles and headings (the region button keeps the short name)
+  const rtitle = () => { const tt = REGIONS[region].title; return tt ? (lang === 'ja' ? tt.ja : tt.en) : rname(); };
   const RXen = () => ((window.REGION_TEXT || {}).en || {});
   const LANGS = ['en', 'fr', 'es', 'de', 'it', 'ja', 'ko'];
   const DAY_COLORS = ['#d94f30', '#2b6cb0', '#2f855a', '#b7791f', '#805ad5', '#c2410c', '#0f766e'];
@@ -1161,7 +1165,7 @@
     const d = new Date();
     const dateTxt = d.toLocaleDateString(lang === 'ja' ? 'ja-JP' : lang, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     el.innerHTML = `<div class="mag">
-      <div class="mast"><div class="l">${esc(dateTxt)}<small>${esc(t('readCount', { n: SPOTS.length, m: nShops }))}</small></div><h1>${esc(rname())}<small>${esc(t('mastSub'))}</small></h1><div class="r"><div id="jpmap" role="group" aria-label="${esc(t('jpMapLabel', { r: rname() }))}"></div></div></div>
+      <div class="mast"><div class="l">${esc(dateTxt)}<small>${esc(t('readCount', { n: SPOTS.length, m: nShops }))}</small></div><h1>${esc(rtitle())}<small>${esc(t('mastSub'))}</small></h1><div class="r"><div id="jpmap" role="group" aria-label="${esc(t('jpMapLabel', { r: rname() }))}"></div></div></div>
       <div class="mag-cover" data-open="${cover.id}">
         <div><div class="img"><img src="${cover.photo.src}" alt=""></div><div class="cap">${esc(cover.photo.by)} / ${esc(cover.photo.lic)}</div></div>
         <div><div class="kicker">${esc(t('readToday'))} — ${esc(cx.area)}</div><h2>${esc(cx.name)}</h2>
@@ -1559,8 +1563,8 @@
   function renderStatic() {
     renderMapBtn();
     document.documentElement.lang = lang;
-    document.title = t('docTitle', { r: rname() });
-    document.getElementById('title').innerHTML = t('titleHtml', { r: esc(rname()) });
+    document.title = t('docTitle', { r: rtitle() });
+    document.getElementById('title').innerHTML = t('titleHtml', { r: esc(rtitle()) });
     document.getElementById('regions').innerHTML = REGION_LIST.map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}"><span class="ri">${REGIONS[r].icon} </span>${esc(rname(r))}</button>`).join('');
     document.getElementById('subtitle').textContent = t('subtitle');
     document.getElementById('q').placeholder = t('search');
