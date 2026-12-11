@@ -109,6 +109,8 @@ window.I18N.en = {
     wantOn: "Saved",
     mastSub: "SEEN DIFFERENTLY",
     jpMapLabel: "Map of Japan: where {r} is",
+    readIslands: "Ishigaki and the Yaeyama and Miyako islands",
+    readIslandsSub: "Islands a flight south of the main island. From Ishigaki, ferries run to Taketomi, Iriomote and Kohama.",
     shopMap: "Map",
     shopNear: "More about {n}",
     kind_food: "Food",

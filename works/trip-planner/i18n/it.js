@@ -109,6 +109,8 @@ window.I18N.it = {
     wantOn: "Salvato",
     mastSub: "UN ALTRO SGUARDO",
     jpMapLabel: "Mappa del Giappone: dove si trova {r}",
+    readIslands: "Ishigaki e le isole Yaeyama e Miyako",
+    readIslandsSub: "Isole a un volo a sud dell'isola principale. Da Ishigaki partono traghetti per Taketomi, Iriomote e Kohama.",
     shopMap: "Mappa",
     shopNear: "Di più su {n}",
     kind_food: "Cucina",

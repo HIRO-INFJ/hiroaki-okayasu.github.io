@@ -109,6 +109,8 @@ window.I18N.es = {
     wantOn: "Guardado",
     mastSub: "OTRA MIRADA",
     jpMapLabel: "Mapa de Japón: dónde está {r}",
+    readIslands: "Ishigaki y las islas Yaeyama y Miyako",
+    readIslandsSub: "Islas a un vuelo al sur de la isla principal. Desde Ishigaki salen ferris a Taketomi, Iriomote y Kohama.",
     shopMap: "Mapa",
     shopNear: "Más sobre {n}",
     kind_food: "Comida",

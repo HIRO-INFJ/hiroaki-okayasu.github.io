@@ -109,6 +109,8 @@ window.I18N.fr = {
     wantOn: "Enregistré",
     mastSub: "AUTREMENT",
     jpMapLabel: "Carte du Japon : où se trouve {r}",
+    readIslands: "Ishigaki et les îles Yaeyama et Miyako",
+    readIslandsSub: "Des îles à un vol au sud de l'île principale. D'Ishigaki, des ferries partent pour Taketomi, Iriomote et Kohama.",
     shopMap: "Carte",
     shopNear: "En savoir plus sur {n}",
     kind_food: "Repas",

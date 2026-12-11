@@ -109,6 +109,8 @@ window.I18N.ko = {
     wantOn: "담았음",
     mastSub: "다른 시선",
     jpMapLabel: "일본 지도: {r}의 위치",
+    readIslands: "이시가키섬과 야에야마·미야코의 섬들",
+    readIslandsSub: "본섬에서 비행기로 건너가는 남쪽 섬. 이시가키섬에서 배로 다케토미·이리오모테·고하마로.",
     shopMap: "지도",
     shopNear: "{n} 이야기",
     kind_food: "식사",

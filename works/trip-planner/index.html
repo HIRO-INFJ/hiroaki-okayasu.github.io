@@ -512,6 +512,7 @@
 <script src="regions/fukuoka.js"></script>
 <script src="regions/okinawa.js"></script>
 <script src="regions/hokkaido.js"></script>
+<script src="regions/okinawa-islands.js"></script>
 <script src="regions/other.js"></script>
 <script src="regions/marks.js"></script>
 <script src="regions/tips.js"></script>
@@ -1151,13 +1152,18 @@
     // the cover story changes every day, so the page is different each time you come back
     // in the "other places" tab everything is a day trip, so there the flag doesn't set them apart
     const dt = s => s.daytrip && region !== 'other';
-    const pool = all.filter(s => !dt(s));
+    // Okinawa leads with Ishigaki and the outer islands (the owner's pick over the main island)
+    const isle = region === 'okinawa' ? all.filter(s => /^oki_(ishi|miya)_/.test(s.id)) : [];
+    const ishi = isle.filter(s => /^oki_ishi_/.test(s.id) && !s.daytrip);
+    const pool = ishi.length ? ishi : all.filter(s => !dt(s));
     const cover = pool[dayIndex() % pool.length];
     const used = new Set([cover.id]);
     const take = (list, n) => { const out = []; const start = dayIndex() % Math.max(1, list.length); for (let i = 0; i < list.length && out.length < n; i++) { const s = list[(start + i) % list.length]; if (!used.has(s.id)) { used.add(s.id); out.push(s); } } return out; };
+    const islands = take(isle, 6);
     const famous = take(all.filter(s => !s.local && !dt(s)), 5);
     const locals = take(all.filter(s => s.local && !dt(s)), 6);
     const secs = [
+      ['islands', islands, 'readIslands', 'readIslandsSub'],
       ['famous', famous, 'readFamous', 'readFamousSub'],
       ['local', locals, 'readLocal', 'readLocalSub'],
       ['exp', take(all.filter(s => s.cats.includes('experience')), 3), 'readExp', 'readExpSub'],

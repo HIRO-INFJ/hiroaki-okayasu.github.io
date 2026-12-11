@@ -109,6 +109,8 @@ window.I18N.ja = {
     wantOn: "行きたいに入れた",
     mastSub: "もうひとつの見方",
     jpMapLabel: "日本地図：{r}の位置",
+    readIslands: "石垣島と八重山・宮古の島々",
+    readIslandsSub: "本島から飛行機で渡る南の島。石垣島から船で竹富・西表・小浜へ。",
     shopMap: "地図",
     shopNear: "{n}の「実は」",
     kind_food: "食事",

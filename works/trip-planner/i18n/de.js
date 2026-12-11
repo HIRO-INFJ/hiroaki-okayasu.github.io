@@ -109,6 +109,8 @@ window.I18N.de = {
     wantOn: "Gemerkt",
     mastSub: "ANDERS GESEHEN",
     jpMapLabel: "Japankarte: wo {r} liegt",
+    readIslands: "Ishigaki und die Yaeyama- und Miyako-Inseln",
+    readIslandsSub: "Inseln, einen Flug südlich der Hauptinsel. Von Ishigaki fahren Fähren nach Taketomi, Iriomote und Kohama.",
     shopMap: "Karte",
     shopNear: "Mehr über {n}",
     kind_food: "Essen",
