@@ -312,7 +312,8 @@ h1{text-shadow:3px 3px 0 var(--ink),0 0 18px rgba(232,185,58,.35)}
 .node.avail{box-shadow:0 0 0 4px var(--gold),0 0 14px rgba(232,185,58,.9),0 3px 0 #3a2616}
 .node.done{filter:grayscale(.7) brightness(.8) opacity(.7)}
 .node.cur{box-shadow:0 0 0 4px #b8442f,0 3px 0 #3a2616;filter:none}
-.node.coin{background:#f2e08a}.node.ahead{background:#c8eebc}.node.back{background:#f0c0b0}
+.node.coin{background:#f2e08a}.node.spring{background:#a8dcf0}
+.node .par{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;padding:0 5px;border-radius:8px;color:#fff;background:#b03a2a}.node .par.even{background:#2a7fa8}.node.ahead{background:#c8eebc}.node.back{background:#f0c0b0}
 .node.land{box-shadow:0 0 0 5px var(--gold),0 0 16px rgba(232,185,58,.95),0 3px 0 #3a2616;z-index:2;animation:pulse 1s ease-in-out infinite}
 .node.land.go{cursor:pointer}
 .node.gate{border-color:#b8442f;border-width:4px}
@@ -1137,7 +1138,7 @@ let B=null;     // 戦闘中
 let P=null;     // パック開封中
 const lost=()=>run.max-run.hp;
 const shisenOn=()=>!!(B&&B.pw.shisen&&run.hp<=run.max*(skillOn('b4a')?.7:.6));
-const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&base>0&&B.e&&B.e.vuln>0)d*=1.5;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&base>0&&B.e.poison>0){if(skillOn('d2a'))d+=2;if(skillOn('d5b'))d+=Math.floor(B.e.poison/3)}if(B&&base>0&&(B.e.mark||0)>0&&skillOn('m2a'))d+=2;if(B&&base>0&&skillOn('l5a'))d+=Math.floor((B.healed||0)/10);if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
+const calcDmg=base=>{let d=shisenOn()?base*2:base;if(B&&B.pw.pact)d+=B.pw.pact;if(B&&base>0){if(run.ch==='warrior')d+=1;if(eq('dagger'))d+=1;if(eq('dragon'))d+=3}if(B&&B.p.weak>0)d*=.75;if(B&&base>0&&B.e&&B.e.vuln>0)d*=1.5;if(B&&skillOn('i2a')&&B.e.frost>0&&base>0)d+=2;if(B&&base>0&&B.e.poison>0){if(skillOn('d2a'))d+=2;if(skillOn('d5b'))d+=Math.floor(B.e.poison/3)}if(B&&base>0&&(B.e.mark||0)>0&&skillOn('m2a'))d+=2;if(B&&base>0&&skillOn('l5a'))d+=Math.floor((B.healed||0)/10);if(B&&skillOn('t5a')&&B.p.block>=30)d*=1.5;return Math.floor(d)};
 const hatenPer=v=>v[0]+(skillOn('k3a')?2:0);
 const shatterPer=v=>v[0]+(skillOn('i5a')?2:0);
 const dmgTxt=base=>{const d=B?calcDmg(base):base;return d!==base?`<em>${d}</em>`:`${d}`};
@@ -1376,10 +1377,10 @@ const TRIAL={
 };
 const CH={
   warrior:{name:'戦士',img:'warrior',hp:76,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
-    sub:'気合・盾・血の3つの型。戦いに勝つたびHP+5',
+    sub:'気合・盾・血の3つの型。攻撃のダメージ+1・戦いに勝つたびHP+6',
     deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi'],['d3a','dk_double'],['d3b','dk_finish']]},
   mage:{name:'魔術師',img:'mage',hp:65,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
-    sub:'やけど・冷気・連続詠唱の3つの型',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
+    sub:'やけど・冷気・連続詠唱の3つの型。戦いに勝つたびHP+4',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
     deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami'],['s3a','s_king'],['s3b','s_dragon']]},
 };
 const chUnlocked=k=>!CH[k].unlock||CH[k].unlock();
@@ -1544,7 +1545,7 @@ Object.assign(CH,{
     sub:'薬・爆薬・変成の3つの型',unlock:()=>meta.clears>=1,lockText:'どれかのキャラで1回踏破すると使える',
     deckAdd:[['c3a','al_elixir'],['c3b','al_potent'],['e3a','al_chain'],['e3b','al_bigbang'],['h3a','al_stone'],['h3b','al_gold']]},
   hunter:{name:'狩人',img:'hunter',hp:64,types:['shirushi','wana','rensha'],starter:['hu_shot','hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_aim'],
-    sub:'印・罠・連射の3つの型',unlock:()=>meta.runs>=2,lockText:'2回挑戦すると使える',
+    sub:'印・罠・連射の3つの型。戦いに勝つたびHP+4',unlock:()=>meta.runs>=2,lockText:'2回挑戦すると使える',
     deckAdd:[['m3a','hu_eye'],['m3b','hu_execute'],['w3a','hu_minefield'],['w3b','hu_reflex'],['a3a','hu_storm'],['a3b','hu_endless']]},
   priest:{name:'僧侶',img:'priest',hp:58,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
     sub:'祈り・聖光・加護の3つの型',unlock:()=>meta.runs>=3,lockText:'3回挑戦すると使える',
@@ -1594,20 +1595,22 @@ const EQUIP={
   dagger:{slot:'weapon',name:'鋭い短剣',text:'攻撃のダメージ+1'},
   greatsword:{slot:'weapon',name:'重い大剣',text:'戦闘の始めに、敵に8ダメージ'},
   tome:{slot:'weapon',name:'古い魔導書',text:'戦闘の最初のターン、2枚多く引く'},
-  leech:{slot:'weapon',name:'吸命の刃',text:'戦闘に勝つとHP+4'},
+  leech:{slot:'weapon',name:'吸命の刃',text:'戦闘に勝つとHP+4',heal:1},
   dragon:{slot:'weapon',rare:1,name:'竜殺しの剣',text:'攻撃のダメージ+3'},
   woodshield:{slot:'shield',name:'木の盾',text:'戦闘の始めに盾5'},
   thornround:{slot:'shield',name:'トゲの丸盾',text:'敵の攻撃を受けるたび、1ダメージ返す'},
   ironshield:{slot:'shield',name:'鉄の盾',text:'毎ターンの始めに盾2'},
   mirror:{slot:'shield',name:'鏡の盾',text:'各戦闘で、最初に受ける攻撃のダメージが半分'},
   goddess:{slot:'shield',rare:1,name:'女神の盾',text:'戦闘の始めに盾15'},
+  lifeshield:{slot:'shield',name:'生命の盾',text:'戦闘の始めにHP+4',heal:1},
   cap:{slot:'head',name:'革の帽子',text:'最大HP+8'},
+  amulet:{slot:'head',name:'癒しの護符',text:'戦闘に勝つとHP+4',heal:1},
   headband:{slot:'head',name:'集中の鉢巻',text:'戦闘の最初のターン、エネルギー+1'},
   circlet:{slot:'head',name:'魔石の額当て',text:'挑戦の終わりにもらう魔石+20%'},
   ironhelm:{slot:'head',name:'鉄兜',text:'毒と弱体を受けるとき、1少なくなる'},
   sage:{slot:'head',rare:1,name:'賢者の冠',text:'毎ターン1枚多く引く'},
   swift:{slot:'feet',name:'疾風の靴',text:'戦闘で最初に使うカードが2回発動する'},
-  traveler:{slot:'feet',name:'旅人のブーツ',text:'休憩で回復する量+10'},
+  traveler:{slot:'feet',name:'旅人のブーツ',text:'休憩で回復する量+10',heal:1},
   merchant:{slot:'feet',name:'商人の靴',text:'戦闘でもらう金貨+30%'},
   acro:{slot:'feet',name:'軽業の靴',text:'0コストのカードを使うたび盾1'},
   pegasus:{slot:'feet',rare:1,name:'天馬の靴',text:'戦闘で最初に使う2枚のカードが2回発動する'},
@@ -1679,6 +1682,7 @@ const NODE={
   boss:{name:'ボス',icon:'i_skull'},
   guard:{name:'見張り（何度でも出る）',icon:'i_sword'},
   coin:{name:'金貨',icon:'i_coins'},
+  spring:{name:'泉（HP+10）',icon:'i_drop'},
   ahead:{name:'近道（3マス進む）',icon:'i_ahead'},
   back:{name:'落とし穴（3マス戻る）',icon:'i_back'},
 };
@@ -1793,7 +1797,7 @@ function startRun(mode){
   const depth=depthOf();
   const C=CH[meta.ch];
   const mx=C.hp+['t1a','b1a','f1b','r1b','d1b','s1b','c1b','e1b','h1b','m1b','w1b','a1b','p1b','l1b','g1b'].filter(skillOn).length*6-(depth>=6?8:0);
-  run={mode,ch:meta.ch,depth,equip:{},deck:(trial?TRIAL[mode]:C.starter).slice(),hp:mx,max:mx,gold:0,layer:0,map:genMap(0),pos:null,path:[],turns:0,rooms:0,pending:null,last:null};
+  run={mode,ch:meta.ch,depth,equip:{},deck:(trial?TRIAL[mode]:C.starter).slice(),hp:mx,max:mx,gold:0,layer:0,map:genMap(0,depth),pos:null,path:[],turns:0,rooms:0,pending:null,last:null};
   C.deckAdd.forEach(([sk,id])=>{if(skillOn(sk))run.deck.push(id)});
   run.items=['reroll'];
   if(trial){save();showMap()}
@@ -1816,10 +1820,13 @@ function resume(sv){
    途中に分かれ道が2か所（危険な道・ふつうの道・安全な道）。ボスの間の前の「たき火」とボスは、通り過ぎずに必ず止まる */
 const BOARD_ROWS=18; // 0〜17がマス、18がボス
 const LANE_W={
-  single:[['battle',42],['event',16],['treasure',8],['shop',5],['rest',4],['coin',7],['back',7],['ahead',7],['elite',4]],
+  single:[['battle',45],['event',20],['treasure',11],['shop',5],['rest',4],['coin',7],['spring',8],['elite',4]],
   risk:[['elite',34],['battle',28],['treasure',26],['event',12]],
-  normal:[['battle',46],['event',18],['coin',10],['ahead',13],['back',13]],
-  safe:[['rest',22],['shop',18],['event',26],['battle',26],['coin',8]],
+  normal:[['battle',50],['event',26],['coin',8],['spring',12],['treasure',6],['rest',4]],
+  safe:[['rest',22],['shop',18],['event',26],['battle',26],['spring',8]],
+  // 偶数・奇数の分かれ道。サイコロ1〜3は奇数が出やすいので、偶数の道を得にしておく
+  even:[['rest',22],['spring',22],['treasure',22],['shop',12],['battle',22]],
+  odd:[['battle',44],['elite',16],['event',22],['coin',10],['treasure',8]],
 };
 function pickType(r,layer,lane){
   if(r===0)return 'battle';
@@ -1828,10 +1835,12 @@ function pickType(r,layer,lane){
   for(const [k,w] of t){if((x-=w)<0)return k}
   return 'battle';
 }
-function genMap(layer){
+function genMap(layer,depth=(run&&run.depth)||0){
   const rows=[];
   // 分かれ道の区間（3〜6行目は3本、10〜13行目は2本か3本）
-  const forks=[{from:3,to:6,lanes:['risk','normal','safe']},{from:10,to:13,lanes:Math.random()<.5?['risk','safe']:['risk','normal','safe']}];
+  // サイコロの偶数・奇数で道が決まる分かれ道。深度を上げるほど出やすい（深度0：2つ目が半分／深度1〜：2つ目はいつも／深度3〜：1つ目も半分）
+  const par1=depth>=3&&Math.random()<.5,par=depth>=1||Math.random()<.5;
+  const forks=[{from:3,to:6,lanes:par1?['odd','even']:['risk','normal','safe']},{from:10,to:13,lanes:par?['odd','even']:Math.random()<.5?['risk','safe']:['risk','normal','safe']}];
   for(let r=0;r<BOARD_ROWS;r++){
     const f=forks.find(f=>r>=f.from&&r<=f.to);
     if(f){
@@ -1845,6 +1854,8 @@ function genMap(layer){
   // 関所の番兵（必ず止まる戦闘）。サイコロ次第で戦闘が0回になって、デッキが育たないまま進まないように
   [8].forEach(r=>{rows[r][0].t='battle';rows[r][0].gate=true});
   rows[7][0].t='shop'; // みんなが通る1本道に店を1つ（通り過ぎるときに寄れる）
+  if(par)rows[9][0].parity=true; // ここから先は、出た目が偶数なら右・奇数なら左の道
+  if(par1)rows[2][0].parity=true;
   rows.push([{x:.5,t:'boss',lane:'single',next:[],done:false,gate:true}]);
   for(let r=0;r<rows.length-1;r++){
     const A=rows[r],N=rows[r+1];
@@ -1861,12 +1872,14 @@ const nodeAt=pos=>run.map[pos.row][pos.idx];
 // 歩いてきた道で、その行にあったマス（戻るときに使う）
 const idxOnPath=r=>{const q=[...(run.path||[])].reverse().find(([rr])=>rr===r);return q?q[1]:0};
 // d マス進んだときに止まる可能性のあるマス（分かれ道は全部の道を見る）
-function landings(pos,d){
+// 偶数・奇数の分かれ道：[奇数の道, 偶数の道] の順に並んでいる
+const parityNext=(p,nx,v)=>p&&nodeAt(p).parity&&nx.length>1&&v?[nx[v%2===0?1:0]]:nx;
+function landings(pos,d,v=d){
   const out=new Set();
   const go=(p,left,first)=>{
     if(p&&p.row===BOARD_ROWS&&left>0){const r=BOARD_ROWS-left;out.add(r+'-'+idxOnPath(r));return} // ボスの間を越えた分は戻る
     if(p&&(left===0||(!first&&nodeAt(p).gate))){out.add(p.row+'-'+p.idx);return}
-    const nx=nextOf(p);if(!nx.length){if(p)out.add(p.row+'-'+p.idx);return}
+    const nx=parityNext(p,nextOf(p),v);if(!nx.length){if(p)out.add(p.row+'-'+p.idx);return}
     nx.forEach(([r,i])=>go({row:r,idx:i},left-1));
   };
   go(pos,d,true);return out;
@@ -1902,7 +1915,8 @@ function showMap(msg='',opt={}){
     const key=r+'-'+i,boss=n.t==='boss',isCur=cur&&cur.row===r&&cur.idx===i;
     const img=boss?IMG[ENEMY[LAYERS[run.layer].boss].img]:IMG[NODE[n.t].icon];
     const cls=[n.t,n.done?'done':'',isCur?'cur':'',land&&land.has(key)?'land':'',n.gate&&!boss?'gate':''].join(' ');
-    return `<div class="node ${cls}" data-k="${key}" style="left:${n.x*100}%;top:${yOf(r)}px" title="${NODE[n.t].name}${n.gate?'（必ず止まる）':''}"><img class="px" src="${img}" alt="${NODE[n.t].name}"></div>`;
+    const par=(n.lane==='even'||n.lane==='odd')&&map[r-1]&&map[r-1][0].parity?`<b class="par ${n.lane}">${n.lane==='even'?'偶数':'奇数'}</b>`:'';
+    return `<div class="node ${cls}" data-k="${key}" style="left:${n.x*100}%;top:${yOf(r)}px" title="${NODE[n.t].name}${n.gate?'（必ず止まる）':''}"><img class="px" src="${img}" alt="${NODE[n.t].name}">${par}</div>`;
   }).join('')).join('');
   const tok=cur?{x:map[cur.row][cur.idx].x,y:yOf(cur.row)}:{x:.5,y:H-34};
   const items=run.items;
@@ -1912,7 +1926,7 @@ function showMap(msg='',opt={}){
   else if(choose)panel=`<div class="msg2">分かれ道 ─ 止まりたいマスを選ぶ（のこり ${opt.left} マス）</div><div class="dim">光っているマスをクリックすると、そこへ向かう道を進む</div>`;
   else if(run.die)panel=`<div class="dieRow"><div class="die">${run.die.v}</div><div class="dim">${run.die.two?`${run.die.two[0]}＋${run.die.two[1]}＝`:''}${run.die.v}マス進む。光っているマスをクリックしても進める</div></div>
     <div class="row"><button class="primary" id="goBtn">進む</button>${items.includes('reroll')?`<button id="rerollBtn">振り直しの札を使う</button>`:''}</div>`;
-  else panel=`${run.pos&&run.pos.row>=BOARD_ROWS-4?`<div class="dim">ボスの間まであと${BOARD_ROWS-run.pos.row}マス。ちょうどの目でしか入れない（越えた分は戻る）</div>`:''}<div class="row"><button class="primary" id="rollBtn">サイコロを振る</button></div>
+  else panel=`${run.pos&&[0,1,2,3].some(d=>{const R=run.map[run.pos.row+d];return R&&R.length===1&&R[0].parity})?`<div class="dim">この先の分かれ道は、出た目が<b>偶数なら右（休める道）</b>・<b>奇数なら左（戦いの道）</b></div>`:''}${run.pos&&run.pos.row>=BOARD_ROWS-4?`<div class="dim">ボスの間まであと${BOARD_ROWS-run.pos.row}マス。ちょうどの目でしか入れない（越えた分は戻る）</div>`:''}<div class="row"><button class="primary" id="rollBtn">サイコロを振る</button></div>
     ${opt.pick?`<div class="row">${[1,2,3].map(v=>`<button class="small" data-pick="${v}">${v}</button>`).join('')}</div>`:''}
     <div class="row itemRow">${items.length?items.map((k,i)=>`<button class="small item" data-item="${i}" ${k==='reroll'?'disabled':''}>${ITEMS[k].name}<small class="sub">${ITEMS[k].text}</small></button>`).join(''):'<span class="dim" style="font-size:12px">道具なし（ショップや宝箱で手に入る・3つまで）</span>'}</div>`;
   app.innerHTML=`${topBar('<button class="small" id="quit">中断</button>')}
@@ -1923,19 +1937,19 @@ function showMap(msg='',opt={}){
       ${nodes}
       <img class="token" src="${IMG[CH[run.ch].img]}" style="left:${tok.x*100}%;top:${tok.y}px">
     </div>
-    <div class="legend">${['battle','guard','elite','rest','shop','event','treasure','coin','ahead','back'].map(t=>`<span><img class="px" src="${IMG[NODE[t].icon]}">${NODE[t].name}</span>`).join('')}</div>
+    <div class="legend">${['battle','guard','elite','rest','shop','event','treasure','coin','spring'].map(t=>`<span><img class="px" src="${IMG[NODE[t].icon]}">${NODE[t].name}</span>`).join('')}</div>
     <div class="dicePanel">${panel}</div>`;
   bindTop();
   const tk=app.querySelector('.token');if(tk)tk.scrollIntoView({block:'center',behavior:opt.moving?'smooth':'auto'});
   app.querySelectorAll('.node.land').forEach(el=>{el.classList.add('go');el.onclick=()=>{
     const key=el.dataset.k;
-    if(choose){const [r,i]=[...choose].map(k=>k.split('-').map(Number)).find(([r,i])=>landings({row:r,idx:i},opt.left-1).has(key))||[];if(r!=null){run.target=key;stepTo({row:r,idx:i},opt.left-1)}return}
-    if(run.die&&!opt.moving){const v=run.die.v;run.die=null;run.target=key;advance(v)}
+    if(choose){const [r,i]=[...choose].map(k=>k.split('-').map(Number)).find(([r,i])=>landings({row:r,idx:i},opt.left-1,run.rollV).has(key))||[];if(r!=null){run.target=key;stepTo({row:r,idx:i},opt.left-1)}return}
+    if(run.die&&!opt.moving){const v=run.die.v;run.die=null;run.target=key;run.rollV=v;advance(v)}
   }});
   const si=$('#shopIn');if(si)si.onclick=()=>{run.roll=null;landHere()};
   const sp=$('#shopPass');if(sp)sp.onclick=()=>advance(opt.left);
   const rb=$('#rollBtn');if(rb)rb.onclick=()=>{run.die={v:roll()};SFX.flip();save();showMap()};
-  const gb=$('#goBtn');if(gb)gb.onclick=()=>{const v=run.die.v;run.die=null;advance(v)};
+  const gb=$('#goBtn');if(gb)gb.onclick=()=>{const v=run.die.v;run.die=null;run.rollV=v;advance(v)};
   const rr=$('#rerollBtn');if(rr)rr.onclick=()=>{useItem('reroll');run.die={v:roll()};SFX.flip();save();showMap('振り直した')};
   app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{
     const k=items[+b.dataset.item];
@@ -1950,13 +1964,14 @@ async function advance(left){
   run.roll={left};save();
   while(run.roll&&run.roll.left>0){
     if(run.bounce){const r=run.pos.row-1;await stepTo({row:r,idx:idxOnPath(r)},run.roll.left-1,true);continue}
-    const nx=nextOf(run.pos);if(!nx.length)break;
+    const nx=parityNext(run.pos,nextOf(run.pos),run.rollV);if(!nx.length)break;
+    if(nx.length===1&&nextOf(run.pos).length>1){showMap(`${run.rollV}は${run.rollV%2?'奇数':'偶数'} ─ ${run.rollV%2?'左':'右'}の道へ`,{moving:true,left:run.roll.left});await sleep(700)}
     if(nx.length>1){
       if(run.target){
-        const ok=nx.filter(([r,i])=>landings({row:r,idx:i},run.roll.left-1).has(run.target));
+        const ok=nx.filter(([r,i])=>landings({row:r,idx:i},run.roll.left-1,run.rollV).has(run.target));
         if(ok.length===1){await stepTo({row:ok[0][0],idx:ok[0][1]},run.roll.left-1,true);if(nodeAt(run.pos).gate)break;if(run.roll.left>0&&passShop())return;continue}
       }
-      const land=new Set();nx.forEach(([r,i])=>landings({row:r,idx:i},run.roll.left-1).forEach(k=>land.add(k)));
+      const land=new Set();nx.forEach(([r,i])=>landings({row:r,idx:i},run.roll.left-1,run.rollV).forEach(k=>land.add(k)));
       showMap('',{choose:nx,left:run.roll.left,land});return;
     }
     await stepTo({row:nx[0][0],idx:nx[0][1]},run.roll.left-1,true);
@@ -1965,7 +1980,7 @@ async function advance(left){
     if(run.roll.left>0&&passShop())return;
   }
   const bounced=run.bounce;run.bounce=false;
-  run.roll=null;run.target=null;
+  run.roll=null;run.target=null;run.rollV=null;
   if(bounced){save();showMap('ボスの間へは、ちょうどの目でしか入れない。越えた分だけ戻った…');await sleep(900)}
   landHere();
 }
@@ -2003,6 +2018,7 @@ function openNode(r,i){
   else if(n.t==='rest')showRest();
   else if(n.t==='shop')showShop();
   else if(n.t==='event')showEvent();
+  else if(n.t==='spring'){const h=Math.min(10,run.max-run.hp);run.hp+=h;SFX.play();finishNode(`泉の水を飲んだ。HP+${h}`)}
   else if(n.t==='coin'){const g=12+rnd(14);run.gold+=g;SFX.play();finishNode(`金貨を拾った。金貨+${g}`)}
   else if(n.t==='ahead'){n.done=true;run.pending=null;save();showMap('近道！ 3マス進む');setTimeout(()=>advance(3),500)}
   else if(n.t==='back'){
@@ -2147,7 +2163,10 @@ function nextLayer(){
 /* ===== 装備を手に入れる ===== */
 function rollEquip(rare,n){
   const have=Object.values(run.equip||{});
-  return shuffle(Object.keys(EQUIP).filter(k=>!!EQUIP[k].rare===!!rare&&!have.includes(k))).slice(0,n);
+  const pool=shuffle(Object.keys(EQUIP).filter(k=>!!EQUIP[k].rare===!!rare&&!have.includes(k)));
+  // 回復の手段が少ないキャラ（戦士・魔術師・狩人）には、回復の装備を半分の確率で1つ混ぜる
+  if(['warrior','mage','hunter'].includes(run.ch)&&Math.random()<.5){const i=pool.findIndex(k=>EQUIP[k].heal);if(i>0)pool.unshift(pool.splice(i,1)[0])}
+  return pool.slice(0,n);
 }
 function setEquip(id){
   const s=EQUIP[id].slot,old=run.equip[s];
@@ -2818,9 +2837,9 @@ function showTree(msg=''){
 /* ===== 深度（難易度）：踏破するたびに次の深度が解放される。効果は積み重なる ===== */
 const DEPTHS=[
   null,
-  '敵のHP+10%',
+  '敵のHP+10%（そのかわり、偶数・奇数の分かれ道がいつも出る）',
   '強敵のHP+15%・攻撃+2',
-  '休憩の回復が35%→25%',
+  '休憩の回復が35%→25%（そのかわり、1つ目の分かれ道も偶数・奇数になることがある）',
   'すべての敵の攻撃+1',
   'ボスのHP+15%・攻撃+2',
   '最大HP-8で始まる',
@@ -3222,6 +3241,7 @@ function startTurn(){
     if(skillOn('g1a'))addWard(1);
     if(skillOn('s1a'))summon(1);
     if(eq('woodshield'))gainBlock(5);
+    if(eq('lifeshield')){const h=Math.min(4,run.max-run.hp);if(h>0){run.hp+=h;fx('player',`生命の盾 HP+${h}`,'heal')}}
     if(eq('goddess'))gainBlock(15);
     if(eq('headband'))p.energy++;
     if(eq('greatsword')){B.e.hp=Math.max(0,B.e.hp-8);fx('enemy','大剣 -8','dmg')}
@@ -3426,7 +3446,7 @@ const GOLD={battle:[12,18],elite:[28,38],boss:[50,50]};
 async function win(){
   B.over=true;updateBattle();SFX.win();
   fx('enemy','撃破！','sp');
-  if(run.ch==='warrior'&&run.hp>0){const h=Math.min(5,run.max-run.hp);if(h>0){run.hp+=h;updateBattle();fx('player',`闘志 HP+${h}`,'heal')}}
+  {const WH={warrior:[6,'闘志'],mage:[4,'魔力の還流'],hunter:[4,'獲物の糧']}[run.ch];if(WH&&run.hp>0){const h=Math.min(WH[0],run.max-run.hp);if(h>0){run.hp+=h;updateBattle();fx('player',`${WH[1]} HP+${h}`,'heal')}}}
   await sleep(800);
   const kind=B.kind,[a,b]=GOLD[kind],g=Math.round((a+rnd(b-a+1))*(dOn(9)?.7:1)*(eq('merchant')?1.3:1))+(B.keyGold||0);
   if(kind==='elite')run.elites=(run.elites||0)+1;
@@ -3434,6 +3454,7 @@ async function win(){
   run.gold+=g;
   let hb='';if(skillOn('b2a')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+5);hb='・HP+5'}
   if(eq('leech')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+4);hb+='・吸命 HP+4'}
+  if(eq('amulet')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+4);hb+='・護符 HP+4'}
   if(skillOn('l5b')&&kind!=='boss'){run.hp=Math.min(run.max,run.hp+8);hb+='・不滅 HP+8'}
   const {row,idx}=run.pos;if(run.map[row][idx].t!=='guard')run.map[row][idx].done=true;
   B=null;
