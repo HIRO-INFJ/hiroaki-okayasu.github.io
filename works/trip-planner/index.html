@@ -495,6 +495,7 @@
 <script src="regions/fukuoka.js"></script>
 <script src="regions/okinawa.js"></script>
 <script src="regions/hokkaido.js"></script>
+<script src="regions/other.js"></script>
 <script src="regions/marks.js"></script>
 <script src="regions/tips.js"></script>
 <script src="i18n/en.js"></script>
@@ -505,7 +506,7 @@
   const byId = Object.fromEntries(SPOTS_ALL.map(s => [s.id, s]));
   const planById = Object.fromEntries(PLANS_ALL.map(p => [p.id, p]));
   // regions: each regions/<r>.js adds its spots, plans and texts; Tokyo also works without its file
-  const REGION_ORDER = ['tokyo', 'kyoto', 'osaka', 'fukuoka', 'okinawa', 'hokkaido'];
+  const REGION_ORDER = ['tokyo', 'kyoto', 'osaka', 'fukuoka', 'okinawa', 'hokkaido', 'other'];
   const REGIONS = window.REGIONS || {};
   if (!REGIONS.tokyo) REGIONS.tokyo = { id: 'tokyo', icon: '🗼', center: [35.69, 139.74], zoom: 12, car: false, name: { en: 'Tokyo', ja: '東京' } };
   const REGION_LIST = REGION_ORDER.filter(r => REGIONS[r]);
@@ -810,7 +811,7 @@
   const fits = (s, who) => !who || (s.who || []).includes(who);
   // with a travel style: its own plans first, then the themed days with the most places that suit it
   function autoOrder(who) {
-    const days = region === 'tokyo' ? AUTO_ORDER.map(id => planById[id]) : PLANS.filter(p => !p.group);
+    const days = region === 'tokyo' ? AUTO_ORDER.map(id => planById[id]) : PLANS.some(p => !p.group) ? PLANS.filter(p => !p.group) : PLANS.filter(p => p.group === 'daytrip');
     if (!who) return [...days, ...PLANS.filter(p => !days.includes(p) && (!p.group || p.group === 'story' || p.group === 'rain'))];
     const idx = p => { const i = days.indexOf(p); return i < 0 ? 99 : i; };
     const score = p => p.stops.filter(id => fits(byId[id], who)).length / p.stops.length;
@@ -1123,19 +1124,21 @@
     const all = SPOTS.filter(s => s.photo && sp(s.id).insider);
     if (!all.length) { el.innerHTML = ''; return; }
     // the cover story changes every day, so the page is different each time you come back
-    const pool = all.filter(s => !s.daytrip);
+    // in the "other places" tab everything is a day trip, so there the flag doesn't set them apart
+    const dt = s => s.daytrip && region !== 'other';
+    const pool = all.filter(s => !dt(s));
     const cover = pool[dayIndex() % pool.length];
     const used = new Set([cover.id]);
     const take = (list, n) => { const out = []; const start = dayIndex() % Math.max(1, list.length); for (let i = 0; i < list.length && out.length < n; i++) { const s = list[(start + i) % list.length]; if (!used.has(s.id)) { used.add(s.id); out.push(s); } } return out; };
-    const famous = take(all.filter(s => !s.local && !s.daytrip), 5);
-    const locals = take(all.filter(s => s.local && !s.daytrip), 6);
+    const famous = take(all.filter(s => !s.local && !dt(s)), 5);
+    const locals = take(all.filter(s => s.local && !dt(s)), 6);
     const secs = [
       ['famous', famous, 'readFamous', 'readFamousSub'],
       ['local', locals, 'readLocal', 'readLocalSub'],
       ['exp', take(all.filter(s => s.cats.includes('experience')), 3), 'readExp', 'readExpSub'],
       ['heritage', take(all.filter(s => s.heritage), 3), 'readHeritage', 'readHeritageSub'],
       ['onsen', take(all.filter(s => s.onsen), 3), 'readOnsen', 'readOnsenSub'],
-      ['daytrip', take(all.filter(s => s.daytrip), 6), 'readDaytrip', 'readDaytripSub'],
+      ['daytrip', take(all.filter(dt), 6), 'readDaytrip', 'readDaytripSub'],
     ].filter(x => x[1].length);
     const shops = [];
     for (const s of SPOTS) (s.shops || []).forEach((h, i) => shops.push({ s, h, i }));
@@ -1177,7 +1180,7 @@
     const box = document.getElementById('jpmap');
     if (!box) return;
     const xy = c => [((c[1] - 122.6) * 8.4746).toFixed(1), ((45.8 - c[0]) * 10.3455).toFixed(1)];
-    const dots = [...REGION_LIST.filter(r => r !== region), region].map(r => {
+    const dots = [...REGION_LIST.filter(r => r !== region && r !== 'other'), region].filter(r => r !== 'other').map(r => {
       const [x, y] = xy(REGIONS[r].center), on = r === region;
       return `<g class="jp-dot${on ? ' on' : ''}" data-region="${r}"><title>${esc(rname(r))}</title><circle cx="${x}" cy="${y}" r="${on ? 6 : 4}"/>${on ? `<text x="${x}" y="${+y + 20}" text-anchor="middle">${esc(rname(r))}</text>` : ''}</g>`;
     }).join('');
