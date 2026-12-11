@@ -121,6 +121,7 @@ window.I18N.en = {
     bk_teamlab: "Tickets are for a time slot. Buy online before you go; weekends and holidays fill up.",
     bk_shibuyasky: "Tickets are for a time slot. Sunset slots sell out first — book a few days ahead.",
     bk_kimono: "Reserve a rental shop a few days ahead, especially on weekends and in cherry-blossom season.",
+    bkDefault: "Book ahead on the official site once you know your date — check times and prices there.",
     bk_ryogoku: "Sumo tournaments at the Kokugikan are held only in January, May and September. Check the dates and buy tickets in advance.",
     fArea: "Area", fTime: "Time needed", fBest: "Best time", fCost: "Cost", fHours: "Hours",
     hHistory: "History", hMiss: "Don't miss", hTip: "Local tip",

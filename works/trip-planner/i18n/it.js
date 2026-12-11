@@ -121,6 +121,7 @@ window.I18N.it = {
     bk_teamlab: "Biglietti a fascia oraria. Comprali online prima di andare; weekend e festivi si riempiono.",
     bk_shibuyasky: "Biglietti a fascia oraria. Le fasce del tramonto finiscono per prime: prenota qualche giorno prima.",
     bk_kimono: "Prenota un negozio di noleggio qualche giorno prima, soprattutto nel weekend e nella stagione dei ciliegi.",
+    bkDefault: "Prenota sul sito ufficiale appena sai la data: lì trovi orari e prezzi.",
     bk_ryogoku: "I tornei di sumo al Kokugikan si tengono solo a gennaio, maggio e settembre. Controlla le date e compra i biglietti in anticipo.",
     fArea: "Zona", fTime: "Tempo necessario", fBest: "Momento migliore", fCost: "Costo", fHours: "Orari",
     hHistory: "Storia", hMiss: "Da non perdere", hTip: "Consiglio locale",

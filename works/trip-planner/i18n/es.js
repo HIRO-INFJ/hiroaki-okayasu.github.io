@@ -121,6 +121,7 @@ window.I18N.es = {
     bk_teamlab: "Entradas por franja horaria. Cómpralas en línea antes de ir; fines de semana y festivos se llenan.",
     bk_shibuyasky: "Entradas por franja horaria. Las del atardecer se agotan primero: reserva unos días antes.",
     bk_kimono: "Reserva una tienda de alquiler unos días antes, sobre todo en fin de semana y en temporada de cerezos.",
+    bkDefault: "Reserva en la web oficial en cuanto sepas la fecha; allí verás horarios y precios.",
     bk_ryogoku: "Los torneos de sumo del Kokugikan son solo en enero, mayo y septiembre. Consulta las fechas y compra las entradas con antelación.",
     fArea: "Zona", fTime: "Tiempo necesario", fBest: "Mejor momento", fCost: "Precio", fHours: "Horario",
     hHistory: "Historia", hMiss: "No te pierdas", hTip: "Consejo local",

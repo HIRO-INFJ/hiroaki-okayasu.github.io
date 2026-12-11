@@ -324,6 +324,8 @@
 <script src="regions/tokyo.js"></script>
 <script src="regions/tokyo-daytrip1.js"></script>
 <script src="regions/tokyo-daytrip2.js"></script>
+<script src="regions/tokyo-exp1.js"></script>
+<script src="regions/tokyo-exp2.js"></script>
 <script src="regions/kyoto.js"></script>
 <script src="regions/osaka.js"></script>
 <script src="regions/fukuoka.js"></script>
@@ -372,6 +374,12 @@
   const GT = () => window.GUIDE_TEXT[lang] || window.GUIDE_TEXT.en;
   // guide text by section and id, falling back to English
   const gx = (sec, id) => { const v = (GT()[sec] || {})[id]; return v != null ? v : window.GUIDE_TEXT.en[sec][id]; };
+  // booking note: the Tokyo base spots have their own text; region spots use bookNote from their region text, else a general line
+  function bkNote(id) {
+    const k = 'bk_' + id, v = t(k);
+    if (v !== k) return v;
+    return (sp(id) || {}).bookNote || t('bkDefault');
+  }
   function t(key, vars) {
     let s = (L10N().ui || {})[key];
     if (s == null) s = (GT().ui || {})[key];
@@ -1042,7 +1050,7 @@
         const on = state.done.includes(id), s = byId[id];
         return `<label class="${on ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${on ? 'checked' : ''}>
           <span><span class="pt"><b>${esc(sp(id).name)}</b> · ${t('day', { n: di + 1 })}${dateOf(di) ? ' (' + dayLabel(dateOf(di)) + ')' : ''}</span>
-          <div class="pn">${esc(t('bk_' + id))}${s.bookUrl ? ` <a href="${s.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div></span></label>`;
+          <div class="pn">${esc(bkNote(id))}${s.bookUrl ? ` <a href="${s.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div></span></label>`;
       }).join('')}</div>` : `<p style="font-size:12px;color:var(--sub);margin:0">${t('prepNone')}</p>`}
 </div>`;
   }
@@ -1094,7 +1102,7 @@
       const s = byId[x.id];
       ev.push(['BEGIN:VEVENT', `UID:${x.id}-${di}-${state.date}@tokyo-trip`, `DTSTAMP:${stamp}`,
         `DTSTART:${utc(di, x.arrive)}`, `DTEND:${utc(di, x.leave)}`, `SUMMARY:${txt(mainIcon(s) + ' ' + sp(x.id).name)}`,
-        `LOCATION:${txt(s.ja)}`, `DESCRIPTION:${txt((s.book ? '🎫 ' + t('bk_' + x.id) + '\n' : '') + gmap(s))}`, 'END:VEVENT'].join('\r\n'));
+        `LOCATION:${txt(s.ja)}`, `DESCRIPTION:${txt((s.book ? '🎫 ' + bkNote(x.id) + '\n' : '') + gmap(s))}`, 'END:VEVENT'].join('\r\n'));
     }));
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tokyo-trip//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
   }
@@ -1124,7 +1132,7 @@
           <div class="fact"><b>${t('fCost')}</b>${esc(costTxt(s.cost))}</div>
           ${s.rain || s.early || s.late || (s.who || []).length ? `<div class="fact" style="grid-column:1/-1"><b>${t('fGoodFor')}</b>${['rain', 'early', 'late'].filter(k => s[k]).map(k => SCENE_ICON[k] + ' ' + esc(t('scene_' + k))).concat((s.who || []).map(k => WHO_ICON[k] + ' ' + esc(t('who_' + k)))).join(' · ')}</div>` : ''}
           <div class="fact" style="grid-column:1/-1"><b>${t('fHours')}</b>${esc(s.hours)}</div>
-          ${base.book ? `<div class="fact bk" style="grid-column:1/-1"><b>🎫 ${t(base.book === 'season' ? 'bookSeason' : base.book === 'must' ? 'bookMust' : 'bookRec')}</b>${esc(t('bk_' + id))}${base.bookUrl ? ` <a href="${base.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div>` : ''}
+          ${base.book ? `<div class="fact bk" style="grid-column:1/-1"><b>🎫 ${t(base.book === 'season' ? 'bookSeason' : base.book === 'must' ? 'bookMust' : 'bookRec')}</b>${esc(bkNote(id))}${base.bookUrl ? ` <a href="${base.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div>` : ''}
         </div>
         <h3>📜 ${t('hHistory')}</h3><p>${esc(s.history)}</p>
         ${s.insider ? `<h3>🔍 ${t('hInsider')}</h3><div class="insider">${esc(s.insider)}</div>` : ''}

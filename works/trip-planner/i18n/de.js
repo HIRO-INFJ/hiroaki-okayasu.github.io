@@ -121,6 +121,7 @@ window.I18N.de = {
     bk_teamlab: "Tickets gelten für ein Zeitfenster. Vorher online kaufen; Wochenenden und Feiertage sind schnell voll.",
     bk_shibuyasky: "Tickets gelten für ein Zeitfenster. Sonnenuntergangszeiten sind zuerst weg — ein paar Tage vorher buchen.",
     bk_kimono: "Einen Verleih ein paar Tage vorher reservieren, besonders am Wochenende und zur Kirschblüte.",
+    bkDefault: "Bucht auf der offiziellen Website, sobald das Datum feststeht – Zeiten und Preise stehen dort.",
     bk_ryogoku: "Sumo-Turniere im Kokugikan gibt es nur im Januar, Mai und September. Termine prüfen und Tickets vorab kaufen.",
     fArea: "Viertel", fTime: "Zeitbedarf", fBest: "Beste Zeit", fCost: "Kosten", fHours: "Öffnungszeiten",
     hHistory: "Geschichte", hMiss: "Nicht verpassen", hTip: "Tipp von Einheimischen",

@@ -121,6 +121,7 @@ window.I18N.fr = {
     bk_teamlab: "Billets par créneau horaire. Achetez-les en ligne avant d'y aller ; week-ends et jours fériés se remplissent.",
     bk_shibuyasky: "Billets par créneau horaire. Les créneaux du coucher de soleil partent en premier — réservez quelques jours avant.",
     bk_kimono: "Réservez une boutique de location quelques jours avant, surtout le week-end et pendant les cerisiers en fleurs.",
+    bkDefault: "Réservez sur le site officiel dès que votre date est fixée — vérifiez-y horaires et prix.",
     bk_ryogoku: "Les tournois de sumo au Kokugikan ont lieu seulement en janvier, mai et septembre. Vérifiez les dates et achetez les billets à l'avance.",
     fArea: "Quartier", fTime: "Durée", fBest: "Meilleur moment", fCost: "Prix", fHours: "Horaires",
     hHistory: "Histoire", hMiss: "À ne pas manquer", hTip: "Conseil local",
