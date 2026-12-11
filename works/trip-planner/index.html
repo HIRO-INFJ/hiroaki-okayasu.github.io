@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokyo Trip Planner — pick, plan, go</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #faf7f2; --panel: #ffffff; --ink: #1f2430; --sub: #6b7180; --line: #e8e2d8;
+    --red: #d94f30; --red-soft: #fbe9e4; --indigo: #2b3a67; --chip: #f1ece3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; color: var(--ink); background: var(--bg); }
+  button { font: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: 440px 1fr; height: 100vh; }
+  .side { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+  header { padding: 16px 18px 10px; }
+  header h1 { margin: 0; font-size: 21px; letter-spacing: .2px; }
+  header h1 span { color: var(--red); }
+  header p { margin: 4px 0 0; color: var(--sub); font-size: 13px; }
+  .tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .tab { flex: 1; border: 0; background: none; padding: 10px 4px; font-weight: 600; color: var(--sub); border-bottom: 3px solid transparent; }
+  .tab.on { color: var(--ink); border-color: var(--red); }
+  .tab .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 20px; }
+  .pane { flex: 1; overflow-y: auto; padding: 14px 16px 40px; display: none; }
+  .pane.on { display: block; }
+  #map { height: 100vh; }
+
+  .search { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: var(--bg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .chip { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 5px 11px; font-size: 13px; }
+  .chip.on { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .scene { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+  .scene.on { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+  .badge-rain { font-size: 11px; background: #e6f0fb; color: #2b6cb0; border-radius: 6px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+  .group-h { margin: 18px 2px 8px; font-size: 15px; }
+  .group-h small { display: block; font-weight: 400; color: var(--sub); font-size: 12px; margin-top: 2px; }
+  .count { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
+
+  .card { display: flex; gap: 12px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #fff; cursor: pointer; transition: border-color .15s; }
+  .card:hover { border-color: #cfc6b8; }
+  .card.sel { border-color: var(--red); background: var(--red-soft); }
+  .card .ic { font-size: 24px; width: 32px; text-align: center; }
+  .card .ph { position: relative; width: 72px; height: 72px; flex: none; border-radius: 10px; overflow: hidden; background: var(--chip); }
+  .card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .ph span { position: absolute; left: 3px; bottom: 3px; font-size: 14px; background: rgba(255,255,255,.92); border-radius: 6px; padding: 0 3px; line-height: 1.4; }
+  .hero { position: relative; height: 230px; background: var(--chip); }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .credit { font-size: 11px; color: var(--sub); padding: 4px 20px 0; }
+  .credit a { color: var(--sub); }
+  .strip { display: flex; gap: 4px; margin: -12px -12px 10px; height: 74px; border-radius: 14px 14px 0 0; overflow: hidden; }
+  .strip img { flex: 1; width: 0; min-width: 0; height: 100%; object-fit: cover; cursor: pointer; }
+  .card .body { flex: 1; min-width: 0; }
+  .card .t { font-weight: 650; font-size: 15px; }
+  .card .ja { color: var(--sub); font-size: 12px; }
+  .card .meta { color: var(--sub); font-size: 12px; margin-top: 3px; }
+  .add { border: 1.5px solid var(--red); color: var(--red); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 650; font-size: 13px; white-space: nowrap; }
+  .card.sel .add, .add.on { background: var(--red); color: #fff; }
+
+  .box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row label { font-size: 14px; font-weight: 600; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 650; background: var(--red); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+  .empty { text-align: center; color: var(--sub); padding: 30px 10px; line-height: 1.7; }
+
+  .day { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; background: #fff; }
+  .day-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; color: #fff; }
+  .day-h b { font-size: 16px; }
+  .day-h .sum { font-size: 12px; opacity: .9; flex: 1; }
+  .day-h a { color: #fff; font-size: 12px; text-decoration: underline; }
+  .stop { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; padding: 9px 12px; align-items: start; }
+  .stop .tm { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .stop .n { font-weight: 650; cursor: pointer; }
+  .stop .n:hover { text-decoration: underline; }
+  .stop .d { font-size: 12px; color: var(--sub); }
+  .stop .warn { font-size: 12px; color: #b45309; }
+  .tools { display: flex; gap: 2px; }
+  .tools button, .tools select { border: 1px solid var(--line); background: #fff; border-radius: 6px; font-size: 12px; padding: 3px 6px; }
+  .move { font-size: 12px; color: var(--sub); padding: 2px 12px 2px 72px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dir { font-size: 12px; font-weight: 650; color: #1a73e8; text-decoration: none; border: 1px solid #c6dafc; background: #f1f6ff; border-radius: 999px; padding: 3px 10px; }
+  .dir:hover { background: #e3edff; }
+  .move::before { content: "↓ "; }
+  .move.free { color: #7c5a12; }
+  .move.free::before { content: ""; }
+  .day-f { padding: 8px 12px; font-size: 12px; color: var(--sub); border-top: 1px dashed var(--line); }
+  .day-f.packed { color: #b45309; }
+  .day-f .tot { display: block; margin-top: 2px; }
+  .day-h { flex-wrap: wrap; row-gap: 4px; }
+  .day-h .sum { min-width: 140px; }
+  .day-h .dmv { background: rgba(255,255,255,.22); border: 0; color: #fff; border-radius: 6px; font-size: 12px; padding: 2px 7px; cursor: pointer; }
+  .day-h .dmv:disabled { opacity: .35; cursor: default; }
+  .move.air { color: #1d4ed8; }
+  .stop .n .star { color: #d97706; }
+  .tools button.must.on { background: #fef3c7; border-color: #f59e0b; }
+  .bk { font-size: 12px; color: #9a3412; }
+  .bk a { color: inherit; }
+  .prep { display: grid; gap: 8px; }
+  .prep label { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; font-size: 13px; cursor: pointer; }
+  .prep label.done .pt { text-decoration: line-through; color: var(--sub); }
+  .prep .pn { font-size: 12px; color: var(--sub); }
+  .prep .pn a { color: var(--accent, #c2410c); }
+  .tripbar { display: flex; gap: 6px; align-items: center; margin: 0 0 10px; flex-wrap: wrap; }
+  .tripbar .sw { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .tripbar .sw button { border: 0; background: #fff; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .tripbar .sw button.on { background: #1f2937; color: #fff; }
+  .tripbar .sp { flex: 1; }
+  .places summary { cursor: pointer; font-size: 14px; }
+  .places summary span { font-size: 12px; color: var(--sub); margin-left: 4px; }
+  .places .row { margin-top: 8px; }
+  .places input[type=text] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+  .tl { display: flex; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 12px; }
+  .tl-axis { flex: 0 0 40px; position: relative; font-size: 11px; color: var(--sub); }
+  .tl-axis span { position: absolute; right: 6px; transform: translateY(-50%); }
+  .tl-col { flex: 1 0 140px; min-width: 140px; border-left: 1px solid var(--line); }
+  .tl-hd { height: 34px; display: flex; align-items: center; gap: 6px; color: #fff; font-size: 13px; font-weight: 700; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+  .tl-hd small { font-size: 12px; font-weight: 600; opacity: .9; overflow: hidden; text-overflow: ellipsis; }
+  .tl-col:last-child .tl-hd { border-top-right-radius: 11px; }
+  .tl-body { position: relative; background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 44px); }
+  .tl-b { position: absolute; left: 4px; right: 4px; border-radius: 6px; padding: 2px 5px; font-size: 11px; line-height: 1.25; overflow: hidden; color: #fff; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .tl-b b { display: block; font-variant-numeric: tabular-nums; }
+  .tl-mv { position: absolute; left: 10px; font-size: 10px; color: var(--sub); white-space: nowrap; }
+
+  .tips h3 { margin: 18px 0 6px; font-size: 16px; }
+  .tips ul { margin: 0; padding-left: 18px; line-height: 1.65; font-size: 14px; }
+  .tips table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .tips td { border-bottom: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+  .tips td:nth-child(2) { color: var(--sub); }
+
+  /* detail sheet */
+  .segs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 650; }
+  .seg.on { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .intro { font-size: 14px; line-height: 1.6; color: var(--ink); margin: 0 2px 12px; }
+  .food { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #fff; cursor: pointer; }
+  .food:hover { border-color: #cfc6b8; }
+  .food img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; flex: none; background: var(--chip); }
+  .food .t { font-weight: 700; font-size: 15px; }
+  .food .ja { font-size: 12px; color: var(--sub); }
+  .food .s { font-size: 13px; line-height: 1.45; margin-top: 3px; }
+  .flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .flag { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: var(--chip); color: var(--sub); }
+  .flag.y { background: #fdecea; color: #9b2c2c; }
+  .flag.m { background: #fff7e6; color: #92400e; }
+  .flag.veg { background: #e9f7ef; color: #276749; }
+  .dietbox { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .dietbox h4 { margin: 0; font-size: 16px; }
+  .dietbox .s { color: var(--sub); font-size: 13px; margin: 2px 0 8px; }
+  .dietbox dl { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; }
+  .dietbox dt { font-weight: 700; margin-top: 6px; color: var(--indigo); }
+  .dietbox dd { margin: 0; }
+  .allergens { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .allergens label { border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 13px; background: #fff; cursor: pointer; }
+  .allergens input { margin-right: 4px; }
+  .era { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .era .w { font-weight: 800; color: var(--red); font-size: 13px; }
+  .era b { display: block; font-size: 15px; }
+  .era p { margin: 4px 0 6px; font-size: 13.5px; line-height: 1.6; }
+  .linkchips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .linkchips span { font-size: 12px; background: var(--chip); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  .linkchips span:hover { background: #e7dfd2; }
+  table.kanji { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.kanji td { border-bottom: 1px solid var(--line); padding: 7px 4px; vertical-align: top; }
+  table.kanji td:first-child { font-size: 22px; font-weight: 700; white-space: nowrap; }
+  .manner { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; line-height: 1.55; }
+  .manner span { font-size: 20px; }
+  .storybox { background: #f5f3ee; border-left: 4px solid var(--indigo); border-radius: 8px; padding: 10px 12px; font-size: 14.5px; line-height: 1.65; }
+  .card-full { position: fixed; inset: 0; background: #fff; z-index: 3000; display: none; flex-direction: column; padding: 24px 22px; overflow-y: auto; }
+  .card-full.on { display: flex; }
+  .card-full .jp { font-size: 26px; line-height: 1.6; font-weight: 700; color: #111; margin: 10px 0 20px; }
+  .card-full .mean { font-size: 14px; color: var(--sub); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 12px; }
+  .card-full .mean b { display: block; color: var(--ink); margin-bottom: 4px; }
+  .card-full .x { align-self: flex-end; }
+  .scenes-label { font-size: 12px; color: var(--sub); margin: 10px 2px -4px; font-weight: 600; }
+  .overlay { position: fixed; inset: 0; background: rgba(20,22,30,.45); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+  .overlay.on { display: flex; }
+  .sheet { background: #fff; border-radius: 18px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .sheet .close { z-index: 2; }
+  .sheet-h { padding: 18px 20px 14px; background: var(--indigo); color: #fff; position: relative; }
+  .sheet-h .cats { font-size: 13px; opacity: .85; padding-right: 40px; }
+  .sheet-h h2 { margin: 6px 0 2px; font-size: 22px; }
+  .sheet-h .ja { font-size: 20px; opacity: .95; }
+  .close { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.15); color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; }
+  .sheet-b { padding: 16px 20px 20px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .fact { background: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .fact b { display: block; font-size: 11px; color: var(--sub); text-transform: uppercase; letter-spacing: .5px; }
+  .sheet-b h3 { font-size: 15px; margin: 14px 0 6px; color: var(--indigo); }
+  .sheet-b p, .sheet-b li { font-size: 15px; line-height: 1.65; }
+  .sheet-b ul { padding-left: 18px; margin: 0; }
+  .tipbox { background: #fff8e6; border-left: 4px solid #e0a100; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .sheet-actions a { text-decoration: none; display: inline-flex; align-items: center; }
+
+  /* map pins */
+  .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; border: 2px solid #9aa0ab; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .pin span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
+  .pin.sel { border-color: var(--red); border-width: 3px; }
+  .pin.num span { color: #fff; font-weight: 800; font-size: 13px; font-family: -apple-system, sans-serif; }
+  .leaflet-tooltip { font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 3000; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+
+  .closed { font-size: 12px; color: #c53030; font-weight: 600; }
+  .closed.soft { color: #b45309; font-weight: 500; }
+  .fixbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff5f5; border: 1px solid #fed7d7; color: #9b2c2c; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+  input[type=date] { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .auto { background: linear-gradient(135deg, #fff4ef, #f3f0ff); border-color: #f0d9cf; }
+  .auto h3 { margin: 0 0 4px; font-size: 16px; }
+  .auto p { margin: 0 0 10px; font-size: 13px; color: var(--sub); }
+  .welcome { background: var(--indigo); color: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .welcome h3 { margin: 0 0 8px; font-size: 17px; }
+  .welcome ol { margin: 0 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  .welcome .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .mapbtn { display: none; }
+
+  @media (max-width: 820px) {
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40vh 1fr; height: 100dvh; position: relative; }
+    .app.small { grid-template-rows: 18vh 1fr; }
+    #map { height: 40vh; order: -1; }
+    .app.small #map { height: 18vh; }
+    .mapbtn { display: block; position: absolute; top: 8px; right: 8px; z-index: 1000; border: 0; border-radius: 8px; background: rgba(255,255,255,.95); box-shadow: 0 1px 4px rgba(0,0,0,.3); padding: 6px 10px; font-size: 13px; font-weight: 600; }
+    .side { border-right: 0; border-top: 1px solid var(--line); }
+    header { padding: 10px 14px 6px; }
+    header h1 { font-size: 18px; }
+    header p { display: none; }
+    /* bigger touch targets on phones */
+    .stop { grid-template-columns: 52px 1fr; }
+    .stop .tools { grid-column: 2; gap: 6px; }
+    .tools button, .tools select { font-size: 14px; padding: 6px 10px; min-height: 34px; }
+    .move { padding-left: 64px; }
+    .dir { padding: 6px 12px; font-size: 13px; }
+  }
+
+  header .top { display: flex; align-items: center; gap: 8px; }
+  .regions { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+  .regions button { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .regions button.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  .insider { background: #eef6ff; border-left: 4px solid #2b6cb0; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.65; }
+  .shop { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .shop:last-child { border-bottom: 0; }
+  .shop .si { font-size: 22px; text-align: center; }
+  .shop .t { font-weight: 700; }
+  .shop .t small { font-weight: 500; color: var(--sub); margin-left: 4px; }
+  .shop .ja { font-size: 12px; color: var(--sub); }
+  .shop p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
+  .shop .links { display: flex; gap: 12px; font-size: 13px; }
+  .card .ins { font-size: 12px; color: #1e4f8a; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .badge-local { display: inline-block; margin-left: 6px; font-size: 11px; background: #f3e8ff; color: #6b21a8; border-radius: 999px; padding: 1px 7px; }
+  .food .fi { width: 64px; height: 64px; border-radius: 10px; background: #fff3e6; display: grid; place-items: center; font-size: 30px; flex: 0 0 64px; }
+  header .top h1 { flex: 1; }
+  .lang { font-size: 13px; padding: 5px 6px; }
+  .tab { font-size: 13px; padding-left: 2px; padding-right: 2px; }
+  .plan { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .plan-h { display: flex; gap: 10px; align-items: flex-start; }
+  .plan-h .pi { font-size: 28px; line-height: 1; }
+  .plan-h .pt { font-weight: 700; font-size: 16px; }
+  .plan-h .pm { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .plan p { margin: 8px 0; font-size: 14px; line-height: 1.6; }
+  .plan ol { margin: 0 0 10px; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+  .plan ol li { font-size: 12px; background: var(--chip); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  .plan ol li:hover { background: #e7dfd2; }
+  .plan .row .btn { flex: 1; }
+  .day-h select { font-size: 12px; padding: 2px 4px; border: 0; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header>
+      <div class="top">
+        <h1 id="title"></h1>
+        <select class="lang" id="lang" aria-label="Language">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+      <p id="subtitle"></p>
+      <div class="regions" id="regions"></div>
+    </header>
+    <nav class="tabs">
+      <button class="tab on" data-tab="explore"></button>
+      <button class="tab" data-tab="plans"></button>
+      <button class="tab" data-tab="guide"></button>
+      <button class="tab" data-tab="trip"></button>
+      <button class="tab" data-tab="tips"></button>
+    </nav>
+
+    <section class="pane on" id="pane-explore">
+      <div id="welcome"></div>
+      <input class="search" id="q" autocomplete="off">
+      <div class="scenes" id="scenes"></div>
+      <div class="scenes-label" id="whoLabel"></div>
+      <div class="scenes" id="whos"></div>
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+      <div id="list"></div>
+    </section>
+    <section class="pane" id="pane-plans"></section>
+    <section class="pane" id="pane-guide"></section>
+    <section class="pane" id="pane-trip"></section>
+    <section class="pane tips" id="pane-tips"></section>
+  </aside>
+  <div id="map"></div>
+  <button class="mapbtn" id="mapbtn"></button>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div class="card-full" id="cardfull"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="spots.js"></script>
+<script src="regions/tokyo.js"></script>
+<script src="regions/kyoto.js"></script>
+<script src="regions/osaka.js"></script>
+<script src="regions/fukuoka.js"></script>
+<script src="regions/okinawa.js"></script>
+<script src="regions/hokkaido.js"></script>
+<script src="regions/tips.js"></script>
+<script src="i18n/en.js"></script>
+<script src="guide.js"></script>
+<script>
+(() => {
+  const SPOTS_ALL = window.SPOTS, PLANS_ALL = window.PLANS, ICON = window.CAT_ICONS;
+  const byId = Object.fromEntries(SPOTS_ALL.map(s => [s.id, s]));
+  const planById = Object.fromEntries(PLANS_ALL.map(p => [p.id, p]));
+  // regions: each regions/<r>.js adds its spots, plans and texts; Tokyo also works without its file
+  const REGION_ORDER = ['tokyo', 'kyoto', 'osaka', 'fukuoka', 'okinawa', 'hokkaido'];
+  const REGIONS = window.REGIONS || {};
+  if (!REGIONS.tokyo) REGIONS.tokyo = { id: 'tokyo', icon: '🗼', center: [35.69, 139.74], zoom: 12, car: false, name: { en: 'Tokyo', ja: '東京' } };
+  const REGION_LIST = REGION_ORDER.filter(r => REGIONS[r]);
+  const RNAMES = {
+    fr: { tokyo: 'Tokyo', kyoto: 'Kyoto', osaka: 'Osaka', fukuoka: 'Fukuoka', okinawa: 'Okinawa', hokkaido: 'Hokkaidō' },
+    es: { tokyo: 'Tokio', kyoto: 'Kioto', osaka: 'Osaka', fukuoka: 'Fukuoka', okinawa: 'Okinawa', hokkaido: 'Hokkaido' },
+    de: { tokyo: 'Tokio', kyoto: 'Kyoto', osaka: 'Osaka', fukuoka: 'Fukuoka', okinawa: 'Okinawa', hokkaido: 'Hokkaido' },
+    it: { tokyo: 'Tokyo', kyoto: 'Kyoto', osaka: 'Osaka', fukuoka: 'Fukuoka', okinawa: 'Okinawa', hokkaido: 'Hokkaido' },
+    ko: { tokyo: '도쿄', kyoto: '교토', osaka: '오사카', fukuoka: '후쿠오카', okinawa: '오키나와', hokkaido: '홋카이도' }
+  };
+  const regionOf = s => s.region || 'tokyo';
+  let region = 'tokyo', SPOTS = [], PLANS = [];
+  function useRegion(r) {
+    region = REGIONS[r] ? r : 'tokyo';
+    SPOTS = SPOTS_ALL.filter(s => regionOf(s) === region);
+    PLANS = PLANS_ALL.filter(p => (p.region || 'tokyo') === region);
+  }
+  const RX = () => ((window.REGION_TEXT || {})[lang] || {});
+  const RXen = () => ((window.REGION_TEXT || {}).en || {});
+  const LANGS = ['en', 'fr', 'es', 'de', 'it', 'ja', 'ko'];
+  const DAY_COLORS = ['#d94f30', '#2b6cb0', '#2f855a', '#b7791f', '#805ad5', '#c2410c', '#0f766e'];
+  const SLOT = { morning: 0, any: 1, evening: 2, night: 3 };
+  const LKEY = 'tokyo-trip-lang', RKEY = 'trip-region';
+  const keyFor = r => r === 'tokyo' ? 'tokyo-trip-v1' : 'trip-v1-' + r;
+  let KEY = keyFor('tokyo');
+
+  // ---------- language ----------
+  let lang = 'en';
+  const L10N = () => window.I18N[lang] || window.I18N.en;
+  // UI text with {placeholders}; falls back to English
+  const GT = () => window.GUIDE_TEXT[lang] || window.GUIDE_TEXT.en;
+  // guide text by section and id, falling back to English
+  const gx = (sec, id) => { const v = (GT()[sec] || {})[id]; return v != null ? v : window.GUIDE_TEXT.en[sec][id]; };
+  function t(key, vars) {
+    let s = (L10N().ui || {})[key];
+    if (s == null) s = (GT().ui || {})[key];
+    if (s == null) s = window.I18N.en.ui[key];
+    if (s == null) s = window.GUIDE_TEXT.en.ui[key];
+    if (s == null) return key;
+    // {r} is the region name unless given
+    if (vars || s.includes('{r}')) s = s.replace(/\{(\w+)\}/g, (_, k) => vars && k in vars ? vars[k] : k === 'r' ? rname() : '');
+    return s;
+  }
+  // a spot's text in the current language (falls back to English in spots.js)
+  function sp(id) {
+    const base = byId[id], tr = (L10N().spots || {})[id] || {}, rt = (RX().spots || {})[id] || {};
+    return { ...base, ...tr, ...rt, area: (L10N().areas || {})[base.area] || (RX().areas || {})[base.area] || base.area };
+  }
+  const rname = (r = region) => lang === 'ja' ? REGIONS[r].name.ja : (RNAMES[lang] || {})[r] || REGIONS[r].name.en;
+  const catLabel = c => (L10N().cats || {})[c] || window.I18N.en.cats[c];
+  const timeLabel = k => (L10N().time || {})[k] || window.I18N.en.time[k];
+  const planText = id => (L10N().plans || {})[id] || (GT().plans || {})[id] || (RX().plans || {})[id] || (RXen().plans || {})[id] || window.I18N.en.plans[id];
+  // under the name, show Japanese — or English when the page itself is Japanese
+  const subName = id => lang === 'ja' ? byId[id].name : byId[id].ja;
+
+  const addScript = src => new Promise((ok, ng) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = ng;
+    document.head.appendChild(s);
+  });
+  function loadLang(l) {
+    const main = window.I18N[l] ? Promise.resolve() : addScript(`i18n/${l}.js`);
+    // the guide text is optional: missing parts fall back to English
+    const guide = (l === 'en' || window.GUIDE_TEXT[l]) ? Promise.resolve() : addScript(`i18n/guide/${l}.js`).catch(() => {});
+    return Promise.all([main, guide]);
+  }
+  function pickLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (LANGS.includes(q)) return q;
+    const saved = localStorage.getItem(LKEY);
+    if (LANGS.includes(saved)) return saved;
+    const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    return LANGS.includes(nav) ? nav : 'en';
+  }
+
+  // ---------- state ----------
+  let state = { picked: [], days: 3, plan: null, starts: [], date: '', who: '', must: [], done: [], arr: '', dep: '', view: 'list' };
+  let filter = { cat: null, scene: null, who: null, q: '' };
+  let tab = 'explore';
+  const FRESH = JSON.stringify(state);
+  // each region keeps its own trip
+  function loadState() {
+    state = JSON.parse(FRESH);
+    try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+    delete state.start;
+    const ok = id => byId[id] && regionOf(byId[id]) === region;
+    state.picked = state.picked.filter(ok);
+    if (state.plan) state.plan = state.plan.map(d => d.filter(ok));
+    if (!Array.isArray(state.starts)) state.starts = [];
+    for (const k of ['must', 'done']) if (!Array.isArray(state[k])) state[k] = [];
+  }
+  {
+    const hr = (location.hash.match(/[#&]r=(\w+)/) || [])[1], qr = new URLSearchParams(location.search).get('r');
+    useRegion(hr || qr || localStorage.getItem(RKEY) || 'tokyo');
+    KEY = keyFor(region);
+  }
+  loadState();
+  loadFromHash();
+
+  // undo: every save remembers the trip as it was before (this visit only)
+  const undoStack = [];
+  let lastSaved = JSON.stringify(state);
+
+  function save(isUndo) {
+    const now = JSON.stringify(state);
+    if (!isUndo && now !== lastSaved) { undoStack.push(lastSaved); if (undoStack.length > 30) undoStack.shift(); }
+    lastSaved = now;
+    localStorage.setItem(KEY, now);
+    document.getElementById('badge').textContent = state.picked.length;
+  }
+  const startOf = di => (state.starts[di] || 9);
+
+  // share link: #trip=a.b~c.d  (optional @start per day: a.b@10~c)
+  function loadFromHash() {
+    const m = location.hash.match(/^#trip=([^&]+)(?:&date=(\d{4}-\d{2}-\d{2}))?(?:&r=\w+)?$/);
+    if (!m) return;
+    if (m[2]) state.date = m[2];
+    const parts = decodeURIComponent(m[1]).split('~');
+    const days = [], starts = [];
+    parts.forEach(p => { const [ids, st] = p.split('@'); days.push(ids.split('.').filter(id => byId[id])); starts.push(+st || 9); });
+    if (!days.length) return;
+    Object.assign(state, { plan: days, starts, days: days.length, picked: [...new Set(days.flat())] });
+    tab = 'trip';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  // ---------- geometry ----------
+  function km(a, b) {
+    const R = 6371, toR = x => x * Math.PI / 180;
+    const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // rough door-to-door time in Tokyo
+  function travel(a, b) {
+    const d = km(a, b);
+    if (d < 0.05) return { min: 0, mode: '' };
+    const r5 = m => Math.round(m / 5) * 5;
+    if (REGIONS[region].car) return d < 0.8 ? { min: Math.max(5, r5(d * 14)), mode: 'walk' } : { min: r5(10 + d * 1.6), mode: 'car' };
+    if (d < 1.3) return { min: Math.max(5, Math.round(d * 14 / 5) * 5), mode: 'walk' };
+    // long trips between cities (Hokkaido): limited express / Shinkansen pace
+    if (d > 40) return { min: r5(30 + d * 0.9), mode: 'train' };
+    return { min: Math.round((12 + d * 2.6) / 5) * 5, mode: 'train' };
+  }
+  const centroid = ids => ({
+    lat: ids.reduce((s, id) => s + byId[id].lat, 0) / ids.length,
+    lng: ids.reduce((s, id) => s + byId[id].lng, 0) / ids.length
+  });
+  const load = ids => ids.reduce((s, id) => s + byId[id].dur + 30, 0);
+
+  // ---------- planning ----------
+  function cluster(ids, k) {
+    k = Math.min(k, ids.length);
+    if (k <= 0) return [];
+    const seeds = [ids.reduce((a, b) => byId[a].lng < byId[b].lng ? a : b)];
+    while (seeds.length < k) {
+      let best = null, bestD = -1;
+      for (const id of ids) {
+        if (seeds.includes(id)) continue;
+        const d = Math.min(...seeds.map(s => km(byId[s], byId[id])));
+        if (d > bestD) { bestD = d; best = id; }
+      }
+      seeds.push(best);
+    }
+    let centers = seeds.map(id => ({ lat: byId[id].lat, lng: byId[id].lng }));
+    let groups = [];
+    for (let it = 0; it < 20; it++) {
+      groups = centers.map(() => []);
+      for (const id of ids) {
+        let bi = 0, bd = Infinity;
+        centers.forEach((c, i) => { const d = km(c, byId[id]); if (d < bd) { bd = d; bi = i; } });
+        groups[bi].push(id);
+      }
+      groups.forEach(g => { if (!g.length) {
+        const big = groups.reduce((a, b) => a.length > b.length ? a : b);
+        const c = centroid(big);
+        const far = big.reduce((a, b) => km(c, byId[a]) > km(c, byId[b]) ? a : b);
+        big.splice(big.indexOf(far), 1); g.push(far);
+      }});
+      centers = groups.map(centroid);
+    }
+    const target = load(ids) / k;
+    for (let it = 0; it < 60; it++) {
+      const loads = groups.map(load);
+      const hi = loads.indexOf(Math.max(...loads)), lo = loads.indexOf(Math.min(...loads));
+      if (loads[hi] <= target * 1.3 || groups[hi].length <= 1) break;
+      const cLo = centroid(groups[lo].length ? groups[lo] : groups[hi]);
+      const mv = groups[hi].reduce((a, b) => km(cLo, byId[a]) < km(cLo, byId[b]) ? a : b);
+      const before = Math.max(loads[hi], loads[lo]);
+      const after = Math.max(loads[hi] - byId[mv].dur - 30, loads[lo] + byId[mv].dur + 30);
+      if (after >= before) break;
+      groups[hi].splice(groups[hi].indexOf(mv), 1); groups[lo].push(mv);
+    }
+    return groups.filter(g => g.length).map(orderDay);
+  }
+
+  // morning spots first, night spots last, nearest-neighbour inside each slot
+  function orderDay(ids) {
+    const out = [];
+    let cur = null;
+    for (const slot of [0, 1, 2, 3]) {
+      let rest = ids.filter(id => SLOT[byId[id].time] === slot);
+      while (rest.length) {
+        let nx = rest[0];
+        if (cur) nx = rest.reduce((a, b) => km(cur, byId[a]) < km(cur, byId[b]) ? a : b);
+        out.push(nx); cur = byId[nx]; rest = rest.filter(x => x !== nx);
+      }
+    }
+    return out;
+  }
+
+  function makePlan() {
+    state.plan = cluster(state.picked, state.days);
+    while (state.plan.length < state.days) state.plan.push([]);
+    state.starts = state.plan.map(() => 9);
+    avoidClosures();
+    save();
+  }
+
+  // ---------- dates & closed days ----------
+  function dateOf(di) {
+    if (!state.date) return null;
+    const [y, m, d] = state.date.split('-').map(Number);
+    return new Date(y, m - 1, d + di);
+  }
+  const md = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  // range "MM-DD/MM-DD", may wrap past New Year
+  const inRange = (d, r) => { const [a, b] = r.split('/'), x = md(d); return a <= b ? x >= a && x <= b : x >= a || x <= b; };
+  // 3 = closed that weekday, 2 = may be closed (New Year), 1 = many shops closed, 0 = fine
+  function closure(id, d) {
+    const s = byId[id];
+    if (!d) return 0;
+    // fixed closures such as renovations: "YYYY-MM-DD/YYYY-MM-DD"
+    const iso = `${d.getFullYear()}-${md(d)}`;
+    if ((s.shut || []).some(r => { const [a, b] = r.split('/'); return iso >= a && iso <= b; })) return 3;
+    if (typeof s.yearEnd === 'string' && inRange(d, s.yearEnd)) return 3;
+    if (s.closed && s.closed.includes(d.getDay()) && !(s.openDaily || []).some(r => inRange(d, r))) return 3;
+    if (s.yearEnd === true && inRange(d, '12-29/01-03')) return 2;
+    if (s.few && s.few.includes(d.getDay())) return 1;
+    if (s.museumClosed && s.museumClosed.includes(d.getDay())) return 1;
+    return 0;
+  }
+  const weekday = d => new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(d);
+  const dayLabel = d => new Intl.DateTimeFormat(lang, { weekday: 'short', month: 'numeric', day: 'numeric' }).format(d);
+  function closureText(id, d) {
+    const c = closure(id, d);
+    const s = byId[id];
+    const iso = `${d.getFullYear()}-${md(d)}`;
+    if (c === 3 && (s.shut || []).some(r => { const [a, b] = r.split('/'); return iso >= a && iso <= b; })) return t('closedWork');
+    if (c === 3 && typeof s.yearEnd === 'string' && inRange(d, s.yearEnd)) return t('closedNewYear');
+    if (c === 1 && s.museumClosed && s.museumClosed.includes(d.getDay())) return t('museumClosed', { d: weekday(d) });
+    return c === 3 ? t('closedOn', { d: weekday(d) }) : c === 2 ? t('yearEnd') : c === 1 ? t('fewOpen', { d: weekday(d) }) : '';
+  }
+  const dayCost = (day, di) => day.reduce((n, id) => n + [0, 1, 2, 10][closure(id, dateOf(di))], 0);
+  const hardCount = () => state.plan ? state.plan.reduce((n, day, di) => n + day.filter(id => closure(id, dateOf(di)) === 3).length, 0) : 0;
+
+  function permutations(a) {
+    if (a.length <= 1) return [a];
+    return a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  }
+  // with a date set: put the days in the order with the fewest closed places,
+  // then move any place still on its closed day to the nearest day it's open
+  function avoidClosures() {
+    if (!state.date || !state.plan) return;
+    const n = state.plan.length;
+    if (n <= 7) {
+      let best = null, bestCost = Infinity;
+      for (const order of permutations([...Array(n).keys()])) {
+        const cost = order.reduce((c, from, to) => c + dayCost(state.plan[from], to), 0);
+        if (cost < bestCost) { bestCost = cost; best = order; }
+      }
+      state.plan = best.map(i => state.plan[i]);
+      state.starts = best.map(i => state.starts[i] || 9);
+    }
+    state.plan.forEach((day, di) => {
+      for (const id of [...day]) {
+        if (closure(id, dateOf(di)) !== 3) continue;
+        let to = -1, bd = Infinity;
+        state.plan.forEach((d2, j) => {
+          if (j === di || closure(id, dateOf(j)) === 3) return;
+          const v = d2.length ? km(centroid(d2), byId[id]) : 50;
+          if (v < bd) { bd = v; to = j; }
+        });
+        if (to < 0) continue;
+        state.plan[di] = state.plan[di].filter(x => x !== id);
+        state.plan[to] = orderDay([...state.plan[to], id]);
+      }
+    });
+  }
+
+  // ---------- plan the whole trip for me ----------
+  // themed days with little overlap; thin days get filled with nearby places
+  const AUTO_ORDER = ['classic', 'shitamachi', 'food', 'temples', 'west', 'future', 'history'];
+  // places a travel style should skip: no bar alleys with kids, nothing pricey on a budget
+  const AVOID = { kids: s => s.cats.includes('night'), budget: s => s.cost === '¥¥¥' };
+  const fits = (s, who) => !who || (s.who || []).includes(who);
+  // with a travel style: its own plans first, then the themed days with the most places that suit it
+  function autoOrder(who) {
+    const days = region === 'tokyo' ? AUTO_ORDER.map(id => planById[id]) : PLANS.filter(p => !p.group);
+    if (!who) return [...days, ...PLANS.filter(p => !days.includes(p) && (!p.group || p.group === 'story' || p.group === 'rain'))];
+    const idx = p => { const i = days.indexOf(p); return i < 0 ? 99 : i; };
+    const score = p => p.stops.filter(id => fits(byId[id], who)).length / p.stops.length;
+    const own = PLANS.filter(p => p.group === 'who' && p.who === who);
+    const rest = PLANS.filter(p => !p.group || p.group === 'story')
+      .sort((a, b) => score(b) - score(a) || idx(a) - idx(b));
+    return [...own, ...rest];
+  }
+  function autoTrip(n) {
+    const who = state.who || '';
+    const skip = id => AVOID[who] && AVOID[who](byId[id]);
+    state.plan = []; state.starts = []; state.picked = [];
+    for (const p of autoOrder(who)) {
+      if (state.plan.length >= n) break;
+      // the style's own plans are kept whole; other days keep only the places that suit the style
+      const fresh = p.stops.filter(id => !state.picked.includes(id) && !skip(id) && (p.who === who || fits(byId[id], who)));
+      if (fresh.length < (who ? 2 : 1)) continue;
+      state.plan.push(fresh); state.starts.push(p.start); state.picked.push(...fresh);
+    }
+    // not enough days that suit the style: fill the rest with ordinary themed days
+    for (const p of autoOrder('')) {
+      if (state.plan.length >= n) break;
+      const fresh = p.stops.filter(id => !state.picked.includes(id) && !skip(id));
+      if (fresh.length < 2) continue;
+      state.plan.push(fresh); state.starts.push(p.start); state.picked.push(...fresh);
+    }
+    const endOf = di => { const sch = schedule(state.plan[di], state.starts[di]); return sch.length ? sch[sch.length - 1].leave : 0; };
+    state.plan.forEach((day, di) => {
+      // a short day: add the unused daytime places close to one of its stops (within ~2.5 km, so the day doesn't zig-zag)
+      while (endOf(di) < 16 * 60 && state.plan[di].length < 6) {
+        const near = s => Math.min(...state.plan[di].map(id => km(byId[id], s)));
+        const next = SPOTS.filter(s => !state.picked.includes(s.id) && s.time === 'any' && closure(s.id, dateOf(di)) < 2 && fits(s, who) && !skip(s.id))
+          .map(s => [near(s), s.id]).sort((a, b) => a[0] - b[0])[0];
+        if (!next || next[0] > 2.5) break;
+        state.plan[di] = orderDay([...state.plan[di], next[1]]); state.picked.push(next[1]);
+      }
+      // a day that ends early gets the evening outing closest to where it ends
+      if (endOf(di) > 17 * 60 || who === 'kids') return;   // no late nights with kids
+      const last = byId[state.plan[di][state.plan[di].length - 1]];
+      const eve = PLANS.filter(p => p.group === 'night' && p.stops.every(id => !state.picked.includes(id) && !skip(id)))
+        .map(p => [km(last, byId[p.stops[0]]), p]).sort((a, b) => a[0] - b[0])[0];
+      if (eve && eve[0] < 5) { state.plan[di].push(...eve[1].stops); state.picked.push(...eve[1].stops); }
+    });
+    // must-go places survive: each goes to the day whose places are closest
+    for (const id of state.must) {
+      if (state.picked.includes(id) || !byId[id]) continue;
+      let to = 0, bd = Infinity;
+      state.plan.forEach((d, j) => { const v = d.length ? km(centroid(d), byId[id]) : 50; if (v < bd) { bd = v; to = j; } });
+      state.plan[to] = orderDay([...state.plan[to], id]); state.picked.push(id);
+    }
+    state.days = state.plan.length;
+    avoidClosures();
+    tab = 'trip'; save(); render(true);
+    toast(t('autoDone', { n: state.plan.length }) + (who ? ' · ' + WHO_ICON[who] + ' ' + t('who_' + who) : ''));
+  }
+  function autoBox() {
+    const opts = [1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${n === 3 ? 'selected' : ''}>${n}</option>`).join('');
+    return `<div class="box auto"><h3>${t('autoTitle')}</h3><p>${t('autoSub')}</p>
+      <div class="row"><label>${t('daysLabel')}</label><select id="autoDays">${opts}</select>
+        <label>${t('startDate')}</label><input type="date" id="autoDate" value="${state.date}"></div>
+      <div class="scenes-label">${esc(t('whoLabel'))}</div>
+      <div class="scenes">${WHO.map(k => `<button class="scene ${state.who === k ? 'on' : ''}" data-autowho="${k}">${WHO_ICON[k]} ${esc(t('who_' + k))}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="autoGo">${t('autoBtn')}</button></div></div>`;
+  }
+  function renderWelcome() {
+    const el = document.getElementById('welcome');
+    if (localStorage.getItem('tokyo-trip-welcomed') || state.picked.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="welcome"><h3>${t('welcomeTitle')}</h3>
+      <ol><li>${t('welcome1')}</li><li>${t('welcome2')}</li><li>${t('welcome3')}</li></ol>
+      <div class="row"><button class="btn" data-welcome="auto">${t('welcomeAuto')}</button>
+        <button class="btn ghost" data-welcome="self">${t('welcomeSelf')}</button></div></div>`;
+  }
+
+  function addToPlan(id) {
+    if (!state.plan) return;
+    const days = state.plan;
+    let bestDay = days.findIndex(d => !d.length);
+    if (bestDay < 0) {
+      let bd = Infinity;
+      days.forEach((d, i) => { const v = km(centroid(d), byId[id]) + load(d) / 240; if (v < bd) { bd = v; bestDay = i; } });
+    }
+    days[bestDay] = orderDay([...days[bestDay], id]);
+  }
+
+  function toggle(id) {
+    const i = state.picked.indexOf(id);
+    if (i >= 0) {
+      state.picked.splice(i, 1);
+      state.must = state.must.filter(x => x !== id);
+      if (state.plan) state.plan = state.plan.map(d => d.filter(x => x !== id));
+      toast(t('removedT', { name: sp(id).name }));
+    } else {
+      state.picked.push(id);
+      addToPlan(id);
+      toast(t('addedT', { name: sp(id).name }));
+    }
+    save(); render();
+  }
+
+  // model plans: replace the whole trip, or add the plan as one more day
+  function usePlan(pid, mode) {
+    const p = planById[pid];
+    if (mode === 'replace' || !state.plan) {
+      state.plan = [[...p.stops]]; state.starts = [p.start]; state.days = 1; state.picked = [...p.stops];
+      toast(t('planUsed'));
+    } else {
+      const fresh = p.stops.filter(id => !state.picked.includes(id));
+      const skipped = p.stops.length - fresh.length;
+      if (!fresh.length) { toast(t('alreadyAll')); return; }
+      // reuse an empty day if there is one
+      let di = state.plan.findIndex(d => !d.length);
+      if (di < 0) { state.plan.push([]); di = state.plan.length - 1; }
+      state.plan[di] = fresh; state.starts[di] = p.start;
+      state.days = state.plan.length; state.picked.push(...fresh);
+      toast(t('planAdded', { n: di + 1 }) + (skipped ? ' · ' + t('alreadyIn', { n: skipped }) : ''));
+    }
+    tab = 'trip'; save(); render(true);
+  }
+
+  // airports, for getting from / back to the plane on the first and last day
+  // where each day starts and ends: the place you stay, an airport, Tokyo Station or anything typed in
+  const FIXED_PLACES = { HND: { gq: '羽田空港', ic: '✈️' }, NRT: { gq: '成田空港', ic: '✈️' }, TYO: { gq: '東京駅', ic: '🚉' } };
+  function placeOf(k, text) {
+    if (FIXED_PLACES[k]) return { ...FIXED_PLACES[k], label: t('pl_' + k) };
+    if (k === 'stay') return state.stay ? { gq: state.stay, ic: '🏨', label: t('pl_stay') } : null;
+    if (k === 'custom') return text ? { gq: text, ic: '📍', label: text } : null;
+    return null;
+  }
+  // day 1 starts from the arrival choice, the last day ends at the leaving choice, other days start and end where you stay
+  const dayFrom = di => di === 0 ? placeOf(state.arr, state.arrText) : placeOf('stay');
+  const dayTo = di => di === state.plan.length - 1 ? placeOf(state.dep, state.depText) : placeOf('stay');
+
+  // ---------- helpers ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  function durTxt(m) {
+    const h = Math.floor(m / 60), mm = m % 60;
+    if (!h) return t('durM', { m: mm });
+    return mm ? t('durHM', { h, m: mm }) : t('durH', { h });
+  }
+  const costTxt = c => c === 'Free' ? t('free') : c;
+  // the name Google Maps finds best (Japanese), unless the spot sets its own
+  const gq = s => s.gq || s.ja.split('・')[0];
+  const gmap = s => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gq(s))}`;
+  // real door-to-door directions in Google Maps (trains, transfers, exits); no origin = from where you are now
+  const gdir = (from, to, mode) => 'https://www.google.com/maps/dir/?api=1' +
+    (from ? `&origin=${encodeURIComponent(gq(from))}` : '') +
+    `&destination=${encodeURIComponent(gq(to))}&travelmode=${mode === 'walk' ? 'walking' : mode === 'car' ? 'driving' : 'transit'}`;
+  const defMode = () => REGIONS[region].car ? 'car' : 'train';
+  const moveIc = m => m === 'walk' ? '🚶' : m === 'car' ? '🚗' : '🚃';
+  const moveTx = m => moveIc(m) + ' ' + t(m === 'walk' ? 'walk' : m === 'car' ? 'car' : 'train');
+  const mainIcon = s => ICON[s.cats[0]];
+  let toastT;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800);
+  }
+
+  // night places (bars, alleys) wait until 18:00; sunset places just get a hint
+  function schedule(day, start) {
+    let t0 = start * 60, prev = null;
+    return day.map(id => {
+      const s = byId[id];
+      const mv = prev ? travel(prev, s) : null;
+      if (mv) t0 += mv.min;
+      const gap = s.time === 'night' ? Math.max(0, 18 * 60 - t0) : 0;
+      t0 += gap;
+      const arrive = t0;
+      t0 += s.dur; prev = s;
+      const warn = s.time === 'morning' && arrive >= 12 * 60 ? t('warnMorning')
+        : s.time === 'evening' && arrive < 15 * 60 ? t('warnEvening') : '';
+      return { id, s, mv, gap, arrive, leave: t0, warn };
+    });
+  }
+
+  // ---------- map ----------
+  const map = L.map('map', { zoomControl: true }).setView(REGIONS[region].center, REGIONS[region].zoom);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+  // redraw tiles when the map area changes size (window resize, phone rotation)
+  new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
+  const pinLayer = L.layerGroup().addTo(map);
+  const routeLayer = L.layerGroup().addTo(map);
+  let previewPlan = null; // plan id highlighted on the map in the plans tab
+
+  function pinIcon(html, cls, color) {
+    return L.divIcon({
+      className: '', iconSize: [30, 30], iconAnchor: [15, 30], tooltipAnchor: [0, -28],
+      html: `<div class="pin ${cls}" style="${color ? `background:${color};border-color:#fff` : ''}"><span>${html}</span></div>`
+    });
+  }
+  function drawRoute(days, pts) {
+    days.forEach((day, di) => {
+      const color = DAY_COLORS[di % DAY_COLORS.length];
+      const line = day.map(id => [byId[id].lat, byId[id].lng]);
+      if (line.length > 1) L.polyline(line, { color, weight: 4, opacity: .75, dashArray: '6 8' }).addTo(routeLayer);
+      day.forEach((id, i) => {
+        const s = byId[id];
+        L.marker([s.lat, s.lng], { icon: pinIcon(i + 1, 'num', color) })
+          .bindTooltip(`${days.length > 1 ? t('day', { n: di + 1 }) + ' · ' : ''}${i + 1}. ${sp(id).name}`)
+          .on('click', () => openDetail(id)).addTo(pinLayer);
+        pts.push([s.lat, s.lng]);
+      });
+    });
+  }
+  function drawMap(fit) {
+    pinLayer.clearLayers(); routeLayer.clearLayers();
+    const pts = [];
+    if (tab === 'trip' && state.plan && state.plan.some(d => d.length)) {
+      drawRoute(state.plan, pts);
+    } else if (tab === 'plans' && previewPlan) {
+      drawRoute([planById[previewPlan].stops], pts);
+    } else {
+      visibleSpots().forEach(s => {
+        const sel = state.picked.includes(s.id);
+        L.marker([s.lat, s.lng], { icon: pinIcon(mainIcon(s), sel ? 'sel' : ''), zIndexOffset: sel ? 500 : 0 })
+          .bindTooltip(sp(s.id).name).on('click', () => openDetail(s.id)).addTo(pinLayer);
+        pts.push([s.lat, s.lng]);
+      });
+    }
+    if (fit && pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+  }
+
+  // ---------- explore ----------
+  function visibleSpots() {
+    const q = filter.q.trim().toLowerCase();
+    return SPOTS.filter(s => {
+      if (filter.cat && !s.cats.includes(filter.cat)) return false;
+      if (filter.scene && !SCENES[filter.scene](s)) return false;
+      if (filter.who && !(s.who || []).includes(filter.who)) return false;
+      if (!q) return true;
+      const x = sp(s.id);
+      return [s.name, s.ja, s.area, x.name, x.area, x.history, x.insider || '', ...x.highlights, ...s.cats.map(catLabel), ...(s.shops || []).flatMap(h => [h.name, h.ja])].join(' ').toLowerCase().includes(q);
+    });
+  }
+
+  // situations: rainy day / early morning / evening out / short stop
+  const SCENES = {
+    local: s => !!s.local, rain: s => !!s.rain, early: s => !!s.early, late: s => !!s.late, short: s => s.dur <= 60
+  };
+  const SCENE_ICON = { local: '🤫', rain: '☔', early: '🌅', late: '🌙', short: '⏱️' };
+  // travel styles: with kids / solo / couple / easy pace / budget
+  const WHO = ['kids', 'solo', 'couple', 'easy', 'budget'];
+  const WHO_ICON = { kids: '👨‍👩‍👧', solo: '🧍', couple: '💑', easy: '🐢', budget: '💸' };
+  function renderScenes() {
+    document.getElementById('scenes').innerHTML = Object.keys(SCENES).map(k =>
+      `<button class="scene ${filter.scene === k ? 'on' : ''}" data-scene="${k}">${SCENE_ICON[k]} ${esc(t('scene_' + k))}</button>`).join('');
+    document.getElementById('whoLabel').textContent = t('whoLabel');
+    document.getElementById('whos').innerHTML = WHO.map(k =>
+      `<button class="scene ${filter.who === k ? 'on' : ''}" data-who="${k}">${WHO_ICON[k]} ${esc(t('who_' + k))}</button>`).join('');
+  }
+  function renderChips() {
+    document.getElementById('chips').innerHTML = `<button class="chip ${!filter.cat ? 'on' : ''}" data-cat="">${t('all')}</button>` +
+      Object.keys(ICON).map(k => `<button class="chip ${filter.cat === k ? 'on' : ''}" data-cat="${k}">${ICON[k]} ${esc(catLabel(k))}</button>`).join('');
+  }
+
+  const small = s => s.photo.src.replace('/960px-', '/330px-');
+  const thumb = s => s.photo
+    ? `<div class="ph"><img src="${small(s)}" alt="" loading="lazy"><span>${mainIcon(s)}</span></div>`
+    : `<div class="ic">${mainIcon(s)}</div>`;
+  const credit = s => s.photo ? `<div class="credit">📷 <a href="${s.photo.page}" target="_blank" rel="noopener">${esc(s.photo.by)} · ${esc(s.photo.lic)} · Wikimedia Commons</a></div>` : '';
+  function renderList() {
+    const list = visibleSpots();
+    document.getElementById('count').textContent = t('count', { n: list.length, p: state.picked.length });
+    document.getElementById('list').innerHTML = list.map(s => {
+      const sel = state.picked.includes(s.id), x = sp(s.id);
+      return `<div class="card ${sel ? 'sel' : ''}" data-open="${s.id}">
+        ${thumb(s)}
+        <div class="body"><div class="t">${esc(x.name)}</div><div class="ja">${esc(subName(s.id))}</div>
+          <div class="meta">${esc(x.area)} · ~${durTxt(s.dur)} · ${esc(costTxt(s.cost))} · ${esc(timeLabel(s.time))}${s.rain ? `<span class="badge-rain">☔ ${esc(t('rainOk'))}</span>` : ''}${s.local ? `<span class="badge-local">🤫 ${esc(t('localBadge'))}</span>` : ''}</div>
+          ${x.insider ? `<div class="ins">🔍 ${esc(x.insider)}</div>` : ''}</div>
+        <button class="add" data-toggle="${s.id}">${sel ? t('added') : t('add')}</button></div>`;
+    }).join('') || `<div class="empty">${t('noMatch')}</div>`;
+  }
+
+  // ---------- model plans ----------
+  const GROUPS = ['day', 'who', 'story', 'rain', 'morning', 'night'];
+  const isShort = p => p.group === 'morning' || p.group === 'night';
+  function renderPlans() {
+    const el = document.getElementById('pane-plans');
+    const hasTrip = state.plan && state.picked.length;
+    const dayOpts = hasTrip ? state.plan.map((_, j) => `<option value="${j}">${t('day', { n: j + 1 })}</option>`).join('') : '';
+    const card = p => {
+      const tx = planText(p.id);
+      const sch = schedule(p.stops, p.start);
+      const end = sch[sch.length - 1].leave;
+      let btns = `<button class="btn small" data-useplan="${p.id}">${t('usePlan')}</button>`;
+      if (hasTrip && isShort(p)) btns = `<select data-shortday="${p.id}">${dayOpts}</select><button class="btn small" data-addshort="${p.id}">${t(p.group === 'morning' ? 'addMorning' : 'addEvening')}</button>`;
+      else if (hasTrip) btns += `<button class="btn ghost small" data-addplan="${p.id}">${t('addDay')}</button>`;
+      return `<div class="plan" data-preview="${p.id}">
+        <div class="strip">${p.stops.slice(0, 5).map(id => byId[id].photo ? `<img src="${small(byId[id])}" alt="" loading="lazy" data-open="${id}">` : '').join('')}</div>
+        <div class="plan-h"><div class="pi">${p.icon}</div><div>
+          <div class="pt">${esc(tx.title)}</div>
+          <div class="pm">${p.who ? WHO_ICON[p.who] + ' ' + esc(t('who_' + p.who)) + ' · ' : ''}${p.tags.map(c => ICON[c] + ' ' + esc(catLabel(c))).join(' · ')}</div>
+          <div class="pm">${hm(p.start * 60)}–${hm(end)} · ${t('stopsN', { n: p.stops.length })}</div></div></div>
+        <p>${esc(tx.desc)}</p>
+        <ol>${p.stops.map((id, i) => `<li data-open="${id}">${i + 1}. ${esc(sp(id).name)}</li>`).join('')}</ol>
+        <div class="row">${btns}</div>
+      </div>`;
+    };
+    el.innerHTML = autoBox() + `<div class="box" style="font-size:14px;line-height:1.6">${t('plansIntro')}</div>` +
+      GROUPS.filter(g => PLANS.some(p => (p.group || 'day') === g)).map(g => `<h3 class="group-h" id="grp-${g}">${t('g_' + g)}<small>${t('g_' + g + (g === 'story' && region !== 'tokyo' ? '_subR' : '_sub'), { r: rname() })}</small></h3>` +
+        PLANS.filter(p => (p.group || 'day') === g).map(card).join('')).join('');
+  }
+
+  // a short morning walk goes before the day's first stop, an evening outing after the last
+  function addShort(pid, di) {
+    const p = planById[pid];
+    const fresh = p.stops.filter(id => !state.picked.includes(id));
+    if (!fresh.length) { toast(t('alreadyAll')); return; }
+    const day = state.plan[di];
+    if (p.group === 'morning') { state.plan[di] = [...fresh, ...day]; state.starts[di] = p.start; }
+    else { state.plan[di] = [...day, ...fresh]; if (!day.length) state.starts[di] = p.start; }
+    state.picked.push(...fresh);
+    toast(t('addedToDay', { n: di + 1 }));
+    tab = 'trip'; save(); render(true);
+  }
+
+  // ---------- trip ----------
+  function renderTrip() {
+    const el = document.getElementById('pane-trip');
+    if (!state.picked.length) { el.innerHTML = autoBox() + `<div class="empty">${t('emptyTrip')}</div>`; return; }
+    const dayOpts = [1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${n === state.days ? 'selected' : ''}>${n}</option>`).join('');
+    let html = `<div class="box">
+      <div class="row"><label>${t('daysLabel')}</label><select id="days">${dayOpts}</select>
+        <label>${t('startDate')}</label><input type="date" id="tripDate" value="${state.date}"></div>
+      ${state.date ? '' : `<div style="font-size:12px;color:var(--sub);margin-top:4px">${t('dateHint')}</div>`}
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="mk">${state.plan ? t('replan') : t('makePlan')}</button>
+        ${state.plan ? `<button class="btn ghost small" id="share">${t('share')}</button><button class="btn ghost small" id="copytxt">${t('copyText')}</button><button class="btn ghost small" id="ics">📅 ${t('calAdd')}</button>` : ''}
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-top:8px">${t('tripNote', { n: state.picked.length })}</div>
+    </div>`;
+
+    if (!state.plan) {
+      html += state.picked.map(id => { const x = sp(id);
+        return `<div class="card sel" data-open="${id}"><div class="ic">${mainIcon(x)}</div><div class="body"><div class="t">${esc(x.name)}</div><div class="meta">${esc(x.area)} · ~${durTxt(x.dur)}</div></div><button class="add on" data-toggle="${id}">✕</button></div>`;
+      }).join('');
+      el.innerHTML = html; return;
+    }
+
+    html += `<div class="tripbar"><span class="sw"><button data-view="list" class="${state.view !== 'grid' ? 'on' : ''}">☰ ${t('viewList')}</button><button data-view="grid" class="${state.view === 'grid' ? 'on' : ''}">▦ ${t('viewGrid')}</button></span>
+      <span class="sp"></span>${undoStack.length ? `<button class="btn ghost small" id="undo">↶ ${t('undo')}</button>` : ''}</div>`;
+    const hard = hardCount();
+    if (hard) html += `<div class="fixbar">⚠ ${t('conflictsN', { n: hard })}<button class="btn small" id="fixClosed">${t('fixClosed')}</button></div>`;
+    html += placeBox();
+    if (state.view === 'grid') html += timetable();
+    const startOpts = di => [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(n => `<option value="${n}" ${n === startOf(di) ? 'selected' : ''}>${n}:00</option>`).join('');
+    if (state.view !== 'grid') state.plan.forEach((day, di) => {
+      const color = DAY_COLORS[di % DAY_COLORS.length];
+      const sch = schedule(day, startOf(di));
+      const last = di === state.plan.length - 1;
+      const end = sch.length ? sch[sch.length - 1].leave : startOf(di) * 60;
+      const areas = [...new Set(day.map(id => sp(id).area))].join(', ');
+      const route = 'https://www.google.com/maps/dir/' + day.map(id => `${byId[id].lat},${byId[id].lng}`).join('/');
+      html += `<div class="day"><div class="day-h" style="background:${color}"><b>${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}</b>
+        <span class="sum">${day.length ? esc(areas) : t('freeDay')}</span>
+        ${day.length ? `<select data-start="${di}" title="${t('startLabel')}">${startOpts(di)}</select>` : ''}
+        ${day.length > 1 ? `<a href="${route}" target="_blank" rel="noopener">${t('route')}</a>` : ''}
+        ${state.plan.length > 1 ? `<button class="dmv" data-dayl="${di}" title="${t('dayEarlier')}" ${di === 0 ? 'disabled' : ''}>◀</button><button class="dmv" data-dayr="${di}" title="${t('dayLater')}" ${last ? 'disabled' : ''}>▶</button>` : ''}</div>`;
+      if (!day.length) html += `<div class="day-f">${t('freeDayNote')}</div>`;
+      sch.forEach((x, i) => {
+        const nm = sp(x.id);
+        if (i === 0 && dayFrom(di)) { const f = dayFrom(di); html += `<div class="move air">${f.ic} ${esc(t('fromAir', { a: f.label }))} <a class="dir" href="${gdir(f, x.s, defMode())}" target="_blank" rel="noopener">${t('directions')}</a></div>`; }
+        else if (i === 0) html += `<div class="move"><a class="dir" href="${gdir(null, x.s, defMode())}" target="_blank" rel="noopener">📍 ${t('dirFromHere')}</a></div>`;
+        else if (x.mv && x.mv.min) html += `<div class="move">${moveTx(x.mv.mode)} ~${t('min', { n: x.mv.min })}
+          <a class="dir" href="${gdir(sch[i - 1].s, x.s, x.mv.mode)}" target="_blank" rel="noopener">${t('directions')}</a></div>`;
+        if (x.gap >= 30) html += `<div class="move free">☕ ${t('freeTime', { d: durTxt(x.gap) })}</div>`;
+        const moveOpts = state.plan.map((_, j) => `<option value="${j}" ${j === di ? 'selected' : ''}>${t('day', { n: j + 1 })}</option>`).join('');
+        html += `<div class="stop"><div class="tm" style="color:${color}">${hm(x.arrive)}</div>
+          <div><div class="n" data-open="${x.id}">${mainIcon(x.s)} ${esc(nm.name)}${state.must.includes(x.id) ? ' <span class="star">★</span>' : ''}</div>
+            <div class="d">${esc(subName(x.id))} · ~${durTxt(x.s.dur)}</div>${x.s.book ? `<div class="bk">🎫 ${t(x.s.book === 'season' ? 'bookSeason' : x.s.book === 'must' ? 'bookMust' : 'bookRec')}</div>` : ''}${x.warn ? `<div class="warn">⚠ ${x.warn}</div>` : ''}${closure(x.id, dateOf(di)) ? `<div class="closed ${closure(x.id, dateOf(di)) < 3 ? 'soft' : ''}">${closure(x.id, dateOf(di)) === 3 ? '⛔' : '⚠'} ${closureText(x.id, dateOf(di))}</div>` : ''}</div>
+          <div class="tools">
+            <button data-up="${di}:${i}" title="${t('earlier')}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button data-down="${di}:${i}" title="${t('later')}" ${i === day.length - 1 ? 'disabled' : ''}>↓</button>
+            <select data-moveday="${di}:${i}" title="${t('moveTip')}">${moveOpts}</select>
+            <button class="must ${state.must.includes(x.id) ? 'on' : ''}" data-must="${x.id}" title="${t('mustTip')}">★</button>
+            <button data-toggle="${x.id}" title="${t('remove')}">✕</button></div></div>`;
+      });
+      if (dayTo(di) && day.length) { const to = dayTo(di); html += `<div class="move air">${to.ic} ${esc(t('toAir', { a: to.label }))} <a class="dir" href="${gdir(byId[day[day.length - 1]], to, defMode())}" target="_blank" rel="noopener">${t('directions')}</a></div>`; }
+      if (day.length) {
+        const packed = end > 21 * 60 + 30;
+        const mv = sch.reduce((n, x) => n + (x.mv ? x.mv.min : 0), 0), see = sch.reduce((n, x) => n + x.s.dur, 0);
+        html += `<div class="day-f ${packed ? 'packed' : ''}">${t('doneAround', { t: hm(end) })}${packed ? ' — ' + t('packed') : ''}
+          <span class="tot">${t('dayTotals', { m: durTxt(mv), v: durTxt(see) })}</span></div>`;
+      }
+      html += `</div>`;
+    });
+    html += prepBox();
+    el.innerHTML = html;
+  }
+
+  // things to book before the trip, found from the places in the plan
+  function prepBox() {
+    const items = [];
+    state.plan.forEach((day, di) => day.forEach(id => { if (byId[id].book) items.push([id, di]); }));
+    return `<div class="box"><h3>🎫 ${t('prepTitle')}</h3>
+      ${items.length ? `<p style="font-size:12px;color:var(--sub);margin:0 0 8px">${t('prepSub')}</p><div class="prep">${items.map(([id, di]) => {
+        const on = state.done.includes(id), s = byId[id];
+        return `<label class="${on ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${on ? 'checked' : ''}>
+          <span><span class="pt"><b>${esc(sp(id).name)}</b> · ${t('day', { n: di + 1 })}${dateOf(di) ? ' (' + dayLabel(dateOf(di)) + ')' : ''}</span>
+          <div class="pn">${esc(t('bk_' + id))}${s.bookUrl ? ` <a href="${s.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div></span></label>`;
+      }).join('')}</div>` : `<p style="font-size:12px;color:var(--sub);margin:0">${t('prepNone')}</p>`}
+</div>`;
+  }
+  // start / stay / end, folded up with a one-line summary
+  function placeBox() {
+    const opts = (v, first) => [first, 'stay', 'HND', 'NRT', 'TYO', 'custom'].map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${t('pl_' + (k || (first === '' ? 'here' : 'none')))}</option>`).join('');
+    const inp = (key, ph) => `<input type="text" data-place="${key}" value="${esc(state[key] || '')}" placeholder="${esc(ph)}" style="flex:1;min-width:160px">`;
+    const f = placeOf(state.arr, state.arrText), st = placeOf('stay'), to = placeOf(state.dep, state.depText);
+    const sum = [f ? f.label : t('pl_here'), st ? '🏨 ' + st.label : '', to ? to.label : ''].filter(Boolean).join(' → ');
+    const noStay = !state.stay && (state.arr === 'stay' || state.dep === 'stay');
+    return `<details class="box places" ${state.placesOpen ? 'open' : ''}><summary><b>📍 ${t('placeTitle')}</b> <span>${esc(sum)}</span></summary>
+      <p style="font-size:12px;color:var(--sub);margin:8px 0">${t('placeSub')}</p>
+      <div class="row"><label>🏨 ${t('pl_stay')}</label>${inp('stay', t('stayPh'))}</div>
+      <div class="row"><label>${t('arrFrom')}</label><select data-air="arr">${opts(state.arr, '')}</select>${state.arr === 'custom' ? inp('arrText', t('customPh')) : ''}</div>
+      <div class="row"><label>${t('depTo')}</label><select data-air="dep">${opts(state.dep, '-')}</select>${state.dep === 'custom' ? inp('depText', t('customPh')) : ''}</div>
+      ${noStay ? `<div class="warn" style="font-size:12px;color:#b45309">⚠ ${t('stayEmpty')}</div>` : ''}</details>`;
+  }
+
+  // all days side by side on an hour grid
+  function timetable() {
+    const H = 44, days = state.plan.map((day, di) => schedule(day, startOf(di)));
+    const firsts = days.filter(d => d.length).map(d => d[0].arrive), lasts = days.filter(d => d.length).map(d => d[d.length - 1].leave);
+    if (!firsts.length) return '';
+    const h0 = Math.floor(Math.min(...firsts) / 60), h1 = Math.ceil(Math.max(...lasts) / 60);
+    const y = m => (m - h0 * 60) / 60 * H, tall = (h1 - h0) * H;
+    let axis = '';
+    for (let h = h0; h <= h1; h++) axis += `<span style="top:${(h - h0) * H + 34}px">${h}:00</span>`;
+    const cols = days.map((sch, di) => {
+      const color = DAY_COLORS[di % DAY_COLORS.length];
+      const blocks = sch.map(x => {
+        const mv = x.mv && x.mv.min >= 20 ? `<div class="tl-mv" style="top:${y(x.arrive - x.mv.min - x.gap) + 2}px">${moveIc(x.mv.mode)} ${t('min', { n: x.mv.min })}</div>` : '';
+        return mv + `<div class="tl-b" data-open="${x.id}" style="top:${y(x.arrive)}px;height:${Math.max(18, y(x.leave) - y(x.arrive) - 2)}px;background:${color}">
+          <b>${hm(x.arrive)}${state.must.includes(x.id) ? ' ★' : ''}${byId[x.id].book ? ' 🎫' : ''}</b>${mainIcon(x.s)} ${esc(sp(x.id).name)}</div>`;
+      }).join('');
+      return `<div class="tl-col"><div class="tl-hd" style="background:${color}">${t('day', { n: di + 1 })}${dateOf(di) ? `<small>${dayLabel(dateOf(di))}</small>` : ''}</div>
+        <div class="tl-body" style="height:${tall}px">${blocks}</div></div>`;
+    }).join('');
+    return `<div class="tl"><div class="tl-axis" style="height:${tall + 34}px">${axis}</div>${cols}</div>`;
+  }
+
+  // calendar file (.ics): one event per place, times in Tokyo time (UTC+9, no daylight saving)
+  function tripIcs() {
+    const pad = n => String(n).padStart(2, '0');
+    const utc = (di, min) => { const d = dateOf(di); const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, min - 9 * 60));
+      return `${x.getUTCFullYear()}${pad(x.getUTCMonth() + 1)}${pad(x.getUTCDate())}T${pad(x.getUTCHours())}${pad(x.getUTCMinutes())}00Z`; };
+    const txt = v => String(v).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const stamp = utc(0, 0), ev = [];
+    state.plan.forEach((day, di) => schedule(day, startOf(di)).forEach(x => {
+      const s = byId[x.id];
+      ev.push(['BEGIN:VEVENT', `UID:${x.id}-${di}-${state.date}@tokyo-trip`, `DTSTAMP:${stamp}`,
+        `DTSTART:${utc(di, x.arrive)}`, `DTEND:${utc(di, x.leave)}`, `SUMMARY:${txt(mainIcon(s) + ' ' + sp(x.id).name)}`,
+        `LOCATION:${txt(s.ja)}`, `DESCRIPTION:${txt((s.book ? '🎫 ' + t('bk_' + x.id) + '\n' : '') + gmap(s))}`, 'END:VEVENT'].join('\r\n'));
+    }));
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tokyo-trip//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  }
+
+  function tripText() {
+    return t('tripTextTitle') + '\n' + state.plan.map((day, di) => {
+      const sch = schedule(day, startOf(di));
+      return `\n${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}\n` + (sch.map(x => `${hm(x.arrive)}  ${sp(x.id).name} (${byId[x.id].ja})`).join('\n') || t('freeDay'));
+    }).join('\n');
+  }
+
+  // ---------- detail ----------
+  function openDetail(id) {
+    const s = sp(id);
+    const sel = state.picked.includes(id);
+    const base = byId[id];
+    document.getElementById('sheet').innerHTML = `
+      ${base.photo ? `<div class="hero"><img src="${base.photo.src}" alt="${esc(s.name)}"></div>${credit(base)}` : ''}
+      <div class="sheet-h"><button class="close" data-close>✕</button>
+        <div class="cats">${s.cats.map(c => ICON[c] + ' ' + esc(catLabel(c))).join(' · ')}</div>
+        <h2>${esc(s.name)}</h2><div class="ja">${esc(subName(id))}</div></div>
+      <div class="sheet-b">
+        <div class="facts">
+          <div class="fact"><b>${t('fArea')}</b>${esc(s.area)}</div>
+          <div class="fact"><b>${t('fTime')}</b>~${durTxt(s.dur)}</div>
+          <div class="fact"><b>${t('fBest')}</b>${esc(timeLabel(s.time))}</div>
+          <div class="fact"><b>${t('fCost')}</b>${esc(costTxt(s.cost))}</div>
+          ${s.rain || s.early || s.late || (s.who || []).length ? `<div class="fact" style="grid-column:1/-1"><b>${t('fGoodFor')}</b>${['rain', 'early', 'late'].filter(k => s[k]).map(k => SCENE_ICON[k] + ' ' + esc(t('scene_' + k))).concat((s.who || []).map(k => WHO_ICON[k] + ' ' + esc(t('who_' + k)))).join(' · ')}</div>` : ''}
+          <div class="fact" style="grid-column:1/-1"><b>${t('fHours')}</b>${esc(s.hours)}</div>
+          ${base.book ? `<div class="fact bk" style="grid-column:1/-1"><b>🎫 ${t(base.book === 'season' ? 'bookSeason' : base.book === 'must' ? 'bookMust' : 'bookRec')}</b>${esc(t('bk_' + id))}${base.bookUrl ? ` <a href="${base.bookUrl}" target="_blank" rel="noopener">${t('bookSite')} ↗</a>` : ''}</div>` : ''}
+        </div>
+        <h3>📜 ${t('hHistory')}</h3><p>${esc(s.history)}</p>
+        ${s.insider ? `<h3>🔍 ${t('hInsider')}</h3><div class="insider">${esc(s.insider)}</div>` : ''}
+        ${s.season ? `<h3>🗓️ ${t('hSeason')}</h3><p>${esc(s.season)}</p>` : ''}
+        ${gx('stories', id) ? `<h3>🗺️ ${t('hStoryShort')}</h3><div class="storybox">${esc(gx('stories', id))}</div>` : ''}
+        ${foodsAt(id).length ? `<h3>🍽️ ${t('secFood').replace(/^\S+\s/, '')}</h3><div class="linkchips">${foodsAt(id).map(f => `<span data-food="${f.id}">${f.icon} ${esc(foodText(f.id).name)}</span>`).join('')}</div>` : ''}
+        <h3>👀 ${t('hMiss')}</h3><ul>${s.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+        <h3>💡 ${t('hTip')}</h3><div class="tipbox">${esc(s.tip)}</div>
+        ${(base.shops || []).length ? `<h3>🏮 ${t('hShops')}</h3><div>${shopsHtml(id, s)}</div>` : ''}
+        <div class="sheet-actions">
+          <button class="btn ${sel ? 'ghost' : ''}" data-toggle="${id}" data-close>${sel ? t('removeTrip') : t('addTrip')}</button>
+          <a class="btn ghost" href="${gmap(s)}" target="_blank" rel="noopener">📍 Google Maps</a>
+        </div>
+      </div>`;
+    document.getElementById('overlay').classList.add('on');
+    map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 14), { duration: .6 });
+  }
+  const closeDetail = () => document.getElementById('overlay').classList.remove('on');
+  const KIND_ICON = { food: '🍽️', cafe: '☕', sweets: '🍡', bar: '🍶', shop: '🛍️' };
+  // local shops near a spot: name in the page language, a note, the shop's page and a map search
+  function shopsHtml(id, s) {
+    const base = byId[id];
+    return base.shops.map((h, i) => {
+      const note = (s.shopNotes && s.shopNotes[i]) || h.what;
+      const main = lang === 'ja' ? h.ja : h.name, sub = lang === 'ja' ? h.name : h.ja;
+      const q = encodeURIComponent(h.ja + ' ' + REGIONS[regionOf(base)].name.ja);
+      return `<div class="shop"><div class="si">${KIND_ICON[h.kind] || '🍽️'}</div><div>
+        <div class="t">${esc(main)}${h.price ? `<small>${esc(h.price)}</small>` : ''}</div>${sub && sub !== main ? `<div class="ja">${esc(sub)}</div>` : ''}
+        <p>${esc(note)}</p><div class="links">${h.url ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">${t('shopInfo')} ↗</a>` : ''}
+        <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">📍 Google Maps</a></div></div></div>`;
+    }).join('');
+  }
+
+  // ---------- Guide tab: food, diet needs, history, manners ----------
+  const RFOODS = Object.values(window.REGION_GUIDE || {}).flatMap(g => g.foods || []);
+  RFOODS.forEach(f => { f.diet = f.diet || { veg: 'ask' }; if (!f.diet.veg) f.diet.veg = 'ask'; });
+  const foodById = Object.fromEntries([...window.FOODS, ...RFOODS].map(f => [f.id, f]));
+  // Tokyo uses the full food guide; other regions their own dishes
+  const regionFoods = () => region === 'tokyo' ? window.FOODS : ((window.REGION_GUIDE || {})[region] || {}).foods || [];
+  const foodsAt = id => regionFoods().filter(f => (f.where || []).includes(id));
+  const foodText = id => { const f = foodById[id]; return f.en ? (lang === 'ja' ? f.jp : f.en) || f.en : gx('foods', id); };
+  const foodImg = f => f.photo ? `<img src="${foodPhotoSmall(f)}" alt="" loading="lazy">` : `<div class="fi">${f.icon}</div>`;
+  let guide = { sec: 'food', ff: null, allergy: [] };
+  const FOOD_FILTERS = { veg: f => f.diet.veg !== 'hard', nopork: f => !f.diet.pork, noalc: f => !f.diet.alcohol, gluten: f => f.diet.wheat !== 'y' };
+  const FF_LABEL = { veg: 'fVeg', nopork: 'fNoPork', noalc: 'fNoAlc', gluten: 'fGluten' };
+  const DFLAGS = ['fish', 'pork', 'beef', 'alcohol', 'wheat'];
+  const foodPhotoSmall = f => f.photo.src.replace('/960px-', '/330px-');
+  function flagsHtml(f) {
+    return DFLAGS.filter(k => f.diet[k]).map(k => `<span class="flag ${f.diet[k]}">${f.diet[k] === 'y' ? '' : '?'}${esc(t('d_' + k))}</span>`).join('') +
+      `<span class="flag ${f.diet.veg === 'hard' ? '' : 'veg'}">${esc(t('veg_' + f.diet.veg))}</span>`;
+  }
+  const chips = ids => `<div class="linkchips">${ids.map(id => `<span data-open="${id}">${mainIcon(byId[id])} ${esc(sp(id).name)}</span>`).join('')}</div>`;
+  function renderGuide() {
+    const el = document.getElementById('pane-guide');
+    const secs = ['food', 'diet', 'history', 'manners'];
+    let h = `<div class="segs">${secs.map(k => `<button class="seg ${guide.sec === k ? 'on' : ''}" data-gsec="${k}">${t('sec' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`;
+    if (guide.sec === 'food') {
+      h += `<p class="intro">${esc(t(region === 'tokyo' ? 'foodIntro' : 'foodIntroR', { r: rname() }))}</p><div class="scenes" style="margin:0 0 6px">${Object.keys(FOOD_FILTERS).map(k =>
+        `<button class="scene ${guide.ff === k ? 'on' : ''}" data-ff="${k}">${esc(t(FF_LABEL[k]))}</button>`).join('')}</div>`;
+      const list = regionFoods().filter(f => !guide.ff || FOOD_FILTERS[guide.ff](f));
+      h += (region === 'tokyo' ? window.FOOD_GROUPS : ['']).map(g => {
+        const fs = list.filter(f => !g || f.group === g);
+        if (!fs.length) return '';
+        return (g ? `<h3 class="group-h">${esc(t('grp_' + g))}</h3>` : '') + fs.map(f => { const x = foodText(f.id);
+          return `<div class="food" data-food="${f.id}">${foodImg(f)}
+            <div><div class="t">${f.icon} ${esc(x.name)}</div><div class="ja">${esc(f.ja)} · ${'¥'.repeat(f.cost)}</div>
+            <div class="s">${esc(x.short)}</div><div class="flags">${flagsHtml(f)}</div></div></div>`; }).join('');
+      }).join('');
+    } else if (guide.sec === 'diet') {
+      h += `<p class="intro">${esc(t('dietIntro'))}</p>`;
+      h += window.DIETS.map(d => { const x = gx('diets', d.id);
+        return `<div class="dietbox"><h4>${d.icon} ${esc(x.name)}</h4><div class="s">${esc(x.short)}</div>
+          <dl><dt>${t('hIssue')}</dt><dd>${esc(x.issue)}</dd><dt>${t('hOk')}</dt><dd>${esc(x.ok)}</dd>
+          <dt>${t('hWatch')}</dt><dd>${esc(x.watch)}</dd><dt>${t('hTools')}</dt><dd>${esc(x.tools)}</dd></dl>
+          <button class="btn small" data-dcard="${d.id}">${t('showCard')}</button></div>`; }).join('');
+      h += `<div class="dietbox"><h4>${t('allergyTitle')}</h4><div class="s">${esc(t('allergyIntro'))}</div>
+        <div class="allergens">${window.ALLERGENS.map(([k, ja]) => `<label><input type="checkbox" data-allergen="${k}" ${guide.allergy.includes(k) ? 'checked' : ''}>${esc(gx('allergens', k))} <small>${ja}</small></label>`).join('')}</div>
+        <button class="btn small" data-dcard="allergy" ${guide.allergy.length ? '' : 'disabled'}>${t('showCard')}</button></div>`;
+    } else if (guide.sec === 'history') {
+      const tk = region === 'tokyo';
+      const eras = tk ? GT().eras || window.GUIDE_TEXT.en.eras
+        : (((window.REGION_GUIDE || {})[region] || {}).eras || []).map(e => ({ when: e.when, spots: e.spots || [], ...((lang === 'ja' ? e.jp : e.en) || e.en) }));
+      const kanji = GT().kanji || window.GUIDE_TEXT.en.kanji;
+      h += `<p class="intro">${esc(t(tk ? 'historyIntro' : 'historyIntroR', { r: rname() }))}</p><button class="btn small" data-gotrails>${t('seeTrails')}</button>
+        <h3 class="group-h">${tk ? t('hEras') : t('hErasR', { r: rname() })}</h3>` +
+        eras.map(e => `<div class="era"><div class="w">${esc(e.when)}</div><div><b>${esc(e.title)}</b><p>${esc(e.text)}</p>${chips(e.spots)}</div></div>`).join('') +
+        (tk ? `<h3 class="group-h">${t('hKanji')}<small>${esc(t('kanjiIntro'))}</small></h3><table class="kanji">` +
+        kanji.map(([k, r, m, ex]) => `<tr><td>${k}</td><td><b>${esc(r)}</b> — ${esc(m)}<br><small style="color:var(--sub)">${esc(ex)}</small></td></tr>`).join('') + '</table>' : '');
+    } else {
+      const ms = GT().manners || window.GUIDE_TEXT.en.manners;
+      h += `<p class="intro">${esc(t('mannersIntro'))}</p>` + ms.map(([i, x]) => `<div class="manner"><span>${i}</span><div>${esc(x)}</div></div>`).join('');
+    }
+    el.innerHTML = h;
+  }
+  function openFood(id) {
+    const f = foodById[id], x = foodText(id);
+    const diet = DFLAGS.filter(k => f.diet[k]).map(k => `${f.diet[k] === 'y' ? '●' : '○'} ${esc(t('d_' + k))} — ${esc(t('d_' + f.diet[k]))}`).join('<br>');
+    document.getElementById('sheet').innerHTML = `
+      ${f.photo ? `<div class="hero"><img src="${f.photo.src}" alt="${esc(x.name)}"></div>${credit(f)}` : ''}
+      <div class="sheet-h"><button class="close" data-close>✕</button>
+        <div class="cats">${f.group ? esc(t('grp_' + f.group)) + ' · ' : esc(rname()) + ' · '}${'¥'.repeat(f.cost || 1)}</div>
+        <h2>${f.icon} ${esc(x.name)}</h2><div class="ja">${esc(f.ja)}</div></div>
+      <div class="sheet-b">
+        <h3>🍽️ ${t('hWhat')}</h3><p>${esc(x.what)}</p>
+        <h3>📜 ${t('hStory')}</h3><p>${esc(x.story)}</p>
+        <h3>🏙️ ${t('hLocals')}</h3><p>${esc(x.locals)}</p>
+        ${(f.where || []).filter(w => byId[w]).length ? `<h3>📍 ${t('hWhere')}</h3>${chips(f.where.filter(w => byId[w]))}` : ''}
+        <h3>🥗 ${t('hDiet')}</h3><p style="font-size:14px">${diet ? diet + '<br>' : ''}${esc(t('veg_' + f.diet.veg))}</p>
+        <h3>💡 ${t('hFoodTip')}</h3><div class="tipbox">${esc(x.tip)}</div>
+        <div class="sheet-actions"><button class="btn ghost small" data-gsec="diet">${t('secDiet')}</button></div>
+      </div>`;
+    document.getElementById('overlay').classList.add('on');
+  }
+  function openCard(id) {
+    let jp, mean;
+    if (id === 'allergy') {
+      jp = window.GUIDE_TEXT.en.ui.allergyCard.replace('{list}', guide.allergy.map(k => window.ALLERGENS.find(a => a[0] === k)[1]).join('・'));
+      mean = t('allergyMeaning', { list: guide.allergy.map(k => gx('allergens', k)).join(', ') });
+    } else {
+      jp = window.DIETS.find(d => d.id === id).card;
+      mean = gx('dietCardMeaning', id);
+    }
+    const el = document.getElementById('cardfull');
+    el.innerHTML = `<button class="btn ghost small x" data-closecard>✕ ${t('closeCard')}</button>
+      <div class="jp" lang="ja">${esc(jp)}</div>
+      <div class="mean"><b>${t('cardMeaning')}</b>${esc(mean)}</div>`;
+    el.classList.add('on');
+  }
+
+  // ---------- render & events ----------
+  function renderMapBtn() {
+    document.getElementById('mapbtn').textContent = document.querySelector('.app').classList.contains('small') ? '⇕ ' + t('mapBig') : '⇕ ' + t('mapSmall');
+  }
+  function renderStatic() {
+    renderMapBtn();
+    document.documentElement.lang = lang;
+    document.title = t('docTitle', { r: rname() });
+    document.getElementById('title').innerHTML = t('titleHtml', { r: esc(rname()) });
+    document.getElementById('regions').innerHTML = REGION_LIST.map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}">${REGIONS[r].icon} ${esc(rname(r))}</button>`).join('');
+    document.getElementById('subtitle').textContent = t('subtitle');
+    document.getElementById('q').placeholder = t('search');
+    document.getElementById('lang').value = lang;
+    const labels = { explore: t('tabPick'), plans: t('tabPlans'), guide: t('tabGuide'), trip: t('tabTrip') + ' <span class="badge" id="badge">0</span>', tips: t('tabTips') };
+    document.querySelectorAll('.tab').forEach(b => { b.innerHTML = labels[b.dataset.tab]; });
+    const rt = ((window.REGION_TIPS || {})[region] || {});
+    const rtips = (lang === 'ja' ? rt.ja : rt.en) || [];
+    document.getElementById('pane-tips').innerHTML = (rtips.length ? `<h3>📍 ${esc(t('regionTips'))}</h3><ul>${rtips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + (L10N().tips || window.I18N.en.tips);
+  }
+  function render(fit) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + tab));
+    renderWelcome(); renderScenes(); renderChips(); renderList(); renderPlans(); renderGuide(); renderTrip(); drawMap(fit);
+    document.getElementById('badge').textContent = state.picked.length;
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.id === 'overlay') return closeDetail();
+    const el = e.target.closest('[data-region],#ics,[data-view],[data-must],[data-dayl],[data-dayr],#undo,[data-autowho],[data-closecard],[data-gsec],[data-ff],[data-food],[data-dcard],[data-gotrails],[data-who],[data-welcome],#autoGo,#fixClosed,#mapbtn,[data-tab],[data-cat],[data-scene],[data-addshort],[data-toggle],[data-open],[data-up],[data-down],[data-close],[data-useplan],[data-addplan],[data-preview],#mk,#share,#copytxt');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.welcome) {
+      localStorage.setItem('tokyo-trip-welcomed', '1');
+      if (d.welcome === 'auto') tab = 'plans';
+      render(); return;
+    }
+    if (el.id === 'autoGo') {
+      // the box appears in two tabs: read the one that was pressed
+      const box = el.closest('.auto');
+      state.date = box.querySelector('#autoDate').value || '';
+      localStorage.setItem('tokyo-trip-welcomed', '1');
+      autoTrip(+box.querySelector('#autoDays').value); return;
+    }
+    if (el.id === 'fixClosed') { avoidClosures(); save(); render(true); toast(t('fixedT')); return; }
+    if (el.id === 'mapbtn') { document.querySelector('.app').classList.toggle('small'); renderMapBtn(); return; }
+    if (d.tab) { tab = d.tab; previewPlan = null; render(true); return; }
+    if (d.cat !== undefined) { filter.cat = d.cat || null; render(true); return; }
+    if (d.toggle) { if (d.close !== undefined) closeDetail(); toggle(d.toggle); return; }
+    if (d.close !== undefined) return closeDetail();
+    if (d.useplan) {
+      if (state.plan && state.picked.length && !confirm(t('confirmReplace'))) return;
+      usePlan(d.useplan, 'replace'); return;
+    }
+    if (d.addplan) { usePlan(d.addplan, 'add'); return; }
+    if (d.addshort) { addShort(d.addshort, +document.querySelector(`[data-shortday="${d.addshort}"]`).value); return; }
+    if (d.region) { switchRegion(d.region); return; }
+    if (d.view) { state.view = d.view; localStorage.setItem(KEY, JSON.stringify(state)); lastSaved = JSON.stringify(state); render(); return; }
+    if (d.must) {
+      const on = state.must.includes(d.must);
+      state.must = on ? state.must.filter(x => x !== d.must) : [...state.must, d.must];
+      save(); render(); toast(on ? t('mustOff') : t('mustOn')); return;
+    }
+    if (d.dayl || d.dayr) {
+      const i = +(d.dayl || d.dayr), j = d.dayl ? i - 1 : i + 1;
+      [state.plan[i], state.plan[j]] = [state.plan[j], state.plan[i]];
+      [state.starts[i], state.starts[j]] = [startOf(j), startOf(i)];
+      save(); render(true); return;
+    }
+    if (el.id === 'undo') {
+      if (!undoStack.length) return;
+      const prev = JSON.parse(undoStack.pop());
+      state = Object.assign(prev, { view: state.view });
+      save(true); render(true); toast(t('undone')); return;
+    }
+    if (d.autowho) {
+      // keep what was typed in the box while switching style
+      const box = el.closest('.auto'), days = box.querySelector('#autoDays').value, date = box.querySelector('#autoDate').value;
+      state.who = state.who === d.autowho ? '' : d.autowho; save(); render();
+      document.querySelectorAll('#autoDays').forEach(x => x.value = days); document.querySelectorAll('#autoDate').forEach(x => x.value = date);
+      return;
+    }
+    if ('closecard' in d) { document.getElementById('cardfull').classList.remove('on'); return; }
+    if (d.gsec) { guide.sec = d.gsec; tab = 'guide'; closeDetail(); render(); document.getElementById('pane-guide').scrollTop = 0; return; }
+    if (d.ff) { guide.ff = guide.ff === d.ff ? null : d.ff; renderGuide(); return; }
+    if (d.food) { openFood(d.food); return; }
+    if (d.dcard) { openCard(d.dcard); return; }
+    if ('gotrails' in d) { tab = 'plans'; render(); const g = document.getElementById('grp-story'); if (g) g.scrollIntoView(); return; }
+    if (d.who) { filter.who = filter.who === d.who ? null : d.who; render(true); return; }
+    if (d.scene) { filter.scene = filter.scene === d.scene ? null : d.scene; render(true); return; }
+    if (d.up || d.down) {
+      const [di, i] = (d.up || d.down).split(':').map(Number);
+      const j = d.up ? i - 1 : i + 1;
+      const day = state.plan[di]; [day[i], day[j]] = [day[j], day[i]];
+      save(); render(); return;
+    }
+    if (d.open) { openDetail(d.open); return; }
+    if (d.preview) { previewPlan = d.preview; drawMap(true); return; }
+    if (el.id === 'mk') { makePlan(); render(true); toast(t('ready')); return; }
+    if (el.id === 'share') {
+      const url = location.origin + location.pathname + '#trip=' + state.plan.map((day, di) => day.join('.') + (startOf(di) !== 9 ? '@' + startOf(di) : '')).join('~') + (state.date ? '&date=' + state.date : '') + (region !== 'tokyo' ? '&r=' + region : '');
+      navigator.clipboard.writeText(url).then(() => toast(t('linkCopied')), () => prompt(t('copyPrompt'), url));
+      return;
+    }
+    if (el.id === 'ics') {
+      if (!state.date) { toast(t('calNeedDate')); document.getElementById('tripDate')?.focus(); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([tripIcs()], { type: 'text/calendar' }));
+      a.download = `tokyo-trip-${state.date}.ics`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast(t('calDone')); return;
+    }
+    if (el.id === 'copytxt') { navigator.clipboard.writeText(tripText()).then(() => toast(t('textCopied'))); return; }
+  });
+
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'lang') { setLang(el.value); return; }
+    if (el.dataset.allergen) {
+      const k = el.dataset.allergen;
+      guide.allergy = el.checked ? [...guide.allergy, k] : guide.allergy.filter(x => x !== k);
+      renderGuide(); return;
+    }
+    if (el.dataset.done) {
+      const id = el.dataset.done;
+      state.done = el.checked ? [...state.done, id] : state.done.filter(x => x !== id);
+      save(); render(); return;
+    }
+    if (el.dataset.air) { state[el.dataset.air] = el.value === '-' ? '' : el.value; save(); render(); return; }
+    if (el.dataset.place) { state[el.dataset.place] = el.value.trim(); save(); render(); return; }
+    if (el.id === 'tripDate') { state.date = el.value || ''; save(); render(); return; }
+    if (el.id === 'days') { state.days = +el.value; if (state.plan) makePlan(); else save(); render(true); return; }
+    if (el.dataset.start) { state.starts[+el.dataset.start] = +el.value; save(); render(); return; }
+    if (el.dataset.moveday) {
+      const [di, i] = el.dataset.moveday.split(':').map(Number);
+      const to = +el.value, id = state.plan[di][i];
+      state.plan[di].splice(i, 1);
+      state.plan[to] = orderDay([...state.plan[to], id]);
+      save(); render(); toast(t('moved', { n: to + 1 }));
+    }
+  });
+  document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('places')) state.placesOpen = e.target.open; }, true);
+  document.getElementById('q').addEventListener('input', e => { filter.q = e.target.value; renderList(); drawMap(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+  function switchRegion(r) {
+    if (r === region || !REGIONS[r]) return;
+    save();
+    useRegion(r); KEY = keyFor(region); localStorage.setItem(RKEY, region);
+    loadState(); undoStack.length = 0; lastSaved = JSON.stringify(state);
+    filter = { cat: null, scene: null, who: null, q: '' }; document.getElementById('q').value = '';
+    previewPlan = null; guide.ff = null; closeDetail();
+    map.setView(REGIONS[region].center, REGIONS[region].zoom);
+    renderStatic(); render(true);
+    document.getElementById('badge').textContent = state.picked.length;
+  }
+  function setLang(l) {
+    loadLang(l).then(() => {
+      lang = l; localStorage.setItem(LKEY, l);
+      renderStatic(); render();
+    }).catch(() => toast('Could not load language: ' + l));
+  }
+
+  const first = pickLang();
+  loadLang(first).catch(() => {}).then(() => {
+    lang = window.I18N[first] ? first : 'en';
+    renderStatic(); save(); render(true);
+  });
+})();
+</script>
+</body>
+</html>
