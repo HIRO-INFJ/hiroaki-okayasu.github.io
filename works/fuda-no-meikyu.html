@@ -1204,7 +1204,7 @@ const CARDS={
   chikai:{name:'血の誓い',cost:1,type:'skl',arch:'kessen',v:[6,2],vp:[4,2],text:v=>`HPを${v[0]}失う。エネルギー+${v[1]}`,play:v=>{loseHP(v[0]);B.p.energy+=v[1]}},
   fukutsu:{name:'不屈',cost:1,type:'skl',arch:'kessen',v:[4],vp:[7],text:v=>`盾${v[0]}＋失ったHPの1/3${B?now(v[0]+Math.floor(lost()/3)):''}`,play:v=>gainBlock(v[0]+Math.floor(lost()/3))},
   arashi:{name:'血の嵐',cost:2,type:'atk',arch:'kessen',rare:1,v:[100],vp:[140],text:v=>`敵全体に、失ったHPの${v[0]===100?'分':v[0]/100+'倍'}のダメージ${B?now(calcDmg(Math.floor(lost()*v[0]/100))):''}`,play:v=>hitAll(Math.floor(lost()*v[0]/100))},
-  nagi:{name:'薙ぎ払い',cost:1,type:'atk',arch:'kamae',v:[4,1],vp:[6,1],text:v=>`敵全体に${dmgTxt(v[0])}ダメージ。気合+${v[1]}`,play:v=>{hitAll(v[0]);gainKi(v[1])}},
+  nagi:{name:'薙ぎ払い',cost:1,type:'atk',arch:'kamae',v:[5,1],vp:[7,2],text:v=>`敵全体に${dmgTxt(v[0])}ダメージ。気合+${v[1]}`,play:v=>{hitAll(v[0]);gainKi(v[1])}},
   kiai_mikiri:{name:'見切り',cost:0,type:'skl',arch:'kamae',v:[2],vp:[3],canPlay:()=>B.p.ki>=1,text:v=>`気合を1使い、${v[0]}枚引く（気合が無いと使えない）`,play:v=>{B.p.ki--;drawCards(v[0])}},
   renzan:{name:'連斬',cost:1,type:'atk',arch:'kamae',v:[3],vp:[4],text:v=>`${dmgTxt(v[0])}ダメージを2回（気合3以上なら3回）`,play:v=>{const n=B.p.ki>=3?3:2;for(let i=0;i<n;i++)hitEnemy(v[0])}},
   kakusei:{name:'覚醒',cost:1,costp:0,type:'pow',arch:'kamae',rare:1,text:()=>`気合を得るたび、さらに+1`,play:()=>{B.pw.awaken=(B.pw.awaken||0)+1}},
@@ -1375,10 +1375,10 @@ const TRIAL={
   renei:['m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_spark','m_quick','m_quick','m_dart','m_chant','m_chain','m_flow','m_thunder','m_icicle'],
 };
 const CH={
-  warrior:{name:'戦士',img:'warrior',hp:70,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
+  warrior:{name:'戦士',img:'warrior',hp:76,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
     sub:'気合・盾・血の3つの型',
     deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi'],['d3a','dk_double'],['d3b','dk_finish']]},
-  mage:{name:'魔術師',img:'mage',hp:60,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
+  mage:{name:'魔術師',img:'mage',hp:65,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
     sub:'やけど・冷気・連続詠唱の3つの型',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
     deckAdd:[['f3a','m_hellfire'],['f3b','m_wildfire'],['i3a','m_absolute'],['i3b','m_glacier'],['r3a','m_thunder'],['r3b','m_kiwami'],['s3a','s_king'],['s3b','s_dragon']]},
 };
@@ -1391,7 +1391,7 @@ Object.assign(ARCH,{
   shirushi:{ch:'hunter',name:'印',color:'#e05a5a',icon:'i_target',desc:'敵に「印」をつける。攻撃カード1枚ごとに、印の値が上乗せされる。'},
   wana:{ch:'hunter',name:'罠',color:'#b0905a',icon:'i_trap',desc:'「罠」を仕掛け、敵が攻撃してきた瞬間に返す。待って勝つ。'},
   rensha:{ch:'hunter',name:'連射',color:'#7ab8e0',icon:'i_arrow',desc:'0コストの「矢」を手札に足し、数で押す。'},
-  inori:{ch:'priest',name:'祈り',color:'#f0d060',icon:'i_pray',desc:'「祈り」をためる。10になると自動で奇跡が起き、敵全体に15ダメージとHP回復。'},
+  inori:{ch:'priest',name:'祈り',color:'#f0d060',icon:'i_pray',desc:'「祈り」をためる。10になると自動で奇跡が起き、敵全体に12ダメージとHP回復。'},
   seikou:{ch:'priest',name:'聖光',color:'#ffd9a0',icon:'i_sun',desc:'HPを回復しながら戦う。回復した量で強くなる。'},
   kago:{ch:'priest',name:'加護',color:'#8ac8ff',icon:'i_wing',desc:'「加護」で敵の攻撃を1回まるごと防ぐ。毒・弱体・呪いを消す。'},
 });
@@ -1546,7 +1546,7 @@ Object.assign(CH,{
   hunter:{name:'狩人',img:'hunter',hp:64,types:['shirushi','wana','rensha'],starter:['hu_shot','hu_shot','hu_shot','hu_shot','hu_dodge','hu_dodge','hu_dodge','hu_dodge','hu_aim','hu_aim'],
     sub:'印・罠・連射の3つの型',unlock:()=>meta.runs>=2,lockText:'2回挑戦すると使える',
     deckAdd:[['m3a','hu_eye'],['m3b','hu_execute'],['w3a','hu_minefield'],['w3b','hu_reflex'],['a3a','hu_storm'],['a3b','hu_endless']]},
-  priest:{name:'僧侶',img:'priest',hp:66,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
+  priest:{name:'僧侶',img:'priest',hp:62,types:['inori','seikou','kago'],starter:['pr_smite','pr_smite','pr_smite','pr_smite','pr_shield','pr_shield','pr_shield','pr_shield','pr_mend','pr_mend'],
     sub:'祈り・聖光・加護の3つの型',unlock:()=>meta.runs>=3,lockText:'3回挑戦すると使える',
     deckAdd:[['p3a','pr_miracle'],['p3b','pr_saint'],['l3a','pr_holy'],['l3b','pr_resur'],['g3a','pr_angel'],['g3b','pr_retri']]},
 });
@@ -1622,7 +1622,7 @@ const ENEMY={
   bigslime:{name:'大スライム',hp:74,img:'bigslime',elite:1,tr:{wet:1,split:1},moves:[{k:'atk',d:13},{k:'atk',d:7,n:2},{k:'def',b:12,d:8}]},
   mushroom:{name:'毒キノコ',hp:42,img:'mushroom',tr:{fireweak:1},moves:[{k:'poison',p:3,d:4},{k:'atk',d:9},{k:'def',b:6,d:5}]},
   wspider:{name:'森の大蜘蛛',hp:78,img:'wspider',elite:1,tr:{fireweak:1,thorns:1},moves:[{k:'weak',w:2,d:8},{k:'atk',d:5,n:3},{k:'atk',d:14}]},
-  golem:{name:'石の番人',hp:100,img:'golem',boss:1,tr:{armor:1,coldres:1},moves:[{k:'buff',s:3,b:12},{k:'atk',d:11},{k:'atk',d:5,n:3},{k:'atk',d:16}]},
+  golem:{name:'石の番人',hp:90,img:'golem',boss:1,tr:{armor:1,coldres:1},moves:[{k:'buff',s:2,b:10},{k:'atk',d:10},{k:'atk',d:4,n:3},{k:'atk',d:14}]},
   // 第2層 墓所
   skel:{name:'骸骨騎士',hp:60,img:'skel',tr:{undead:1},moves:[{k:'atk',d:11},{k:'shatter',d:8},{k:'def',b:10,d:6}]},
   ghost:{name:'亡霊',hp:50,img:'ghost',tr:{undead:1,spirit:1},moves:[{k:'curse',c:2,d:5},{k:'atk',d:11},{k:'def',b:9,d:7}]},
@@ -1813,7 +1813,7 @@ function resume(sv){
 /* ===== マップ ===== */
 /* ===== マップ（双六） =====
    1層＝スタートからボスまで19マスの盤。サイコロで進み、止まったマスのことが起きる。
-   途中に分かれ道が2か所（危険な道・ふつうの道・安全な道）。ボスの手前の「関所の宿」とボスは、通り過ぎずに必ず止まる */
+   途中に分かれ道が2か所（危険な道・ふつうの道・安全な道）。ボスの間の前の「たき火」とボスは、通り過ぎずに必ず止まる */
 const BOARD_ROWS=18; // 0〜17がマス、18がボス
 const LANE_W={
   single:[['battle',42],['event',16],['treasure',8],['shop',5],['rest',4],['coin',7],['back',7],['ahead',7],['elite',4]],
@@ -1839,10 +1839,11 @@ function genMap(layer){
       rows.push(f.lanes.map((lane,i)=>({x:xs[i]+Math.sin(r*1.3+i)*.035,t:pickType(r,layer,lane),lane,next:[],done:false})));
     }else rows.push([{x:.5+Math.sin(r*.8)*.16,t:pickType(r,layer,'single'),lane:'single',next:[],done:false}]);
   }
-  rows[BOARD_ROWS-1][0].t='rest'; // ボスの手前の宿（1回だけ休める）
+  rows[BOARD_ROWS-3][0].t='rest';rows[BOARD_ROWS-3][0].gate=true; // ボスの間の前のたき火（必ず止まって休める）
   rows[BOARD_ROWS-2][0].t='guard'; // 見張り（止まるたびに戦闘）
+  rows[BOARD_ROWS-1][0].t='coin';
   // 関所の番兵（必ず止まる戦闘）。サイコロ次第で戦闘が0回になって、デッキが育たないまま進まないように
-  [8,15].forEach(r=>{rows[r][0].t='battle';rows[r][0].gate=true});
+  [8].forEach(r=>{rows[r][0].t='battle';rows[r][0].gate=true});
   rows[7][0].t='shop'; // みんなが通る1本道に店を1つ（通り過ぎるときに寄れる）
   rows.push([{x:.5,t:'boss',lane:'single',next:[],done:false,gate:true}]);
   for(let r=0;r<rows.length-1;r++){
@@ -3149,7 +3150,7 @@ function addPray(n){
   while(B.p.pray>=prayNeed()){B.p.pray-=prayNeed();miracle()}
 }
 function miracle(){
-  const d0=(15+(B.pw.saint||0))*(skillOn('p5a')?2:1);
+  const d0=(12+(B.pw.saint||0))*(skillOn('p5a')?2:1);
   eachFoe(e=>{const d=holy(d0);e.hp=Math.max(0,e.hp-d);fx('enemy',`奇跡 -${d}`,'sp');anim('#ef .spr','shake')});SFX.rare();
   heal(6);
   if(skillOn('p5b')){B.p.energy++;drawCards(2)}
