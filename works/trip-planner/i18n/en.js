@@ -109,6 +109,8 @@ window.I18N.en = {
     wantOn: "Saved",
     mastSub: "SEEN DIFFERENTLY",
     jpMapLabel: "Map of Japan: where {r} is",
+    shopMap: "Map",
+    shopNear: "More about {n}",
     kind_food: "Food",
     kind_cafe: "Café",
     kind_sweets: "Sweets",

@@ -109,6 +109,8 @@ window.I18N.es = {
     wantOn: "Guardado",
     mastSub: "OTRA MIRADA",
     jpMapLabel: "Mapa de Japón: dónde está {r}",
+    shopMap: "Mapa",
+    shopNear: "Más sobre {n}",
     kind_food: "Comida",
     kind_cafe: "Café",
     kind_sweets: "Dulces",

@@ -109,6 +109,8 @@ window.I18N.ko = {
     wantOn: "담았음",
     mastSub: "다른 시선",
     jpMapLabel: "일본 지도: {r}의 위치",
+    shopMap: "지도",
+    shopNear: "{n} 이야기",
     kind_food: "식사",
     kind_cafe: "카페",
     kind_sweets: "디저트",

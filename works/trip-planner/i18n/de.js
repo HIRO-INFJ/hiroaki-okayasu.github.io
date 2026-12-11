@@ -109,6 +109,8 @@ window.I18N.de = {
     wantOn: "Gemerkt",
     mastSub: "ANDERS GESEHEN",
     jpMapLabel: "Japankarte: wo {r} liegt",
+    shopMap: "Karte",
+    shopNear: "Mehr über {n}",
     kind_food: "Essen",
     kind_cafe: "Café",
     kind_sweets: "Süßes",

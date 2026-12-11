@@ -109,6 +109,8 @@ window.I18N.it = {
     wantOn: "Salvato",
     mastSub: "UN ALTRO SGUARDO",
     jpMapLabel: "Mappa del Giappone: dove si trova {r}",
+    shopMap: "Mappa",
+    shopNear: "Di più su {n}",
     kind_food: "Cucina",
     kind_cafe: "Caffè",
     kind_sweets: "Dolci",

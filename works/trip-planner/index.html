@@ -293,7 +293,12 @@
   .idx span { font-size: 13px; line-height: 1.65; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .idx em { font-style: normal; font-size: 11px; color: var(--sub); letter-spacing: .08em; display: block; margin-bottom: 2px; }
   .shopdir { columns: 2; column-gap: 34px; }
-  .shopdir .row { break-inside: avoid; padding: 10px 0; border-bottom: 1px dotted #b9ad99; cursor: pointer; }
+  .shopdir .row { break-inside: avoid; padding: 10px 0; border-bottom: 1px dotted #b9ad99; }
+  .shopdir .nm { color: inherit; text-decoration: none; }
+  .shopdir .nm:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .shopdir .lk { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 12px; }
+  .shopdir .lk a, .shopdir .lk button { color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .shopdir .lk a:hover, .shopdir .lk button:hover { text-decoration: underline; }
   .shopdir .top { display: flex; align-items: baseline; gap: 8px; }
   .shopdir b { font-family: var(--serif); font-size: 16px; white-space: nowrap; }
   .shopdir .dots { flex: 1; border-bottom: 1px dotted #b9ad99; transform: translateY(-4px); }
@@ -1157,7 +1162,9 @@
       ${secs.map(([k, list, h, sub], i) => `<section class="mag-sec">${secH(i, h, sub)}${body(k, list)}</section>`).join('')}
       ${pick.length ? `<section class="mag-sec">${secH(secs.length, 'readShops', 'readShopsSub')}<div class="shopdir">${pick.map(({ s, h, i }) => {
         const x = sp(s.id), note = (x.shopNotes && x.shopNotes[i]) || h.what;
-        return `<div class="row" data-open="${s.id}"><div class="k">${esc(t('kind_' + (h.kind || 'food')))}</div><div class="top"><b>${esc(lang === 'ja' ? h.ja : h.name)}</b><span class="dots"></span><span class="at">${esc(x.name)}</span></div><p>${esc(note)}</p></div>`;
+        const q = encodeURIComponent(h.ja + ' ' + REGIONS[regionOf(s)].name.ja), maps = `https://www.google.com/maps/search/?api=1&query=${q}`;
+        return `<div class="row"><div class="k">${esc(t('kind_' + (h.kind || 'food')))}</div><div class="top"><a class="nm" href="${esc(h.url || maps)}" target="_blank" rel="noopener"><b>${esc(lang === 'ja' ? h.ja : h.name)}</b></a><span class="dots"></span><span class="at">${esc(x.name)}</span></div><p>${esc(note)}</p>
+          <div class="lk">${h.url ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">${t('shopInfo')} ↗</a>` : ''}<a href="${maps}" target="_blank" rel="noopener">${esc(t('shopMap'))} ↗</a><button data-open="${s.id}">${esc(t('shopNear', { n: x.name }))} →</button></div></div>`;
       }).join('')}</div></section>` : ''}
       <div class="mag-colophon">${esc(t('colophon'))} <a href="#" data-credits>${esc(t('creditsLink'))}</a></div>
     </div>`;

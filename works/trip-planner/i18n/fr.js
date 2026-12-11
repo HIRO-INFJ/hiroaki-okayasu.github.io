@@ -109,6 +109,8 @@ window.I18N.fr = {
     wantOn: "Enregistré",
     mastSub: "AUTREMENT",
     jpMapLabel: "Carte du Japon : où se trouve {r}",
+    shopMap: "Carte",
+    shopNear: "En savoir plus sur {n}",
     kind_food: "Repas",
     kind_cafe: "Café",
     kind_sweets: "Douceurs",
