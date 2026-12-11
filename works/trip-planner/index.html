@@ -559,7 +559,13 @@
   // a spot's text in the current language (falls back to English in spots.js)
   function sp(id) {
     const base = byId[id], tr = (L10N().spots || {})[id] || {}, rt = (RX().spots || {})[id] || {};
-    return { ...base, ...tr, ...rt, area: (L10N().areas || {})[base.area] || (RX().areas || {})[base.area] || base.area };
+    const area = (L10N().areas || {})[base.area] || (RX().areas || {})[base.area] || base.area;
+    // places outside the big cities also show prefecture and town: 神奈川県 箱根・大涌谷 / Owakudani, Hakone (Kanagawa)
+    const P = base.pref;
+    if (!P) return { ...base, ...tr, ...rt, area };
+    const ja = lang === 'ja', pref = ja ? P.ja : P.en, town = P.town ? (ja ? P.town.ja : P.town.en) : '';
+    const place = !town || area.startsWith(town) ? area : ja ? `${town}・${area}` : `${area}, ${town}`;
+    return { ...base, ...tr, ...rt, area: ja ? `${pref} ${place}` : `${place} (${pref})` };
   }
   const rname = (r = region) => lang === 'ja' ? REGIONS[r].name.ja : (RNAMES[lang] || {})[r] || REGIONS[r].name.en;
   const catLabel = c => (L10N().cats || {})[c] || window.I18N.en.cats[c];
