@@ -1454,7 +1454,7 @@ Object.assign(CARDS,{
   // ── 狩人 基本 ──
   hu_shot:{name:'射撃',cost:1,type:'atk',arch:'basic',ch:'hunter',v:[6],vp:[9],text:v=>`${dmgTxt(v[0])}ダメージ`,play:v=>hitEnemy(v[0])},
   hu_dodge:{name:'身をかわす',cost:1,type:'skl',arch:'basic',ch:'hunter',v:[5],vp:[8],text:v=>`盾${v[0]}`,play:v=>gainBlock(v[0])},
-  hu_aim:{name:'狙いを定める',cost:1,type:'skl',arch:'basic',ch:'hunter',v:[2,3],vp:[3,5],text:v=>`印${v[0]}。盾${v[1]}`,play:v=>{addMark(v[0]);gainBlock(v[1])}},
+  hu_aim:{name:'狙いを定める',cost:1,type:'skl',arch:'basic',ch:'hunter',v:[3,5],vp:[4,7],text:v=>`印${v[0]}。盾${v[1]}`,play:v=>{addMark(v[0]);gainBlock(v[1])}},
   tk_arrow:{name:'矢',cost:0,type:'atk',arch:'rensha',token:1,ex:1,text:()=>`${dmgTxt(arrowV())}ダメージ${skillOn('a5a')?'を2回':''}`,play:()=>{for(let i=0;i<(skillOn('a5a')?2:1);i++)hitEnemy(arrowV())}},
   // 印
   hu_mark:{name:'印をつける',cost:1,type:'skl',arch:'shirushi',v:[3,1],vp:[5,1],text:v=>`印${v[0]}。${v[1]}枚引く`,play:v=>{addMark(v[0]);drawCards(v[1])}},
