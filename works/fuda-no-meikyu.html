@@ -1622,7 +1622,7 @@ const ENEMY={
   bigslime:{name:'大スライム',hp:74,img:'bigslime',elite:1,tr:{wet:1,split:1},moves:[{k:'atk',d:13},{k:'atk',d:7,n:2},{k:'def',b:12,d:8}]},
   mushroom:{name:'毒キノコ',hp:42,img:'mushroom',tr:{fireweak:1},moves:[{k:'poison',p:3,d:4},{k:'atk',d:9},{k:'def',b:6,d:5}]},
   wspider:{name:'森の大蜘蛛',hp:78,img:'wspider',elite:1,tr:{fireweak:1,thorns:1},moves:[{k:'weak',w:2,d:8},{k:'atk',d:5,n:3},{k:'atk',d:14}]},
-  golem:{name:'石の番人',hp:100,img:'golem',boss:1,tr:{armor:2,coldres:1},moves:[{k:'buff',s:3,b:12},{k:'atk',d:11},{k:'atk',d:5,n:3},{k:'atk',d:16}]},
+  golem:{name:'石の番人',hp:100,img:'golem',boss:1,tr:{armor:1,coldres:1},moves:[{k:'buff',s:3,b:12},{k:'atk',d:11},{k:'atk',d:5,n:3},{k:'atk',d:16}]},
   // 第2層 墓所
   skel:{name:'骸骨騎士',hp:60,img:'skel',tr:{undead:1},moves:[{k:'atk',d:11},{k:'shatter',d:8},{k:'def',b:10,d:6}]},
   ghost:{name:'亡霊',hp:50,img:'ghost',tr:{undead:1,spirit:1},moves:[{k:'curse',c:2,d:5},{k:'atk',d:11},{k:'def',b:9,d:7}]},
@@ -1639,7 +1639,7 @@ const ENEMY={
   sporemush:{name:'胞子の塊',hp:66,img:'sporemush',tr:{fireweak:1,regen:5},moves:[{k:'poison',p:5,d:6},{k:'atk',d:13},{k:'def',b:10,d:8}]},
   archimp:{name:'大悪魔',hp:100,img:'archimp',elite:1,tr:{fireres:1,thorns:1},moves:[{k:'charge'},{k:'atk',d:30},{k:'weak',w:2,d:10},{k:'poison',p:5,d:8}]},
   // 手下（群れで出る・小さい）
-  kslime:{name:'子スライム',hp:17,img:'slime',small:1,tr:{wet:1},moves:[{k:'atk',d:5},{k:'atk',d:3,n:2},{k:'def',b:4,d:3}]},
+  kslime:{name:'子スライム',hp:17,img:'slime',small:1,moves:[{k:'atk',d:5},{k:'atk',d:3,n:2},{k:'def',b:4,d:3}]},
   kbat:{name:'小コウモリ',hp:15,img:'bat',small:1,tr:{flying:1},moves:[{k:'atk',d:2,n:2,drain:1},{k:'atk',d:5},{k:'vuln',v:1,d:2}]},
   sprite:{name:'森の精',hp:24,img:'mushroom',small:1,hue:150,tr:{fireweak:1},moves:[{k:'guardAll',b:5},{k:'atk',d:5},{k:'healAll',h:4}]},
   kskel:{name:'骸骨兵',hp:26,img:'skel',small:1,tr:{undead:1},moves:[{k:'atk',d:7},{k:'shatter',d:4},{k:'def',b:6,d:4}]},
@@ -1651,7 +1651,7 @@ const ENEMY={
 };
 const LAYERS=[
   {name:'森',normal:['slime','bat','mushroom',['kslime','kslime','kslime'],['kbat','kbat','kbat'],['kslime','kslime','sprite']],elite:['bigslime','wspider'],boss:'golem'},
-  {name:'墓所',normal:['skel','ghost','spider',['kskel','kskel','keeper'],['wisp','wisp','wisp'],['spider','wisp']],elite:['skelcap','vampbat',['skelcap','kskel']],boss:'ghostking'},
+  {name:'墓所',normal:['skel','ghost','spider',['kskel','kskel','keeper'],['wisp','wisp'],['spider','wisp']],elite:['skelcap','vampbat',['skelcap','kskel']],boss:'ghostking'},
   {name:'深層',normal:['pslime','dskel','wraith','imp','sporemush',['impling','impling','cultist'],['dskel','impling'],['impling','impling','impling']],elite:['irongolem','archimp',['archimp','impling']],boss:'eye'},
 ];
 // 敵の特性（型ごとに得意・苦手が出る）
