@@ -329,7 +329,7 @@
     .mast .l, .mast .r { text-align: center; justify-content: center; }
     #jpmap { width: 100%; max-width: 360px; margin: 4px auto 0; }
     #jpmap .jp-s { display: none; }
-    #jpmap .jp-l { display: block; }
+    #jpmap .jp-l { display: block; overflow: hidden; }
     .mast h1 { font-size: 28px; }
     .feat { grid-template-columns: minmax(0, 1fr); }
     .feat .story:first-child { grid-row: auto; }
@@ -1218,12 +1218,23 @@
     const textW = n => [...n].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 14 : 7.6), 0);
     const calls = order.map(r => {
       const [x, y] = xy(REGIONS[r].center), on = r === region, [side, ly] = JP_CALL[r] || ['r', y], n = rname(r), w = textW(n);
-      const tx = side === 'l' ? -50 : 200, ux = side === 'l' ? tx + w + 2 : tx - 2;
+      // left names start at the left edge, right names end at the right edge, so long names never leave the box
+      const tx = side === 'l' ? -50 : 252 - w, ux = side === 'l' ? tx + w + 2 : tx - 2;
       return `<g class="jp-dot jp-call${on ? ' on' : ''}" data-region="${r}"><title>${esc(n)}</title>
         <polyline points="${side === 'l' ? tx - 2 : tx + w + 2},${ly + 4} ${ux},${ly + 4} ${x},${y}"/>
         <text x="${tx}" y="${ly}">${esc(n)}</text><rect x="${side === 'l' ? tx - 2 : tx - 2}" y="${ly - 16}" width="${w + 4}" height="22"/><circle cx="${x}" cy="${y}" r="${on ? 6 : 4.5}"/></g>`;
     }).join('');
     box.innerHTML = `<svg class="jp-s" viewBox="5.2 -1 195.7 227.6" aria-hidden="true">${land}${dots}</svg><svg class="jp-l" viewBox="-56 -2 314 230" aria-hidden="true">${land}${calls}</svg>`;
+    // the widths above are guesses; on the phone map measure the real text and redraw underline and line
+    box.querySelectorAll('.jp-call').forEach(g => {
+      const text = g.querySelector('text'), w = text.getComputedTextLength();
+      if (!w) return;
+      const r = g.dataset.region, [side, ly] = JP_CALL[r] || ['r', 0], [x, y] = xy(REGIONS[r].center);
+      const tx = side === 'l' ? -50 : 252 - w, ux = side === 'l' ? tx + w + 2 : tx - 2;
+      text.setAttribute('x', tx);
+      g.querySelector('polyline').setAttribute('points', `${side === 'l' ? tx - 2 : tx + w + 2},${ly + 4} ${ux},${ly + 4} ${x},${y}`);
+      const rect = g.querySelector('rect'); rect.setAttribute('x', tx - 2); rect.setAttribute('width', w + 4);
+    });
   }
 
 
