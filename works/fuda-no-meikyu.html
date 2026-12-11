@@ -1376,7 +1376,7 @@ const TRIAL={
 };
 const CH={
   warrior:{name:'戦士',img:'warrior',hp:76,types:['kamae','teppeki','kessen'],extra:['dokujin'],starter:STARTER,
-    sub:'気合・盾・血の3つの型',
+    sub:'気合・盾・血の3つの型。戦いに勝つたびHP+5',
     deckAdd:[['k3b','issen'],['t3a','wallbreak'],['b3a','shisen'],['b3b','arashi'],['d3a','dk_double'],['d3b','dk_finish']]},
   mage:{name:'魔術師',img:'mage',hp:65,types:['gouka','hyouketsu','renei'],extra:['shoukan'],starter:['m_bolt','m_bolt','m_bolt','m_bolt','m_ward','m_ward','m_ward','m_ward','m_spark','m_spark'],
     sub:'やけど・冷気・連続詠唱の3つの型',unlock:()=>meta.runs>=1,lockText:'1回挑戦すると使える',
@@ -3426,6 +3426,7 @@ const GOLD={battle:[12,18],elite:[28,38],boss:[50,50]};
 async function win(){
   B.over=true;updateBattle();SFX.win();
   fx('enemy','撃破！','sp');
+  if(run.ch==='warrior'&&run.hp>0){const h=Math.min(5,run.max-run.hp);if(h>0){run.hp+=h;fx('player',`闘志 HP+${h}`,'heal')}}
   await sleep(800);
   const kind=B.kind,[a,b]=GOLD[kind],g=Math.round((a+rnd(b-a+1))*(dOn(9)?.7:1)*(eq('merchant')?1.3:1))+(B.keyGold||0);
   if(kind==='elite')run.elites=(run.elites||0)+1;
