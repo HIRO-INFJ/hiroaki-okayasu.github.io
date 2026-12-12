@@ -513,6 +513,7 @@
 <script src="regions/okinawa.js"></script>
 <script src="regions/hokkaido.js"></script>
 <script src="regions/heritage-east.js"></script>
+<script src="regions/kyushu-onsen.js"></script>
 <script src="regions/okinawa-islands.js"></script>
 <script src="regions/other.js"></script>
 <script src="regions/marks.js"></script>
@@ -1104,8 +1105,9 @@
     : `<div class="ic">${mainIcon(s)}</div>`;
   // licence deed for a Commons licence name such as "CC BY-SA 4.0" or "CC0"
   function licUrl(lic) {
-    const m = String(lic).match(/CC[ -]?(BY(?:-SA)?)\s*(\d\.\d)/i);
-    if (m) return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/deed.ja`;
+    // ported licences name a country after the version, e.g. "CC BY-SA 2.5 ch"
+    const m = String(lic).match(/CC[ -]?(BY(?:-SA)?)\s*(\d\.\d)(?:\s+([a-z]{2})\b)?/i);
+    if (m) return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? m[3].toLowerCase() + '/' : ''}deed.ja`;
     if (/CC0/i.test(lic)) return 'https://creativecommons.org/publicdomain/zero/1.0/deed.ja';
     return '';
   }
