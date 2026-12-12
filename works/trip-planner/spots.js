@@ -24,7 +24,7 @@ window.SPOTS = [
   },
   {
     id: "kimono", name: "Kimono walk in Asakusa", ja: "浅草で着物レンタル", gq: "浅草駅", area: "Asakusa", who: ["couple"], book: "rec",
-    photo: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/2019-01-14_Kimono_Girls_at_Asakusa%2C_Tokyo_on_Coming_of_Age_day.jpg/960px-2019-01-14_Kimono_Girls_at_Asakusa%2C_Tokyo_on_Coming_of_Age_day.jpg", "page": "https://commons.wikimedia.org/wiki/File:2019-01-14_Kimono_Girls_at_Asakusa,_Tokyo_on_Coming_of_Age_day.jpg", "by": "Marc Dalmulder", "lic": "CC BY 2.0"},
+    photo: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kimono_rental_shop_Wazen_in_Asakusa%2C_Tokyo_-_Apr_15%2C_2019.jpg/960px-Kimono_rental_shop_Wazen_in_Asakusa%2C_Tokyo_-_Apr_15%2C_2019.jpg", "page": "https://commons.wikimedia.org/wiki/File:Kimono_rental_shop_Wazen_in_Asakusa,_Tokyo_-_Apr_15,_2019.jpg", "by": "shankar s.", "lic": "CC BY 2.0"},
     cats: ["experience", "culture"], lat: 35.7118, lng: 139.7955, dur: 180, time: "morning", cost: "¥¥",
     hours: "Rental shops usually 9:00–18:00 · book online",
     history: "Asakusa was Edo's (old Tokyo's) entertainment district — kabuki theaters, storytellers and teahouses packed the streets behind the temple. Walking its lanes in kimono is a popular way to feel that old atmosphere, and dozens of rental shops around the station will dress you, including hair styling.",
@@ -285,7 +285,7 @@ window.SPOTS = [
   },
   {
     id: "goldengai", name: "Golden Gai", ja: "ゴールデン街", area: "Shinjuku", rain: true, late: true, who: ["solo"],
-    photo: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/G2_Street_20090626_2.jpg/960px-G2_Street_20090626_2.jpg", "page": "https://commons.wikimedia.org/wiki/File:G2_Street_20090626_2.jpg", "by": "urbz", "lic": "CC BY 2.0"},
+    photo: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/2024-10-20_Shinjuku_Golden_Gai_at_night.jpg/960px-2024-10-20_Shinjuku_Golden_Gai_at_night.jpg", "page": "https://commons.wikimedia.org/wiki/File:2024-10-20_Shinjuku_Golden_Gai_at_night.jpg", "by": "Alexkom000", "lic": "CC BY 4.0"},
     cats: ["night", "culture"], lat: 35.6940, lng: 139.7046, dur: 90, time: "night", cost: "¥¥",
     hours: "About 20:00–late",
     history: "About 200 tiny bars packed into six narrow alleys, built after the war. Each bar seats only five to ten people and has its own theme — film, punk, literature, jazz. Writers and artists have drunk here for decades.",
