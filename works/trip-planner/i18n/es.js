@@ -73,6 +73,8 @@ window.I18N.es = {
     regionTips: "Conviene saber en {r}",
     transitGuide: "🚃 Cómo moverse — {r}: trenes, autobuses, aviones", officialSite: "Web oficial",
     transitNote: "Tiempos de las webs de los operadores (revisado en diciembre de 2026). Horarios y tarifas cambian: compruébalos antes de ir.",
+    chooseH: "¿Adónde ir? Elegir una región", chooseSub: "Elige por dónde empezar según lo que buscas en el viaje.", chooseNow: "Viendo ahora",
+    quizStart: "¿Dudas? Responde 5 preguntas", quizBack: "Atrás", quizResult: "Te recomendamos", quizBest: "Te recomendamos {n}", quizGo: "Ver {n}", quizNext: "También: {n}", quizAgain: "Empezar de nuevo",
     car: "En coche",
     scene_local: "Joyas locales",
     scene_daytrip: "Excursiones",

@@ -73,6 +73,8 @@ window.I18N.en = {
     regionTips: "Good to know in {r}",
     transitGuide: "🚃 Getting around {r}: trains, buses, planes", officialSite: "Official site",
     transitNote: "Times are from the operator sites (checked December 2026). Timetables and fares change — check before you go.",
+    chooseH: "Where to go? Choosing a region", chooseSub: "Pick where to start by what you want from the trip.", chooseNow: "Now viewing",
+    quizStart: "Not sure? Answer 5 quick questions", quizBack: "Back", quizResult: "Our pick for you", quizBest: "We recommend {n}", quizGo: "Explore {n}", quizNext: "Also: {n}", quizAgain: "Start over",
     car: "By car",
     scene_local: "Hidden gems",
     scene_daytrip: "Day trips",

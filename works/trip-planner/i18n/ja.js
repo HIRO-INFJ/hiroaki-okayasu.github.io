@@ -73,6 +73,8 @@ window.I18N.ja = {
     regionTips: "{r}で知っておきたいこと",
     transitGuide: "🚃 {r}の交通ガイド（電車・バス・飛行機）", officialSite: "公式サイト",
     transitNote: "所要時間は各社の公式サイトより（2026年12月確認）。時刻や運賃は変わるので、出かける前に確認を。",
+    chooseH: "どこへ行こう？ 地域の選び方", chooseSub: "旅でしたいことから、最初に行く地域を選べます。", chooseNow: "いま見ている地域",
+    quizStart: "迷ったら？ 5つの質問に答えて、おすすめを見る", quizBack: "もどる", quizResult: "あなたへのおすすめ", quizBest: "おすすめは{n}です", quizGo: "{n}を見る", quizNext: "次点：{n}", quizAgain: "もう一度",
     car: "車",
     scene_local: "穴場・地元目線",
     scene_daytrip: "日帰り",

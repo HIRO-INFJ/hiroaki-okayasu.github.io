@@ -73,6 +73,8 @@ window.I18N.ko = {
     regionTips: "{r}에서 알아 두면 좋은 것",
     transitGuide: "🚃 {r} 교통 가이드: 전철·버스·비행기", officialSite: "공식 사이트",
     transitNote: "소요 시간은 각 회사 공식 사이트 기준(2026년 12월 확인). 시간표와 요금은 바뀔 수 있으니 출발 전에 확인하세요.",
+    chooseH: "어디로 갈까? 지역 고르기", chooseSub: "여행에서 하고 싶은 것으로 먼저 갈 지역을 고를 수 있어요.", chooseNow: "지금 보는 지역",
+    quizStart: "고민된다면? 질문 5개에 답해 보세요", quizBack: "뒤로", quizResult: "추천 결과", quizBest: "추천 지역은 {n}입니다", quizGo: "{n} 보기", quizNext: "다음 후보: {n}", quizAgain: "다시 하기",
     car: "자동차",
     scene_local: "숨은 명소",
     scene_daytrip: "당일치기",

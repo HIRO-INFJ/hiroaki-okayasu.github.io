@@ -73,6 +73,8 @@ window.I18N.fr = {
     regionTips: "Bon à savoir à {r}",
     transitGuide: "🚃 Se déplacer — {r} : trains, bus, avions", officialSite: "Site officiel",
     transitNote: "Durées tirées des sites des compagnies (vérifié en décembre 2026). Horaires et tarifs changent : vérifiez avant de partir.",
+    chooseH: "Où aller ? Choisir une région", chooseSub: "Choisissez par où commencer selon ce que vous attendez du voyage.", chooseNow: "Région affichée",
+    quizStart: "Hésitant ? Répondez à 5 questions", quizBack: "Retour", quizResult: "Notre suggestion", quizBest: "Nous vous conseillons : {n}", quizGo: "Découvrir {n}", quizNext: "Aussi : {n}", quizAgain: "Recommencer",
     car: "En voiture",
     scene_local: "Pépites locales",
     scene_daytrip: "Excursions",

@@ -73,6 +73,8 @@ window.I18N.de = {
     regionTips: "Gut zu wissen in {r}",
     transitGuide: "🚃 Unterwegs — {r}: Bahn, Bus, Flugzeug", officialSite: "Offizielle Seite",
     transitNote: "Fahrzeiten laut Betreiber (Stand Dezember 2026). Fahrpläne und Preise ändern sich – vorher prüfen.",
+    chooseH: "Wohin? Eine Region wählen", chooseSub: "Wähle nach dem, was du auf der Reise erleben willst, wo du anfängst.", chooseNow: "Gerade gewählt",
+    quizStart: "Unsicher? 5 kurze Fragen", quizBack: "Zurück", quizResult: "Unser Tipp", quizBest: "Wir empfehlen {n}", quizGo: "{n} ansehen", quizNext: "Auch: {n}", quizAgain: "Neu starten",
     car: "Mit dem Auto",
     scene_local: "Geheimtipps",
     scene_daytrip: "Tagesausflüge",
