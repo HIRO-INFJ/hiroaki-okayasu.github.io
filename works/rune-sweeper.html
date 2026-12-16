@@ -274,41 +274,54 @@ const AREAS = [null,
 const FLOORS = [null,
   { w: 8, h: 8, m: 8 }, { w: 9, h: 9, m: 10 }, { w: 9, h: 10, m: 12 }, { w: 10, h: 10, m: 11, boss: 1 },
   { w: 10, h: 11, m: 15 }, { w: 10, h: 12, m: 17 }, { w: 11, h: 12, m: 19 }, { w: 11, h: 12, m: 17, boss: 1 },
-  { w: 11, h: 13, m: 21 }, { w: 12, h: 13, m: 23 }, { w: 12, h: 14, m: 26 }, { w: 12, h: 14, m: 23, boss: 1 }];
+  { w: 11, h: 12, m: 21 }, { w: 11, h: 12, m: 22 }, { w: 11, h: 13, m: 24 }, { w: 11, h: 12, m: 20, boss: 1 }];
 const areaOf = f => f <= 4 ? 1 : f <= 8 ? 2 : 3;
 
 const RELICS = [
   { id: 'bombbag', name: '爆弾袋', icon: '💣', cost: 25, desc: '爆弾を2つ持って出発する' },
   { id: 'bigbag', name: '大きな薬袋', icon: '🎒', cost: 25, desc: '回復薬を持てる数 +3' },
   { id: 'signpost', name: '道しるべ', icon: '🪧', cost: 35, desc: '階段で選べる行き先が1つ増える' },
-  { id: 'insight', name: '天啓', icon: '🕊️', cost: 60, desc: 'レベルアップで選べる加護が4つになる' },
-  { id: 'forge', name: '名工の槌', icon: '🔧', cost: 45, desc: '行商人の鍛冶で鍛える代金が30%安い' },
+  { id: 'insight', name: '天啓', icon: '🕊️', cost: 70, desc: 'レベルアップで選べる加護が4つになる', reqFloor: 5 },
+  { id: 'forge', name: '名工の槌', icon: '🔧', cost: 45, desc: '行商人の鍛冶で鍛える代金が30%安い', reqFloor: 5 },
   { id: 'heart', name: '冒険者の心得', icon: '❤️', cost: 10, desc: '最大HP +6' },
-  { id: 'blade', name: '研いだ刃', icon: '🔪', cost: 15, desc: '攻撃 +1' },
+  { id: 'blade', name: '研いだ刃', icon: '🔪', cost: 40, desc: '攻撃 +1', reqFloor: 5 },
   { id: 'coin', name: '幸運の銀貨', icon: '🪙', cost: 15, desc: '拾う金貨 +25%' },
-  { id: 'shield', name: '古びた盾', icon: '🛡️', cost: 20, desc: '守り +1' },
+  { id: 'shield', name: '古びた盾', icon: '🛡️', cost: 40, desc: '守り +1', reqFloor: 5 },
   { id: 'potionbag', name: '薬師の袋', icon: '🧪', cost: 20, desc: '回復薬を2つ持って出発する' },
   { id: 'map', name: '宝の地図', icon: '🗺️', cost: 25, desc: '各階の宝箱が1つ増える' },
   { id: 'merchant', name: '商人の紹介状', icon: '✉️', cost: 25, desc: '行商人の品が25%安い' },
-  { id: 'hawk', name: '鷹の目', icon: '🦅', cost: 30, desc: '各階で魔物が1体、最初から見えている' },
-  { id: 'xpbook', name: '経験の書', icon: '📖', cost: 30, desc: '経験値 +30%' },
-  { id: 'ambush', name: '先手必勝', icon: '⚡', cost: 30, desc: '旗を立てた魔物への最初の一撃が2倍' },
+  { id: 'hawk', name: '鷹の目', icon: '🦅', cost: 45, desc: '各階で魔物が1体、最初から見えている', reqFloor: 5 },
+  { id: 'xpbook', name: '経験の書', icon: '📖', cost: 45, desc: '経験値 +30%', reqFloor: 5 },
+  { id: 'ambush', name: '先手必勝', icon: '⚡', cost: 50, desc: '旗を立てた魔物への最初の一撃が2倍', reqFloor: 5 },
   { id: 'sweep', name: '踏破者の誇り', icon: '🏳️', cost: 30, desc: '完全踏破（安全なマスを全部開ける）の報酬が2倍' },
-  { id: 'spring', name: '生命の泉', icon: '⛲', cost: 35, desc: '階段を降りるたびにHPが25%回復' },
-  { id: 'soul', name: '吸魂の護符', icon: '👁️', cost: 35, desc: '魔物を倒すたびにHP +2' },
-  { id: 'cartographer', name: '地図職人のコンパス', icon: '🧭', cost: 45, desc: '階段の場所が最初から分かる' },
-  { id: 'smith', name: '鍛冶師の加護', icon: '⚒️', cost: 60, desc: '宝箱からレア以上の装備が出やすい' },
-  { id: 'ancestor', name: '祖先の剣', icon: '🗡️', cost: 60, desc: 'レアの「銅の剣」を装備して出発する' },
+  { id: 'spring', name: '生命の泉', icon: '⛲', cost: 55, desc: '階段を降りるたびにHPが25%回復', reqFloor: 5 },
+  { id: 'soul', name: '吸魂の護符', icon: '👁️', cost: 55, desc: '魔物を倒すたびにHP +2', reqFloor: 5 },
+  { id: 'cartographer', name: '地図職人のコンパス', icon: '🧭', cost: 60, desc: '階段の場所が最初から分かる', reqFloor: 5 },
+  { id: 'smith', name: '鍛冶師の加護', icon: '⚒️', cost: 80, desc: '宝箱からレア以上の装備が出やすい', reqFloor: 5 },
+  { id: 'ancestor', name: '祖先の剣', icon: '🗡️', cost: 100, desc: 'レアの「銅の剣」を装備して出発する', reqFloor: 9 },
   { id: 'star', name: '星の導き', icon: '⭐', cost: 70, desc: '持ち帰る星のかけら +25%' },
-  { id: 'endure', name: '不屈の魂', icon: '🔥', cost: 90, desc: '冒険ごとに1回だけ、倒れずにHP1で踏みとどまる' },
-  { id: 'crystal', name: '透視の水晶', icon: '🔭', cost: 100, desc: '各階で1回、選んだ3×3を安全に調べられる' },
-  { id: 'dragonslayer', name: '竜殺しの紋章', icon: '📛', cost: 100, desc: 'ボスへのダメージ +40%' },
-  { id: 'heart2', name: '英雄の心臓', icon: '💗', cost: 130, desc: '最大HP +15', req: 'heart' },
-  { id: 'blade2', name: '英雄の剣技', icon: '🌟', cost: 150, desc: '攻撃 +3', req: 'blade' },
+  { id: 'endure', name: '不屈の魂', icon: '🔥', cost: 150, desc: '冒険ごとに1回だけ、倒れずにHP1で踏みとどまる', reqFloor: 9 },
+  { id: 'crystal', name: '透視の水晶', icon: '🔭', cost: 130, desc: '各階で1回、選んだ3×3を安全に調べられる', reqFloor: 9 },
+  { id: 'dragonslayer', name: '竜殺しの紋章', icon: '📛', cost: 130, desc: 'ボスへのダメージ +40%', reqFloor: 9 },
+  { id: 'heart2', name: '英雄の心臓', icon: '💗', cost: 160, desc: '最大HP +15', reqFloor: 9, req: 'heart' },
+  { id: 'blade2', name: '英雄の剣技', icon: '🌟', cost: 200, desc: '攻撃 +3', reqFloor: 9, req: 'blade' },
   { id: 'abyss', name: '深淵の羅針盤', icon: '🌀', cost: 220, desc: '深淵の誓いで持ち帰る星のかけら +50%', reqClear: 1 },
   { id: 'crown', name: '星の王冠', icon: '👑', cost: 320, desc: '攻撃・守り +2、最大HP +10、回復薬の効き目 +20%', reqClear: 1 },
 ];
 const RELIC = Object.fromEntries(RELICS.map(r => [r.id, r]));
+// 迷宮の異変：冒険ごとに1つ。悪いことと良いことがセット（初めての冒険だけはなし）
+const OMENS = [
+  { id: 'iron', name: '鉄の皮膚', icon: '🪨', desc: '魔物のHP +40%／経験値 ×1.4', hp: 1.4, xp: 1.4 },
+  { id: 'greed', name: '黄金熱', icon: '🪙', desc: '拾う金貨 ×2／行商人の値段 ×1.5', gold: 2, price: 1.5 },
+  { id: 'fog', name: '濃い霧', icon: '🌫️', desc: 'どの階も数字の2割が「?」／持ち帰る⭐ +30%', dark: 0.2, shards: 1.3 },
+  { id: 'swarm', name: '魔物の大群', icon: '🐜', desc: '魔物の数 +25%／各階の宝箱 +1', m: 1.25, chest: 1 },
+  { id: 'drought', name: '薬草の枯れ', icon: '🥀', desc: '床に回復薬が落ちていない／宝箱の装備のレア度が上がりやすい', nopot: 1, luck: 1 },
+  { id: 'fury', name: '魔物の怒り', icon: '😡', desc: '魔物の攻撃 +30%／最初に加護を1つ選べる', atk: 1.3, perk: 1 },
+  { id: 'powder', name: '火薬庫', icon: '🧨', desc: '火薬こぞうがよく出る／爆弾を3つ持って出発', boom: 0.12, bombs: 3 },
+  { id: 'calm', name: '静かな迷宮', icon: '🍃', desc: '魔物 −15%／持ち帰る⭐ −25%', m: 0.85, shards: 0.75 },
+];
+const OMEN = Object.fromEntries(OMENS.map(o => [o.id, o]));
+const omen = (run, k, d) => { const o = run && run.omen && OMEN[run.omen]; return o && o[k] != null ? o[k] : d; };
 const MAX_ASC = 10;
 
 // ================================================================
@@ -461,8 +474,12 @@ function newRun(asc) {
     time: 0, last: Date.now(), pending: [], fx: [], log: '', stage: 'board', over: false, won: false,
   };
   if (has('ancestor')) { run.eq.weapon = { b: 'w1c', r: 1, plus: 0, af: [['atk', 1]] }; }
+  if (meta.stats.runs > 0) run.omen = pick(OMENS).id;
+  run.bombs += omen(run, 'bombs', 0);
+  if (omen(run, 'perk', 0)) { run.perkQ = 1; run.offer = perkOffer(run); }
   meta.stats.runs++; saveMeta();
   nextFloor(run, 'normal');
+  if (run.omen) { const o = OMEN[run.omen]; addLog(run, `${run.log}<br>迷宮の異変 ${o.icon}<b>${o.name}</b>：${o.desc}`); }
   run.p.hp = pstats(run).mhp;
   return run;
 }
@@ -470,24 +487,25 @@ const ascMul = run => (1 + 0.2 * run.asc) * 1.25;
 function makeMon(run) {
   const area = areaOf(run.floor);
   const sp = Math.random() < 0.16 ? SPECIALS.filter(x => x.from <= run.floor) : [];
-  const t = sp.length ? pick(sp) : pick(MONS.filter(m => m.area === area));
+  let t = sp.length ? pick(sp) : pick(MONS.filter(m => m.area === area));
+  if (!sp.length && Math.random() < omen(run, 'boom', 0)) { t = SPECIALS[0]; sp.push(t); }
   const lvl = run.floor + rnd(0, 2);
   const am = ascMul(run);
   return { id: t.id, name: t.name, icon: t.icon, lvl, sp: sp.length ? t.id : undefined,
-    hp: Math.max(1, Math.round((3 + lvl * 2.8) * t.hp * am)),
-    atk: Math.max(1, Math.round((1 + lvl * 1.9) * t.atk * am)),
+    hp: Math.max(1, Math.round((3 + lvl * 2.8) * t.hp * am * omen(run, 'hp', 1))),
+    atk: Math.max(1, Math.round((1 + lvl * 1.9) * t.atk * am * omen(run, 'atk', 1))),
     def: Math.floor(lvl / 4), xp: lvl + 1, gold: Math.ceil(lvl / 3) };
 }
 function makeElite(run) {
   const t = pick(MONS.filter(m => m.area === areaOf(run.floor))), f = run.floor, am = ascMul(run);
-  const hp = Math.round((22 + f * 11) * am);
+  const hp = Math.round((22 + f * 11) * am * omen(run, 'hp', 1));
   return { id: t.id, name: `強敵 ${t.name}`, icon: t.icon, lvl: f + 3, boss: 1, elite: 1, hp, mhp: hp,
-    atk: Math.round((3 + f * 2.4) * am), def: Math.floor(f / 3), xp: f * 4 + 6, gold: f * 4 };
+    atk: Math.round((3 + f * 2.4) * am * omen(run, 'atk', 1)), def: Math.floor(f / 3), xp: f * 4 + 6, gold: f * 4 };
 }
 function makeBoss(run) {
   const B = BOSSES[run.floor], am = ascMul(run);
   return { id: B.id, name: B.name, icon: B.icon, lvl: run.floor + 3, boss: 1,
-    hp: Math.round(B.hp * am), mhp: Math.round(B.hp * am), atk: Math.round(B.atk * am), def: B.def,
+    hp: Math.round(B.hp * am * omen(run, 'hp', 1)), mhp: Math.round(B.hp * am * omen(run, 'hp', 1)), atk: Math.round(B.atk * am * omen(run, 'atk', 1)), def: B.def,
     xp: B.xp, gold: B.gold, shards: B.shards };
 }
 function nextFloor(run, type) {
@@ -510,7 +528,7 @@ function placeFloor(run, first) {
   const b = run.b, { w, h, cells } = b, cfg = FLOORS[run.floor];
   const banned = new Set([first, ...neighbors(first, w, h)]);
   const cand = shuffle([...cells.keys()].filter(i => !banned.has(i) && !cells[i].m));
-  const mcount = Math.round(cfg.m * fmod(run, 'm', 1));
+  const mcount = Math.round(cfg.m * fmod(run, 'm', 1) * omen(run, 'm', 1));
   for (let k = 0; k < mcount && k < cand.length; k++) cells[cand[k]].m = makeMon(run);
   for (let i = 0; i < cells.length; i++) cells[i].n = neighbors(i, w, h).filter(j => cells[j].m).length;
   const safe = shuffle([...cells.keys()].filter(i => !cells[i].m && i !== first));
@@ -521,10 +539,10 @@ function placeFloor(run, first) {
   const f = run.floor;
   const gp = 3 + Math.floor(f / 3);
   for (let k = 0; k < gp; k++) put('gold', rnd(1, 3) + f);
-  const chests = 1 + (Math.random() < 0.5 ? 1 : 0) + (has('map') ? 1 : 0) + fmod(run, 'chest', 0);
+  const chests = 1 + (Math.random() < 0.5 ? 1 : 0) + (has('map') ? 1 : 0) + fmod(run, 'chest', 0) + omen(run, 'chest', 0);
   for (let k = 0; k < chests; k++) put('chest');
   if (fmod(run, 'spring', 0)) put('spring');
-  put('potion'); if (Math.random() < 0.35) put('potion');
+  if (!omen(run, 'nopot', 0)) { put('potion'); if (Math.random() < 0.35) put('potion'); }
   if (Math.random() < 0.4) put('scroll');
   if (Math.random() < 0.45) put('bomb');
   b.placed = true;
@@ -535,7 +553,8 @@ function placeFloor(run, first) {
   for (let k = 0; k < sight && k < mons.length; k++) { cells[mons[k]].f = 1; cells[mons[k]].seen = 1; }
   if ((has('cartographer') || pk(run, 'scout')) && b.stairs >= 0) cells[b.stairs].known = 1;
   if (pk(run, 'nose')) for (const c of cells) if (c.it === 'chest') c.nose = 1;
-  if (fmod(run, 'dark', 0)) for (const c of cells) if (!c.m && c.n > 0 && Math.random() < 0.3) c.dk = 1;
+  const dk = fmod(run, 'dark', 0) ? 0.3 : omen(run, 'dark', 0);
+  if (dk) for (const c of cells) if (!c.m && c.n > 0 && Math.random() < dk) c.dk = 1;
 }
 function addLog(run, t) { run.log = t; }
 function fx(run, e) { run.fx.push(e); }
@@ -615,13 +634,13 @@ function collect(run, i) {
   if (!c.it || c.got) return;
   if (c.it === 'stairs') { addLog(run, '下へ続く<b>階段</b>を見つけた！ もう一度タップで降りる'); return; }
   c.got = 1;
-  if (c.it === 'gold') { const g = Math.round(c.a * (1 + s.gold) * fmod(run, 'gold', 1)); run.gold += g; fx(run, { t: 'gold', i, v: g }); }
+  if (c.it === 'gold') { const g = Math.round(c.a * (1 + s.gold) * fmod(run, 'gold', 1) * omen(run, 'gold', 1)); run.gold += g; fx(run, { t: 'gold', i, v: g }); }
   else if (c.it === 'potion') {
     if (run.potions < potCap(run)) { run.potions++; fx(run, { t: 'text', i, v: '🧪+1', c: '#06d6a0' }); }
     else { heal(run, Math.round(s.mhp * 0.3)); fx(run, { t: 'heal', i, v: Math.round(s.mhp * 0.3) }); }
   } else if (c.it === 'scroll') { run.scrolls++; fx(run, { t: 'text', i, v: '📜+1', c: '#5ad1ff' }); }
   else if (c.it === 'bomb') { run.bombs = (run.bombs || 0) + 1; fx(run, { t: 'text', i, v: '💣+1', c: '#ff9f43' }); }
-  else if (c.it === 'chest') { const it = genItem(run.floor, { luck: pk(run, 'lucky') }); recordCodex(it); run.pending.push(it); }
+  else if (c.it === 'chest') { const it = genItem(run.floor, { luck: pk(run, 'lucky') + omen(run, 'luck', 0) }); recordCodex(it); run.pending.push(it); }
   else if (c.it === 'spring') { run.p.hp = s.mhp; fx(run, { t: 'toast', v: '⛲ 癒やしの泉！ HPが全回復した' }); fx(run, { t: 'heal', i, v: 'MAX' }); }
 }
 const potCap = run => 5 + (has('bigbag') ? 3 : 0) + (run.potUp || 0) + pk(run, 'herb');
@@ -691,13 +710,13 @@ function kill(run, i, m, ambushed) {
   const s = pstats(run);
   run.kills++; meta.stats.kills++;
   if (!meta.mcodex[m.id]) { meta.mcodex[m.id] = 1; saveMeta(); }
-  let g = Math.round(m.gold * (1 + s.gold) * fmod(run, 'gold', 1));
+  let g = Math.round(m.gold * (1 + s.gold) * fmod(run, 'gold', 1) * omen(run, 'gold', 1));
   if (m.sp === 'goldy') g += Math.round(m.lvl * 5 * (1 + s.gold));
   if (g) { run.gold += g; if (m.sp === 'goldy') fx(run, { t: 'gold', i, v: g }); }
   if (s.vamp) heal(run, s.vamp);
   fx(run, { t: 'kill' });
-  gainXp(run, Math.round(m.xp * (1 + s.xp) * fmod(run, 'xp', 1)));
-  if (m.sp === 'mimic') { const it = genItem(run.floor, { luck: pk(run, 'lucky') + 1 }); recordCodex(it); run.pending.push(it); }
+  gainXp(run, Math.round(m.xp * (1 + s.xp) * fmod(run, 'xp', 1) * omen(run, 'xp', 1)));
+  if (m.sp === 'mimic') { const it = genItem(run.floor, { luck: pk(run, 'lucky') + 1 + omen(run, 'luck', 0) }); recordCodex(it); run.pending.push(it); }
   if (m.sp === 'boom') explode(run, i, ambushed);
 }
 function explode(run, i, ambushed) {
@@ -900,9 +919,9 @@ function chooseRoute(run, k) {
   else nextFloor(run, r.t);
 }
 function genShop(run) {
-  const f = run.floor + 1, d = has('merchant') ? 0.75 : 1;
+  const f = run.floor + 1, d = (has('merchant') ? 0.75 : 1) * omen(run, 'price', 1);
   const tier = () => Math.min(3, areaOf(f) + (Math.random() < 0.3 ? 1 : 0));
-  const items = [0, 1, 2].map(() => genItem(f, { tier: tier(), r: Math.max(1, rollRarity(f)) })).map(it => ({ it, price: itemPrice(it), sold: false }));
+  const items = [0, 1, 2].map(() => genItem(f, { tier: tier(), r: Math.max(1, rollRarity(f)) })).map(it => ({ it, price: Math.round(itemPrice(it) * omen(run, 'price', 1)), sold: false }));
   return { items, bag: Math.round((30 + (run.potUp || 0) * 25) * d), bagUsed: false, potion: Math.round((10 + f * 2) * d), scroll: Math.round((14 + f * 2) * d), bomb: Math.round((12 + f * 2) * d), rest: Math.round((15 + f * 4) * d), restUsed: false };
 }
 function enhance(run, slot) {
@@ -919,7 +938,7 @@ function shardMul(run) {
   let m = 1 + 0.2 * run.asc;
   if (has('star')) m += 0.25;
   if (run.asc > 0 && has('abyss')) m += 0.5;
-  return m;
+  return m * omen(run, 'shards', 1);
 }
 function endRun(run, won) {
   if (run.over) return;
@@ -941,7 +960,7 @@ function buyRelic(id) {
   if (has(id) || meta.shards < r.cost || !relicOpen(r)) return false;
   meta.shards -= r.cost; meta.relics[id] = 1; saveMeta(); return true;
 }
-const relicOpen = r => (!r.req || has(r.req)) && (!r.reqClear || meta.stats.clears > 0);
+const relicOpen = r => (!r.req || has(r.req)) && (!r.reqClear || meta.stats.clears > 0) && (!r.reqFloor || meta.stats.best >= r.reqFloor);
 
 // ================================================================
 //  画面
@@ -1029,7 +1048,7 @@ function renderHub() {
     if (k === 'start') {
       if (saved && !confirm('今の冒険を終わらせて、新しく潜りますか？（今の冒険で集めた星のかけらは持ち帰ります）')) return;
       if (saved) { endRun(saved, false); store.removeItem(RUN_KEY); }
-      RUN = newRun(meta.stats.clears > 0 ? meta.asc : 0); saveRun(RUN); mode = 'dig'; aimI = -1; renderGame();
+      RUN = newRun(meta.stats.clears > 0 ? meta.asc : 0); saveRun(RUN); mode = 'dig'; aimI = -1; renderGame(); if (RUN.offer) showPerk();
       if (!meta.seenHelp) { meta.seenHelp = true; saveMeta(); showHelp(); }
     }
     if (k === 'cont') { RUN = saved; RUN.last = Date.now(); RUN.fx = []; mode = 'dig'; aimI = -1; renderGame(); if (RUN.offer) showPerk(); }
@@ -1046,7 +1065,7 @@ function showRelics() {
   const draw = () => {
     const rows = RELICS.map(r => {
       const own = has(r.id), open = relicOpen(r);
-      const lock = !open ? (r.req ? `「${RELIC[r.req].name}」を手に入れると並ぶ` : '一度踏破すると並ぶ') : '';
+      const lock = !open ? (r.req && !has(r.req) ? `「${RELIC[r.req].name}」を手に入れると並ぶ` : r.reqFloor && meta.stats.best < r.reqFloor ? `${r.reqFloor}階にたどり着くと並ぶ（${r.reqFloor - 1}階のボスを倒す）` : '一度踏破すると並ぶ') : '';
       return `<div class="relic ${own ? 'owned' : ''} ${open ? '' : 'locked'}"><div class="ic">${open || own ? r.icon : '❔'}</div>
         <div class="info"><div class="nm">${open || own ? r.name : '？？？'}</div><div class="ds">${open || own ? r.desc : lock}</div></div>
         ${own ? '<span class="small" style="color:var(--ok)">所持</span>' : `<button class="gold" data-a="buy" data-v="${r.id}" ${!open || meta.shards < r.cost ? 'disabled' : ''}>⭐${r.cost}</button>`}</div>`;
@@ -1099,11 +1118,12 @@ function showHelp() {
     <h3>⚔️ 戦って育つ</h3><p>戦いは自動。倒すと経験値と金貨。レベルが上がると攻撃・守り・HPが伸びる。全部と戦う必要はない。巻物などで見つけた魔物はレベルも見えるので、強すぎる相手は放っておこう。</p>
     <h3>✨ 加護を選んで育つ</h3><p>レベルが上がるたびに<b>3つの加護から1つ選ぶ</b>。怪力・吸血・狩人の勘・砂金掘り・背水の陣・誘爆など25種。冒険ごとに違う育ち方になる。</p>
     <h3>🔀 行き先を選ぶ</h3><p>階段を降りると分かれ道。<b>宝物庫</b>（宝が多い）・<b>魔物の巣</b>（稼げるが危険）・<b>癒やしの泉</b>・<b>試練の間</b>（強敵と戦利品）・<b>闇の回廊</b>（数字が一部見えない）・<b>行商人</b>から選ぶ。</p>
+    <h3>🌀 迷宮の異変</h3><p>2回目の冒険からは、冒険ごとに<b>異変が1つ</b>起きる（魔物が硬いが経験値が多い、金貨が多いが行商人が高い、など）。今の異変は上の帯のマークと🎒装備画面で見られる。</p>
     <h3>👾 くせのある魔物</h3><p>🧨火薬こぞうは倒すと爆発してまわりを吹き飛ばす（連鎖もする。不意打ちだと巻き込まれる）。🟡黄金スライムは金貨どっさり、🧰ミミックは装備を落とす。🥷盗賊・🪬呪い師は不意打ちされると厄介。💣爆弾は3×3を吹き飛ばす（1回目のタップで範囲を確認、2回目で投げる）。1回で12マス以上開けると<b>大発掘</b>。</p>
     <h3>🗡️ 装備</h3><p>レア以上の装備には<b>付加効果</b>（会心・回復薬・ボスへのダメージ・不意打ち軽減・罠よけなど）がつく。レジェンドは3つ。行商人の<b>鍛冶屋</b>で+${MAX_PLUS}まで鍛えられる。</p>
     <h3>📦 宝と階段</h3><p>宝箱で装備、🧪回復薬、📜探知の巻物（魔物を3体見つける）。🚪階段で次の階へ。安全なマスを全部開ける<b>完全踏破</b>でボーナス。</p>
     <h3>👹 ボス</h3><p>4・8・12階にはボスが見えている。タップするたびに1回ずつ殴り合う。逃げて回復してから挑み直してもよい。12階の深淵竜を倒せば踏破。</p>
-    <h3>⭐ 持ち帰る</h3><p>倒れても、降りた階・ボス・完全踏破のぶんの<b>星のかけら</b>を持ち帰れる。レリック工房でずっと効くレリックと交換して、また潜ろう。踏破すると<b>深淵の誓い</b>（難しさ＋報酬アップ）が選べる。</p>
+    <h3>⭐ 持ち帰る</h3><p>倒れても、降りた階・ボス・完全踏破のぶんの<b>星のかけら</b>を持ち帰れる。レリック工房でずっと効くレリックと交換して、また潜ろう。強いレリックは<b>5階・9階にたどり着くと</b>並ぶ。踏破すると<b>深淵の誓い</b>（難しさ＋報酬アップ）が選べる。</p>
     <p class="small">数字のマスをタップすると、旗の数が合っているときにまわりをまとめて掘る。冒険は自動で保存される。</p>
   </div><div class="acts"><button class="main" data-a="close">わかった</button></div>`, { close: () => { closeModal(); if (screen === 'hub') renderHub(); } }, { dismiss: true });
 }
@@ -1132,7 +1152,7 @@ function renderGame() {
   for (let i = 0; i < b.cells.length; i++) cells += cellHtml(b.cells[i], i, aimSet.has(i));
   app.innerHTML = `
   <div class="top">
-    <div class="l1"><span class="floorname">${area.icon} ${RUN.floor}階</span><span class="small">${FTYPES[RUN.ftype || 'normal'].icon}${FTYPES[RUN.ftype || 'normal'].name}${RUN.asc ? `・誓い${RUN.asc}` : ''}</span>
+    <div class="l1"><span class="floorname">${area.icon} ${RUN.floor}階</span><span class="small">${FTYPES[RUN.ftype || 'normal'].icon}${FTYPES[RUN.ftype || 'normal'].name}${RUN.asc ? `・誓い${RUN.asc}` : ''}${RUN.omen ? `・${OMEN[RUN.omen].icon}` : ''}</span>
       <span class="spacer"></span><span>💰${RUN.gold}</span><span style="color:var(--star)">⭐${RUN.shards}</span>
       <button data-g="menu" style="padding:4px 10px">≡</button></div>
     <div class="bar" id="hpbar"><i style="width:${p.hp / s.mhp * 100}%;background:linear-gradient(90deg,#c9184a,#ef476f)"></i><span>HP ${p.hp} / ${s.mhp}</span></div>
@@ -1237,7 +1257,7 @@ function refresh() {
 }
 function showPerk() {
   const lv = RUN.p.lvl;
-  modal(`<h2>✨ レベルアップ！ Lv${lv}</h2><div class="small" style="margin-bottom:10px">加護を1つ選ぶ（この冒険のあいだ効く）${RUN.perkQ > 1 ? `・あと${RUN.perkQ}回` : ''}</div>
+  modal(`<h2>${lv === 1 && !RUN.p.xp && RUN.omen ? `${OMEN[RUN.omen].icon} 異変の加護` : `✨ レベルアップ！ Lv${lv}`}</h2><div class="small" style="margin-bottom:10px">加護を1つ選ぶ（この冒険のあいだ効く）${RUN.perkQ > 1 ? `・あと${RUN.perkQ}回` : ''}</div>
     <div class="list">${RUN.offer.map(id => { const p = PERK[id], n = pk(RUN, id);
       return `<button class="perk" data-a="pk" data-v="${id}"><div class="ic">${p.icon}</div><div><div class="nm">${p.name}${n ? ` <span class="small">（${n}→${n + 1}）</span>` : ''}</div><div class="ds">${p.desc}</div></div></button>`; }).join('')}</div>`,
     { pk: id => { takePerk(RUN, id); closeModal(); refresh(); } });
@@ -1318,6 +1338,7 @@ function showEquip(slot) {
   modal(`<h2>🎒 装備・加護・レリック</h2>${['weapon', 'armor', 'charm'].map(k => RUN.eq[k] ? itemCard(RUN.eq[k]) : `<div class="itemcard"><div class="ic">·</div><div class="small">${SLOT_NAME[k]}なし</div></div>`).join('<div style="height:6px"></div>')}
     <p class="small">${statLine(s)}<br>
     いちばんの大発掘 ${RUN.bestDig || 0}マス・経験値 ${RUN.p.xp}/${xpNeed(RUN.p.lvl)}・倒した魔物 ${RUN.kills}</p>
+    ${RUN.omen ? `<p><b>迷宮の異変</b>：${OMEN[RUN.omen].icon}${OMEN[RUN.omen].name}（${OMEN[RUN.omen].desc}）</p>` : ''}
     <p><b>加護</b>：${Object.keys(RUN.perks || {}).map(id => `${PERK[id].icon}${PERK[id].name}${RUN.perks[id] > 1 ? '×' + RUN.perks[id] : ''}`).join('・') || 'まだない'}</p>
     ${relics ? `<p>レリック：${relics}</p>` : ''}
     <div class="acts"><button data-a="close">閉じる</button></div>`, { close: closeModal }, { dismiss: true });
