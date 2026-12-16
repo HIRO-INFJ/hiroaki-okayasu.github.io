@@ -1343,7 +1343,7 @@ function renderShop() {
     const h = e.target.closest('[data-s]'); if (!h || h.disabled) return;
     const k = h.dataset.s;
     if (k === 'buy') {
-      const x = sh.items[+h.dataset.v]; if (x.sold || RUN.gold < x.price) return;
+      const x = sh.items[+h.dataset.v]; if (x.sold || RUN.gold < x.price || RUN.pending.length) return;
       RUN.gold -= x.price; x.sold = true; recordCodex(x.it); RUN.pending.push(x.it);
       saveRun(RUN); showChestShop(); return;
     }
@@ -1356,6 +1356,7 @@ function renderShop() {
     if (k === 'go') { nextFloor(RUN, RUN.nextType || 'normal'); saveRun(RUN); app.onclick = null; renderGame(); return; }
     saveRun(RUN); renderShop();
   };
+  if (RUN.pending.length) showChestShop();
 }
 function showChestShop() {
   const it = RUN.pending[0], slot = BASE[it.b].slot, old = RUN.eq[slot];
