@@ -1252,6 +1252,13 @@ function itemCard(it, label) {
     <div class="small">${label || SLOT_NAME[b.slot]}</div><div class="nm" style="color:${RARITY[it.r].color}">${itemName(it)} <span class="small">${RARITY[it.r].name}</span></div>
     <div class="ds">${itemDesc(it)}</div></div></div>`;
 }
+function curLine(it) {
+  const slot = BASE[it.b].slot, old = RUN.eq[slot];
+  return old ? `今の${SLOT_NAME[slot]}：<span style="color:${RARITY[old.r].color}">${itemName(old)}</span>（${itemDesc(old) || '効果なし'}）` : `今は${SLOT_NAME[slot]}を持っていない`;
+}
+function statLine(s) {
+  return `攻撃 ${s.atk}・守り ${s.def}・最大HP ${s.mhp}${s.gold ? `・金貨+${Math.round(s.gold * 100)}%` : ''}${s.xp ? `・経験値+${Math.round(s.xp * 100)}%` : ''}${s.vamp ? `・倒すと回復${s.vamp}` : ''}${s.crit ? `・会心${Math.round(s.crit * 100)}%` : ''}${s.boss ? `・ボスへ+${Math.round(s.boss * 100)}%` : ''}${s.guard ? `・不意打ち-${Math.round(s.guard * 100)}%` : ''}`;
+}
 function diffLine(it) {
   const slot = BASE[it.b].slot, old = RUN.eq[slot];
   const a = itemStats(it), o = old ? itemStats(old) : {};
@@ -1300,11 +1307,14 @@ function renderShop() {
   screen = 'shop';
   const sh = RUN.shop, s = pstats(RUN);
   const its = sh.items.map((x, k) => `<div style="margin-bottom:8px">${itemCard(x.it)}
+     <div class="small" style="margin-top:4px">${curLine(x.it)}</div>
      <div class="row" style="margin-top:4px"><span class="small">${diffLine(x.it)}</span><span class="spacer"></span>
      <button class="gold" data-s="buy" data-v="${k}" ${x.sold || RUN.gold < x.price ? 'disabled' : ''}>${x.sold ? '売り切れ' : `💰${x.price}`}</button></div></div>`).join('');
   app.innerHTML = `<div class="hub">
     <div class="logo"><div class="art">🧳🐫</div><h1 style="font-size:24px">行商人のテント</h1><div class="sub">「おや、こんな深くまで。見ていきな」</div></div>
     <div class="card row"><span>❤️ ${RUN.p.hp}/${s.mhp}</span><span>⚔️${s.atk} 🛡️${s.def}</span><span class="spacer"></span><b style="color:var(--gold)">💰${RUN.gold}</b></div>
+    <div class="card list"><div><b>🎒 いまの装備</b></div>${['weapon', 'armor', 'charm'].map(k => RUN.eq[k] ? itemCard(RUN.eq[k]) : `<div class="itemcard"><div class="ic">·</div><div class="small">${SLOT_NAME[k]}なし</div></div>`).join('')}
+      <div class="small">${statLine(s)}</div></div>
     <div class="card">${its}</div>
     <div class="card list">
       <div class="row">🧪 回復薬（${RUN.potions}/${potCap(RUN)}）<span class="spacer"></span><button class="gold" data-s="potion" ${RUN.gold < sh.potion || RUN.potions >= potCap(RUN) ? 'disabled' : ''}>💰${sh.potion}</button></div>
@@ -1339,7 +1349,8 @@ function renderShop() {
 }
 function showChestShop() {
   const it = RUN.pending[0], slot = BASE[it.b].slot, old = RUN.eq[slot];
-  modal(`<h2>🛒 買った！</h2>${itemCard(it)}<div class="vs">${diffLine(it)}</div>
+  modal(`<h2>🛒 買った！</h2>${itemCard(it, '買った' + SLOT_NAME[slot])}<div class="vs">装備すると： ${diffLine(it)}</div>
+    ${old ? itemCard(old, '今の' + SLOT_NAME[slot]) : `<div class="small" style="text-align:center">今は${SLOT_NAME[slot]}を持っていない</div>`}
     <div class="acts"><button class="main" data-a="eq">装備する${old ? `<br><span class="small">今のを売る +${sellPrice(old)}💰</span>` : ''}</button></div>`,
     { eq: () => { takeItem(RUN, true); saveRun(RUN); closeModal(); renderShop(); } });
 }
