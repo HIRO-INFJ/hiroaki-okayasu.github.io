@@ -1361,8 +1361,10 @@ function showChestShop() {
   const it = RUN.pending[0], slot = BASE[it.b].slot, old = RUN.eq[slot];
   modal(`<h2>🛒 買った！</h2>${itemCard(it, '買った' + SLOT_NAME[slot])}<div class="vs">装備すると： ${diffLine(it)}</div>
     ${old ? itemCard(old, '今の' + SLOT_NAME[slot]) : `<div class="small" style="text-align:center">今は${SLOT_NAME[slot]}を持っていない</div>`}
-    <div class="acts"><button class="main" data-a="eq">装備する${old ? `<br><span class="small">今のを売る +${sellPrice(old)}💰</span>` : ''}</button></div>`,
-    { eq: () => { takeItem(RUN, true); saveRun(RUN); closeModal(); renderShop(); } });
+    <div class="acts"><button class="main" data-a="eq">装備する${old ? `<br><span class="small">今のを売る +${sellPrice(old)}💰</span>` : ''}</button>
+    <button data-a="sell">装備しない<br><span class="small">買ったのを売る +${sellPrice(it)}💰</span></button></div>`,
+    { eq: () => { takeItem(RUN, true); saveRun(RUN); closeModal(); renderShop(); },
+      sell: () => { takeItem(RUN, false); saveRun(RUN); closeModal(); renderShop(); } });
 }
 function showResult() {
   const r = RUN; saveRun(r);
