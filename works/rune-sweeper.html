@@ -58,6 +58,7 @@ button.gold{background:linear-gradient(180deg,#e0a93a,#b47a12);border-color:#ffd
 .cell.h:active{filter:brightness(1.3)}
 .cell.o{background:#1c1829;box-shadow:inset 0 0 0 1px #2a2340}
 .cell.flag{font-size:calc(var(--cell)*.5)}
+.cell.danger{box-shadow:inset 0 0 0 2px #ff5c7a}
 .cell .mini{position:absolute;right:2px;bottom:1px;font-size:calc(var(--cell)*.28)}
 .cell .lv{position:absolute;left:1px;top:1px;font-size:calc(var(--cell)*.25);color:#fff;background:#000a;border-radius:3px;padding:0 2px}
 .cell.dead{opacity:.35}
@@ -636,6 +637,22 @@ function damage(run, d) {
   run.p.hp = 0;
   endRun(run, false);
 }
+// 旗の魔物に先制したときに受けるダメージの見込み（会心・棘なしで計算するので、実際はこれ以下）
+function predictTaken(run, m) {
+  const s = pstats(run);
+  let hp = m.hp, me = run.p.hp, taken = 0, first = true, turn = true, g = 0;
+  while (hp > 0 && me > 0 && g++ < 999) {
+    if (turn) {
+      let a = s.atk;
+      if (pk(run, 'berserk') && me * 2 <= s.mhp) a = Math.round(a * 1.5);
+      let d = Math.max(1, a - m.def);
+      if (first) { if (has('ambush')) d *= 2; d = Math.round(d * (1 + 0.6 * pk(run, 'pierce'))); first = false; }
+      hp -= d;
+    } else { const d = Math.max(1, m.atk - s.def); taken += d; me -= d; }
+    turn = !turn;
+  }
+  return taken;
+}
 function fight(run, i, flagged) {
   const m = run.b.cells[i].m, s = pstats(run);
   const ambush = !flagged && !s.first;
@@ -1078,7 +1095,7 @@ function showRecords() {
 function showHelp() {
   modal(`<h2>❓ 遊び方</h2><div class="howto">
     <h3>⛏️ マスを掘る</h3><p>タップで掘る。数字は<b>まわり8マスにいる魔物の数</b>。マインスイーパーと同じように魔物の場所を読もう。</p>
-    <h3>🚩 旗を立てて先制</h3><p>長押し（PCは右クリック）か「🚩旗」モードで旗を立てる。<b>旗のマスをタップすると先制攻撃</b>。旗なしで魔物を掘ると<b>不意打ち（1.5倍）</b>を受ける。何もないマスの旗を叩くと罠でダメージ。</p>
+    <h3>🚩 旗を立てて先制</h3><p>長押し（PCは右クリック）か「🚩旗」モードで旗を立てる。<b>旗のマスをタップすると先制攻撃</b>。旗なしで魔物を掘ると<b>不意打ち（1.5倍）</b>を受ける。何もないマスの旗を叩くと罠でダメージ。正体が見えている魔物のうち、戦うと倒されそうな相手は<b>赤い枠と☠️</b>で知らせる。</p>
     <h3>⚔️ 戦って育つ</h3><p>戦いは自動。倒すと経験値と金貨。レベルが上がると攻撃・守り・HPが伸びる。全部と戦う必要はない。巻物などで見つけた魔物はレベルも見えるので、強すぎる相手は放っておこう。</p>
     <h3>✨ 加護を選んで育つ</h3><p>レベルが上がるたびに<b>3つの加護から1つ選ぶ</b>。怪力・吸血・狩人の勘・砂金掘り・背水の陣・誘爆など25種。冒険ごとに違う育ち方になる。</p>
     <h3>🔀 行き先を選ぶ</h3><p>階段を降りると分かれ道。<b>宝物庫</b>（宝が多い）・<b>魔物の巣</b>（稼げるが危険）・<b>癒やしの泉</b>・<b>試練の間</b>（強敵と戦利品）・<b>闇の回廊</b>（数字が一部見えない）・<b>行商人</b>から選ぶ。</p>
@@ -1147,11 +1164,12 @@ function cellHtml0(c, i) {
     return `<div class="cell boss${c.m.elite ? ' elite' : ''}" data-i="${i}">${c.m.icon}<div class="bhp"><i style="width:${c.m.hp / c.m.mhp * 100}%"></i></div></div>`;
   }
   if (!c.o) {
-    let inner = c.f ? (c.seen && c.m ? `<span style="font-size:calc(var(--cell)*.42)">${c.m.icon}</span><span class="lv">${c.m.lvl}</span><span class="mini">🚩</span>` : '🚩') : '';
+    const danger = c.f && c.seen && c.m && predictTaken(RUN, c.m) >= RUN.p.hp;
+    let inner = c.f ? (c.seen && c.m ? `<span style="font-size:calc(var(--cell)*.42)">${c.m.icon}</span><span class="lv">${c.m.lvl}</span><span class="mini">${danger ? '☠️' : '🚩'}</span>` : '🚩') : '';
     const known = c.known ? ' known' : '';
     if (c.known && !c.f) inner = '<span style="opacity:.6">🚪</span>';
     if (c.nose && !c.f) inner = '<span style="opacity:.45">📦</span>';
-    return `<div class="cell h${c.f ? ' flag' : ''}${known}" data-i="${i}">${inner}</div>`;
+    return `<div class="cell h${c.f ? ' flag' : ''}${known}${danger ? ' danger' : ''}" data-i="${i}">${inner}</div>`;
   }
   if (c.m) return `<div class="cell o dead" data-i="${i}">${c.m.icon}</div>`;
   if (c.it === 'stairs') return `<div class="cell o stairs" data-i="${i}">🚪${c.n ? `<span class="mini n${c.n}">${c.n}</span>` : ''}</div>`;
