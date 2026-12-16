@@ -831,12 +831,13 @@ function scan(run, i) {
   addLog(run, '🔭 透視の水晶で3×3を見通した');
   after(run);
 }
+const potHeal = s => Math.round(s.mhp * (has('crown') ? 0.6 : 0.5) * (1 + s.potion));
 function usePotion(run) {
   if (!run.potions || run.over) return;
   const s = pstats(run);
   if (run.p.hp >= s.mhp) { addLog(run, 'HPはもう満タンだ'); return; }
   run.potions--;
-  const v = Math.round(s.mhp * (has('crown') ? 0.6 : 0.5) * (1 + s.potion));
+  const v = potHeal(s);
   heal(run, v); fx(run, { t: 'toast', v: `🧪 HP +${v}` });
 }
 function useScroll(run) {
@@ -1297,7 +1298,7 @@ function showEquip(slot) {
   const s = pstats(RUN);
   const relics = RELICS.filter(r => has(r.id)).map(r => r.icon).join(' ');
   modal(`<h2>🎒 装備・加護・レリック</h2>${['weapon', 'armor', 'charm'].map(k => RUN.eq[k] ? itemCard(RUN.eq[k]) : `<div class="itemcard"><div class="ic">·</div><div class="small">${SLOT_NAME[k]}なし</div></div>`).join('<div style="height:6px"></div>')}
-    <p class="small">攻撃 ${s.atk}・守り ${s.def}・最大HP ${s.mhp}${s.gold ? `・金貨+${Math.round(s.gold * 100)}%` : ''}${s.xp ? `・経験値+${Math.round(s.xp * 100)}%` : ''}${s.vamp ? `・倒すと回復${s.vamp}` : ''}${s.crit ? `・会心${Math.round(s.crit * 100)}%` : ''}${s.boss ? `・ボスへ+${Math.round(s.boss * 100)}%` : ''}${s.guard ? `・不意打ち-${Math.round(s.guard * 100)}%` : ''}<br>
+    <p class="small">${statLine(s)}<br>
     いちばんの大発掘 ${RUN.bestDig || 0}マス・経験値 ${RUN.p.xp}/${xpNeed(RUN.p.lvl)}・倒した魔物 ${RUN.kills}</p>
     <p><b>加護</b>：${Object.keys(RUN.perks || {}).map(id => `${PERK[id].icon}${PERK[id].name}${RUN.perks[id] > 1 ? '×' + RUN.perks[id] : ''}`).join('・') || 'まだない'}</p>
     ${relics ? `<p>レリック：${relics}</p>` : ''}
@@ -1326,11 +1327,11 @@ function renderShop() {
       <div class="small">${statLine(s)}</div></div>
     <div class="card">${its}</div>
     <div class="card list">
-      <div class="row">🧪 回復薬（${RUN.potions}/${potCap(RUN)}）<span class="spacer"></span><button class="gold" data-s="potion" ${RUN.gold < sh.potion || RUN.potions >= potCap(RUN) ? 'disabled' : ''}>💰${sh.potion}</button></div>
+      <div class="row"><span>🧪 回復薬（${RUN.potions}/${potCap(RUN)}）<br><span class="small">使うとHP+${potHeal(s)}</span></span><span class="spacer"></span><button class="gold" data-s="potion" ${RUN.gold < sh.potion || RUN.potions >= potCap(RUN) ? 'disabled' : ''}>💰${sh.potion}</button></div>
       <div class="row">👝 薬袋を広げる（持てる回復薬+1）<span class="spacer"></span><button class="gold" data-s="bag" ${RUN.gold < sh.bag || sh.bagUsed ? 'disabled' : ''}>${sh.bagUsed ? '済み' : `💰${sh.bag}`}</button></div>
-      <div class="row">📜 探知の巻物（${RUN.scrolls}）<span class="spacer"></span><button class="gold" data-s="scroll" ${RUN.gold < sh.scroll ? 'disabled' : ''}>💰${sh.scroll}</button></div>
-      <div class="row">💣 爆弾（${RUN.bombs || 0}）<span class="spacer"></span><button class="gold" data-s="bomb" ${RUN.gold < sh.bomb ? 'disabled' : ''}>💰${sh.bomb}</button></div>
-      <div class="row">🛏️ ひと休み（HP全回復）<span class="spacer"></span><button class="gold" data-s="rest" ${RUN.gold < sh.rest || sh.restUsed || RUN.p.hp >= s.mhp ? 'disabled' : ''}>${sh.restUsed ? '済み' : `💰${sh.rest}`}</button></div>
+      <div class="row"><span>📜 探知の巻物（${RUN.scrolls}）<br><span class="small">隠れた魔物を3体見つけて旗を立てる</span></span><span class="spacer"></span><button class="gold" data-s="scroll" ${RUN.gold < sh.scroll ? 'disabled' : ''}>💰${sh.scroll}</button></div>
+      <div class="row"><span>💣 爆弾（${RUN.bombs || 0}）<br><span class="small">3×3マスを吹き飛ばし、魔物に${bombPower({ ...RUN, floor: RUN.floor + 1 })}ダメージ（${RUN.floor + 1}階で）</span></span><span class="spacer"></span><button class="gold" data-s="bomb" ${RUN.gold < sh.bomb ? 'disabled' : ''}>💰${sh.bomb}</button></div>
+      <div class="row"><span>🛏️ ひと休み（HP全回復）${RUN.p.hp < s.mhp ? `<br><span class="small">今ならHP+${s.mhp - RUN.p.hp}</span>` : ''}</span><span class="spacer"></span><button class="gold" data-s="rest" ${RUN.gold < sh.rest || sh.restUsed || RUN.p.hp >= s.mhp ? 'disabled' : ''}>${sh.restUsed ? '済み' : `💰${sh.rest}`}</button></div>
     </div>
     <div class="card list"><div><b>⚒️ 鍛冶屋</b> <span class="small">装備を鍛えると基本の能力が上がる（最大+${MAX_PLUS}）</span></div>
       ${['weapon', 'armor', 'charm'].filter(k => RUN.eq[k]).map(k => { const it = RUN.eq[k], pl = it.plus || 0, pr = enhPrice(it);
