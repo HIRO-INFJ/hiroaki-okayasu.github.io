@@ -1259,12 +1259,21 @@ function curLine(it) {
 function statLine(s) {
   return `攻撃 ${s.atk}・守り ${s.def}・最大HP ${s.mhp}${s.gold ? `・金貨+${Math.round(s.gold * 100)}%` : ''}${s.xp ? `・経験値+${Math.round(s.xp * 100)}%` : ''}${s.vamp ? `・倒すと回復${s.vamp}` : ''}${s.crit ? `・会心${Math.round(s.crit * 100)}%` : ''}${s.boss ? `・ボスへ+${Math.round(s.boss * 100)}%` : ''}${s.guard ? `・不意打ち-${Math.round(s.guard * 100)}%` : ''}`;
 }
+const DIFF_KEYS = [['atk', '攻撃'], ['def', '守り'], ['hp', 'HP'], ['vamp', '倒すと回復'], ['sight', '見える魔物'],
+  ['gold', '金貨', 1], ['xp', '経験値', 1], ['potion', '回復薬', 1], ['crit', '会心', 1], ['guard', '不意打ち軽減', 1], ['boss', 'ボス・強敵へ', 1],
+  ['first', '必ず先手', 2], ['phoenix', '1回よみがえる', 2], ['trap', '罠を受けない', 2]];
+function statDiff(a, o) {
+  return DIFF_KEYS.map(([k, n, t]) => {
+    const d = Math.round(((a[k] || 0) - (o[k] || 0)) * 100) / 100;
+    if (!d) return '';
+    const txt = t === 2 ? `${n}${d > 0 ? 'がつく' : 'がなくなる'}` : `${n}${d > 0 ? '+' : ''}${t ? Math.round(d * 100) + '%' : d}`;
+    return `<span class="${d > 0 ? 'up' : 'down'}">${txt}</span>`;
+  }).filter(Boolean);
+}
 function diffLine(it) {
-  const slot = BASE[it.b].slot, old = RUN.eq[slot];
-  const a = itemStats(it), o = old ? itemStats(old) : {};
-  const keys = [['atk', '攻撃'], ['def', '守り'], ['hp', 'HP']];
-  const parts = keys.map(([k, n]) => { const d = (a[k] || 0) - (o[k] || 0); return d ? `<span class="${d > 0 ? 'up' : 'down'}">${n}${d > 0 ? '+' : ''}${d}</span>` : ''; }).filter(Boolean);
-  return parts.length ? parts.join('　') : '<span class="small">攻撃・守り・HPは変わらない</span>';
+  const old = RUN.eq[BASE[it.b].slot];
+  const parts = statDiff(itemStats(it), old ? itemStats(old) : {});
+  return parts.length ? parts.join('　') : '<span class="small">能力は変わらない</span>';
 }
 function showChest() {
   const it = RUN.pending[0], slot = BASE[it.b].slot, old = RUN.eq[slot];
@@ -1325,7 +1334,8 @@ function renderShop() {
     </div>
     <div class="card list"><div><b>⚒️ 鍛冶屋</b> <span class="small">装備を鍛えると基本の能力が上がる（最大+${MAX_PLUS}）</span></div>
       ${['weapon', 'armor', 'charm'].filter(k => RUN.eq[k]).map(k => { const it = RUN.eq[k], pl = it.plus || 0, pr = enhPrice(it);
-        return `<div class="row">${BASE[it.b].icon} <span style="color:${RARITY[it.r].color}">${itemName(it)}</span><span class="spacer"></span>
+        const up = pl < MAX_PLUS ? statDiff(itemStats({ ...it, plus: pl + 1 }), itemStats(it)).join('　') : '';
+        return `<div class="row">${BASE[it.b].icon} <span><span style="color:${RARITY[it.r].color}">${itemName(it)}</span>${up ? `<br><span class="small">鍛えると ${up}</span>` : ''}</span><span class="spacer"></span>
         <button class="gold" data-s="enh" data-v="${k}" ${pl >= MAX_PLUS || RUN.gold < pr ? 'disabled' : ''}>${pl >= MAX_PLUS ? '最大' : `+${pl + 1} 💰${pr}`}</button></div>`; }).join('') || '<div class="small">装備がない</div>'}
     </div>
     <button class="main" data-s="go" style="padding:14px">⬇️ ${RUN.floor + 1}階へ</button></div>`;
