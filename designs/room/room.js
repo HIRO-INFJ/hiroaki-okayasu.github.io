@@ -112,11 +112,11 @@ const homeDir = new THREE.Vector3(.56, .5, .66).normalize(), homeAt = new THREE.
 const homeDist = () => Math.max(14.6, 16.2 / (W / H)) * (W / H < .8 ? .86 : 1);
 function poseFor(id) {
   if (!id) return { at: homeAt.clone(), pos: homeAt.clone().addScaledVector(homeDir, homeDist()) };
-  const v = VIEW[id], aw = wide() ? W - 460 : W, ah = wide() ? H - 120 : H * .5 - 90;   // 紙に隠れない残りの広さに収める
+  const v = VIEW[id], aw = wide() ? W - 460 : W, ah = wide() ? H - 40 : H * .5 - 30;   // 紙に隠れない残りの広さに収める
   const k = Math.max(H / ah * .82, 1.15 * H / aw * .82);
   return { at: v.at.clone(), pos: v.at.clone().addScaledVector(v.from.clone().sub(v.at), k) };
 }
-function shift(id) { offTo.set(id && wide() ? 220 : 0, id && !wide() ? H * .25 : (id ? 0 : 18)); }
+function shift(id) { offTo.set(id && wide() ? 220 : 0, id && !wide() ? H * .25 : 0); }
 function fly(id, ms = 1250) {
   const to = poseFor(id); orbit.enabled = false; shift(id);
   if (calm) ms = 1;
@@ -180,6 +180,23 @@ async function build() {
   const note = tex(draw(64, 64, (g) => { g.fillStyle = '#ffae42'; g.font = '900 52px sans-serif'; g.textAlign = 'center'; g.fillText('♪', 32, 50); }));
   for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: i < 5 ? soft : note, transparent: true, depthWrite: false, opacity: 0 })); s.userData = { i, note: i >= 5 }; scene.add(s); puffs.push(s); }
   cy = buildCyber(scene, soft);
+  memos();
+}
+
+// コルクボードのメモ 2 枚に、隠しギミックのヒントを手書きする（サイバールームでは帰り方に変わる）
+function memos() {
+  const chair = (g, x, y) => { g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 26, y - 78); g.lineTo(x - 34, y); g.lineTo(x + 38, y); g.moveTo(x, y); g.lineTo(x, y + 40); g.moveTo(x - 36, y + 56); g.lineTo(x, y + 40); g.lineTo(x + 36, y + 56); g.stroke();
+    g.beginPath(); g.ellipse(x, y + 4, 92, 30, 0, -.5, Math.PI * 1.35); g.stroke(); const ex = x + 92 * Math.cos(-.5), ey = y + 4 + 30 * Math.sin(-.5); g.beginPath(); g.moveTo(ex - 26, ey - 4); g.lineTo(ex, ey); g.lineTo(ex + 6, ey + 26); g.stroke(); };
+  for (const [x, z, w, h, a, bg, day, night, pic] of [
+    [.47, 2.06, .24, .27, 3, '#ffffff', ['つかれたら', '椅子で くるくる', '×3'], ['帰り道も', '椅子で くるくる', '×3'], true],
+    [.16, 2.1, .22, .17, -5, '#ffd76a', ['時計は、さわると', 'せっかちになる'], ['ランプは、さわると', '着がえる'], false],
+  ]) {
+    const W2 = 480, H2 = Math.round(W2 * h / w), paper = (lines, paint, ink) => { const c = draw(W2, H2, () => {}), t = tex(c), go = () => { const g = c.getContext('2d'); g.fillStyle = paint; g.fillRect(0, 0, W2, H2); g.fillStyle = g.strokeStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 54px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif';
+      if (pic) { g.fillText(lines[0], 240, 112); g.fillText(lines[1], 240, 184); chair(g, 190, 380); g.font = '900 92px "Zen Maru Gothic", sans-serif'; g.fillText(lines[2], 378, 392); } else { g.font = '700 47px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; lines.forEach((l, i) => g.fillText(l, 240, 172 + i * 76)); } t.needsUpdate = true; };
+      go(); document.fonts.load('700 54px "Zen Maru Gothic"', lines.join('')).then(go, () => {}); return t; };
+    const t = paper(day, bg, '#33404a'), geo = new THREE.PlaneGeometry(w * .97, h * .97); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(16).fill(.8), 4));
+    const m = new THREE.Mesh(geo, surface(t, t, { tint: [0xe6e2da, 0x8d8a86], cyber: paper(night, '#1a1533', pic ? '#7ff0ff' : '#ff9ade') })); m.position.copy(B(x, 2.1475, z)); m.rotation.z = -R(a); m.userData.spot = 'journal'; scene.add(m); pickable.push(m);
+  }
 }
 
 // 本棚の箱に、作品のアイコンを刷る

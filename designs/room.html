@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Tilt+Neon&family=Yellowtail&display=swap" rel="stylesheet" />
   <link rel="preload" as="fetch" href="room/room.glb" crossorigin />
 
   <style>
@@ -133,12 +133,21 @@
       .sheet header { padding: 14px 12px 8px 20px; } .sheet h2 { font-size: 21px; } .sheet .in { padding: 2px 20px 22px; }
       body.open .tools, body.open .who { opacity: 0; pointer-events: none; }
     }
+    /* 画面には部屋だけを出す。ボタン類は、キーボード（Tab）で触れたときと、3D が動かない環境（flat）でだけ現れる */
+    canvas#gl { outline: none; }
+    .tools, .places { opacity: 0; pointer-events: none; z-index: 8; transition: opacity .2s; }
+    .tools:has(:focus-visible), .places:has(:focus-visible), .flat .places { opacity: 1; pointer-events: auto; }
+    body:not(.flat) .who { clip-path: inset(50%); }
+    .tag i { display: none; }
+    .sheet { top: 20px; max-height: calc(100dvh - 40px); }
+    @media (max-width: 760px) { .sheet { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); } body.open .tools:has(:focus-visible) { opacity: 1; pointer-events: auto; } .flat .sheet { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); } }
+    @media (min-width: 761px) { .flat .sheet { max-height: calc(100dvh - 112px); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; } }
   </style>
 <script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-  <div id="stage"><canvas id="gl" aria-label="Hiro の部屋の 3D。下のボタンからも同じ場所へ行けます。" role="img"></canvas></div>
+  <div id="stage"><canvas id="gl" aria-label="Hiro の部屋の 3D。Tab キーで出るボタンからも同じ場所へ行けます。" role="img" tabindex="-1"></canvas></div>
   <div id="tags" aria-hidden="true"></div>
 
   <header class="who"><h1>Hiroaki Okayasu</h1><p>Developer · Creator の部屋</p></header>
@@ -151,7 +160,6 @@
       <button data-m="3" aria-pressed="true" title="レンダー" aria-label="レンダー"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 10.5A4.5 4.5 0 0 1 11.5 7.5"/></svg></button>
     </div>
     <div class="bar"><button id="light"></button></div>
-    <div class="bar"><button id="design"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><path d="M19 9v9a2 2 0 0 1-2 2H8"/></svg>デザイン</button></div>
   </div>
 
   <aside class="sheet" id="sheet" aria-labelledby="sheet-t">
@@ -169,7 +177,7 @@
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
   } }</script>
 
-  <!-- 中身（3D が動かない環境でも、下のボタンから全部読める） -->
+  <!-- 中身（3D が動かない環境では、下にボタンが出て全部読める） -->
   <script>
   (function () {
     'use strict';
@@ -250,7 +258,7 @@
         item('Automation Systems', 'Notion を中心に据えたデータ連携・自動化パイプラインの設計・実装。', 'Python、Playwright、Gemini API、GAS') +
         item('Web / App Development', 'React・Next.js・Supabase によるフルスタック開発。Chrome 拡張機能の設計・公開も。', 'Next.js、Supabase、TypeScript、Chrome 拡張') +
         item('Content Creation', 'note.com での技術記事・体験記の執筆。AI と自動化を活用した効率的な発信。', 'note.com、技術記事') +
-        '<div class="row"><button class="btn main" data-design="os">このパソコン（HiroOS）を起動する</button></div>' },
+        '<div class="row"><button class="btn main" data-design="os">HiroOS を起動する</button><button class="btn" id="design">ほかのデザインを見る</button></div>' },
       tennis: { nav: 'Tennis', tag: 'ラケット', title: 'テニスの道具', html: () => `<p>壁のラケットは Babolat の Pure Aero 2022。週末はコートへ。自分が使いたくて作った、テニスの作品です。</p><div id="list" style="margin-top:14px">${WORKS.filter(w => ['stringing', 'match-editor', 'score', 'tennis-log'].includes(w.id)).map(workRow).join('')}</div>` },
       music: { nav: 'Hiro FM', tag: 'ギター', title: 'Hiro FM', html: () => `
         <div class="fm"><div class="ch" id="ch">${Radio.chord || '–'}</div><div class="muted" id="tn"></div><div class="row"><button class="btn main" id="play"></button><input id="vol" type="range" min="0" max="1" step=".01" value="${Radio.vol}" aria-label="音量" /></div></div>
@@ -330,9 +338,9 @@
     };
     App.home = () => {
       if (!App.now) return;
-      const b = $(`[data-spot="${App.now}"]`); App.now = App.work = null; document.body.classList.remove('open'); mark();
+      App.now = App.work = null; document.body.classList.remove('open'); mark();
       history.replaceState(null, '', location.pathname + location.search);
-      App.onspot(null); App.onwork(null); if (sheet.contains(document.activeElement)) b.focus({ preventScroll: true });
+      App.onspot(null); App.onwork(null); if (sheet.contains(document.activeElement)) $('#gl').focus({ preventScroll: true });
     };
     App.pick = (id, scroll) => {
       App.work = App.work === id ? null : id;
@@ -355,7 +363,7 @@
       App.ontime(t);
     };
     App.setCyber = (on) => {      // 隠しモード（入り方は room/cyber.js）
-      App.cyber = Radio.cyber = on; document.documentElement.toggleAttribute('data-cyber', on); $('.who p').textContent = on ? 'Developer · Creator の電脳室' : 'Developer · Creator の部屋';
+      App.cyber = Radio.cyber = on; document.documentElement.toggleAttribute('data-cyber', on); $('.who p').textContent = on ? 'Developer · Creator — Buen Camino!' : 'Developer · Creator の部屋';
       App.setTime(App.time); App.oncyber(on);
     };
     function mark() { $$('button', places).forEach(b => { const on = b.dataset.spot === App.now; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }); }
@@ -372,12 +380,12 @@
       else if (b.dataset.design) window.DesignSwitcher.go(b.dataset.design);
       else if (b.dataset.step) App.see(App.shot + +b.dataset.step);
       else if (b.dataset.shot) App.see(+b.dataset.shot);
+      else if (b.id === 'design') window.DesignSwitcher.open();
       else if (b.id === 'zoom') big.showModal();
       else if (b.dataset.cat) { $$('.cats button', body).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.w', body).forEach(x => { x.hidden = b.dataset.cat !== 'all' && WORKS.find(w => w.id === x.dataset.id).cat !== b.dataset.cat; }); }
       else if (b.parentElement.classList.contains('w')) App.pick(b.parentElement.dataset.id);
     });
     $('#close').onclick = App.home;
-    $('#design').onclick = () => window.DesignSwitcher.open();
     $('#light').onclick = () => App.cyber ? App.setCyber(false) : App.setTime(App.time === 'day' ? 'night' : 'day');
     let bigWasOpen = false; addEventListener('keydown', () => { bigWasOpen = big.open; }, true);
     let sheetWasOpen = false;   // Esc はデザイン選択が開いていればそちらを先に閉じる
@@ -386,7 +394,7 @@
 
     const hr = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', hour12: false });
     App.setTime(hr >= 6 && hr < 18 ? 'day' : 'night');
-    App.fail = () => { const l = $('#load'); if (l.classList.contains('done')) return; $('#load .t').hidden = true; $('p', l).textContent = 'お使いの環境では 3D の部屋を表示できませんでした。中身は下のボタンから全部読めます。'; $('#shade').hidden = $('#tags').hidden = true; };
+    App.fail = () => { const l = $('#load'); if (l.classList.contains('done')) return; document.body.classList.add('flat'); $('#load .t').hidden = true; $('p', l).textContent = 'お使いの環境では 3D の部屋を表示できませんでした。中身は下のボタンから全部読めます。'; $('#shade').hidden = $('#tags').hidden = true; };
     if (SPOTS[location.hash.slice(1)]) App.go(location.hash.slice(1), false);
   })();
   </script>

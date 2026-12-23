@@ -70,10 +70,21 @@ export function buildCyber(scene, ballTex) {
     m.position.copy(p).lerp(q, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize()); root.add(m); tubes.push(m);
   }
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-  // 壁のネオン
-  const signs = [['電脳', 0], ['HIRO ROOM', 1]].map(([s, c], i) => {
-    const t = tex(draw(1024, 256, (g) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = i ? '700 138px "Avenir Next", "Helvetica Neue", Arial, sans-serif' : '600 215px "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.shadowColor = '#fff'; g.globalAlpha = .4; g.shadowBlur = 22; g.lineWidth = i ? 9 : 5; g.strokeText(s, 512, 132); g.globalAlpha = 1; g.shadowBlur = 0; g.lineWidth = i ? 6 : 4; g.strokeText(s, 512, 132); }));
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(i ? 1.36 : 1.7, i ? .34 : .425), new THREE.MeshBasicMaterial({ map: t, ...add })); m.position.copy(i ? B(.2, 2.14, 2.48) : B(-1.32, 2.14, 2.36)); m.userData.c = c; root.add(m); return m;
+  // 壁のネオン。黄色いホタテ貝と矢印は、カミーノ（スペインの巡礼路）の道しるべ
+  const glow = (g, col, lw, path) => { g.lineCap = g.lineJoin = 'round'; g.shadowColor = col; for (const [bl, w, c] of [[38, lw, col], [14, lw, col], [0, lw * .42, '#fff']]) { g.shadowBlur = bl; g.lineWidth = w; g.strokeStyle = c; g.globalAlpha = c === '#fff' ? .8 : 1; g.beginPath(); path(g); g.stroke(); } g.globalAlpha = 1; };
+  const type = (g, s, x, y, col) => { g.textBaseline = 'middle'; g.shadowColor = col; g.fillStyle = col; for (const bl of [44, 16]) { g.shadowBlur = bl; g.fillText(s, x, y); } g.shadowBlur = 0; g.globalAlpha = .42; g.fillStyle = '#fff'; g.fillText(s, x, y); g.globalAlpha = 1; };
+  const YELLOW = '#ffc81f';
+  const shell = (g) => { const n = 8, at = (i, r) => { const a = Math.PI * (1.06 + .88 * i / n) ; return [150 + Math.cos(a) * r, 206 + Math.sin(a) * r * 1.12 ]; };
+    g.moveTo(...at(0, 104)); for (let i = 0; i < n; i++) { const [cx, cy] = at(i + .5, 134); g.quadraticCurveTo(cx, cy, ...at(i + 1, 104)); }
+    g.lineTo(182, 238); g.lineTo(118, 238); g.closePath(); for (let i = 1; i < n; i++) { g.moveTo(150 + (i - n / 2) * 6, 226); g.lineTo(...at(i, 88)); } };
+  const arrow = (x, y, w) => (g) => { g.moveTo(x, y); g.lineTo(x + w, y); g.moveTo(x + w - 46, y - 44); g.lineTo(x + w, y); g.lineTo(x + w - 46, y + 44); };
+  const signs = [
+    [1180, 280, 1.74, B(-1.36, 2.14, 2.42), 0, (g, A, Bb) => { glow(g, YELLOW, 7, shell); g.font = '172px Yellowtail, "Snell Roundhand", cursive'; type(g, 'Buen Camino', 296, 152, Bb); }],
+    [1100, 220, 1.15, B(.24, 2.14, 2.47), 0, (g, A, Bb) => { g.textAlign = 'center'; g.font = '176px "Tilt Neon", "Avenir Next", sans-serif'; type(g, 'HIRO ROOM', 550, 112, A); }],
+    [1500, 200, 1.9, B(-2.46, 0, 2.53), 90, (g, A) => { g.font = '116px "Tilt Neon", "Avenir Next", sans-serif'; type(g, 'DON\u2019T STOP WALKING', 40, 102, A); glow(g, YELLOW, 11, arrow(1270, 98, 170)); }],
+  ].map(([w, h, size, pos, ry, fn]) => {
+    const c = draw(w, h, () => {}), t = tex(c), m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * h / w), new THREE.MeshBasicMaterial({ map: t, ...add })); m.position.copy(pos); m.rotation.y = ry * Math.PI / 180; root.add(m);
+    m.userData.paint = (A, Bb) => { const g = c.getContext('2d'); g.save(); g.clearRect(0, 0, w, h); fn(g, A, Bb); g.restore(); t.needsUpdate = true; }; return m;
   });
   // 机の左右に浮かぶ画面
   const holo = [[-.52, 24], [.94, -24]].map(([x, a], i) => {
@@ -95,8 +106,8 @@ export function buildCyber(scene, ballTex) {
   const dg = new THREE.BufferGeometry().setFromPoints(dust), dustM = new THREE.PointsMaterial({ size: .028, map: ballTex, opacity: .7, ...add }); root.add(new THREE.Points(dg, dustM));
 
   let lastDraw = -1, near = 0;
-  const paint = () => { const A = CY.uA.value, Bb = CY.uB.value; mats[0].color.copy(A).lerp(new THREE.Color(1, 1, 1), .45); mats[1].color.copy(Bb).lerp(new THREE.Color(1, 1, 1), .4); wire.color.copy(A); seamM.color.copy(Bb).lerp(new THREE.Color(1, 1, 1), .3); dotM.color.copy(Bb); dustM.color.copy(A); signs.forEach(s => s.material.color.copy(s.userData.c ? Bb : A).lerp(new THREE.Color(1, 1, 1), .12)); lastDraw = -1; };
-  paint();
+  const paint = () => { const A = CY.uA.value, Bb = CY.uB.value; mats[0].color.copy(A).lerp(new THREE.Color(1, 1, 1), .45); mats[1].color.copy(Bb).lerp(new THREE.Color(1, 1, 1), .4); wire.color.copy(A); seamM.color.copy(Bb).lerp(new THREE.Color(1, 1, 1), .3); dotM.color.copy(Bb); dustM.color.copy(A); signs.forEach(m => m.userData.paint('#' + A.getHexString(), '#' + Bb.getHexString())); lastDraw = -1; };
+  paint(); Promise.all(['190px Yellowtail', '176px "Tilt Neon"'].map(f => document.fonts.load(f, 'Buen HIRO'))).then(paint, () => {});   // 書体が届いたら描き直す
   return { root, paint, tick(t, k, calm) {
     const s = calm ? 0 : t; globe.rotation.set(.3, s * .5, 0); orbit.rotation.y = -s * .35; ball.position.y = 1.02 + Math.sin(s * 1.1) * .02; near += ((window.Room.now ? 0 : 1) - near) * (calm ? 1 : .16); ball.visible = beam.visible = near > .08; ball.scale.setScalar(Math.max(.001, k * near)); beam.scale.setScalar(Math.max(.001, k * near));   // 何かに近づいているあいだは、球が前をふさがないようにしまう
     tubes.forEach(m => { m.scale.y = Math.max(.001, k); });      // 真ん中から伸びる
