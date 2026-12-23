@@ -965,7 +965,7 @@
         rec.body.innerHTML = `
           <div class="settings">
             <div><h4>壁紙</h4><div class="walls">${WALLS.map(w => `<button data-w="${w.id}" class="${w.id === cur ? 'on' : ''}"><i style="background: radial-gradient(circle at 20% 20%, ${w.b1}, transparent 55%), radial-gradient(circle at 85% 25%, ${w.b2}, transparent 55%), radial-gradient(circle at 50% 100%, ${w.b3}, transparent 60%), ${w.base}"></i>${w.name}</button>`).join('')}</div></div>
-            <div><h4>デザイン</h4><div class="card">${icon('cards', '#8b8bff', '#5b5bf0')}<p>このポートフォリオには 4 つのデザインがあります。Pop / Matrix / Noir / HiroOS を切り替えられます。</p><button class="btn primary" id="s-design">切り替える…</button></div></div>
+            <div><h4>デザイン</h4><div class="card">${icon('cards', '#8b8bff', '#5b5bf0')}<p>このポートフォリオには 5 つのデザインがあります。Pop / Matrix / Noir / Room / HiroOS を切り替えられます。</p><button class="btn primary" id="s-design">切り替える…</button></div></div>
             <div><h4>このシステムについて</h4><div class="card">${icon('user', '#8b8bff', '#5b5bf0')}<p>HiroOS 3.0<br>Built with vanilla HTML / CSS / JS — no frameworks.</p><button class="btn" id="s-reboot">再起動</button></div></div>
           </div>`;
         $$('.walls button', rec.body).forEach(b => b.addEventListener('click', () => { setWall(b.dataset.w); $$('.walls button', rec.body).forEach(x => x.classList.toggle('on', x === b)); }));
@@ -1376,6 +1376,7 @@
         ...WORKS.map(w => ({ label: w.name, sub: w.kind, ic: w.ic, c: w.c, run: () => launchWork(w), extra: w.id + w.desc + w.tech.join() })),
         { label: 'Matrix デザインへ', sub: 'デザイン', ic: 'term', c: ['#22c55e', '#052e16'], run: () => window.DesignSwitcher.go('matrix') },
         { label: 'Noir デザインへ', sub: 'デザイン', ic: 'note', c: ['#d6d3d1', '#44403c'], run: () => window.DesignSwitcher.go('noir') },
+        { label: 'Room デザインへ', sub: 'デザイン 3D 部屋', ic: 'door', c: ['#8fb5a8', '#3f6b60'], run: () => window.DesignSwitcher.go('room') },
         { label: 'Pop デザインへ', sub: 'デザイン', ic: 'user', c: ['#fdba74', '#ea580c'], run: () => window.DesignSwitcher.go('pop') },
       ];
       spotItems = q ? all.filter(x => (x.label + x.sub + (x.extra || '')).toLowerCase().includes(q)).slice(0, 8) : all.slice(0, 6);

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Room — Hiroaki Okayasu</title>
+  <meta name="description" content="Hiroaki Okayasu — Developer &amp; Creator. Room edition: 3D の部屋を見て回るポートフォリオ。" />
+  <meta name="theme-color" content="#c9d6d3" />
+  <link rel="icon" href="../favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="fetch" href="room/room.glb" crossorigin />
+
+  <style>
+    :root {
+      --bg: #c9d6d3; --bg-2: #e6ebe4; --ink: #22302e; --ink-2: #485a57; --line: rgba(34,48,46,.16);
+      --sheet: #fbf8f1; --sheet-2: #efeade; --sel: #f08a1c; --sel-ink: #2a1500; --link: #a34a00;
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+    [data-time="night"] {
+      --bg: #10182b; --bg-2: #1d2a47; --ink: #f1ece0; --ink-2: #b4bdcd; --line: rgba(241,236,224,.18);
+      --sheet: #1a2236; --sheet-2: #263150; --sel: #ff9f38; --link: #ffb768;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font: 500 15px/1.75 var(--font); color: var(--ink); background: var(--bg); transition: background .9s, color .9s; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--sel); outline-offset: 2px; }
+
+    #stage { position: fixed; inset: 0; background: radial-gradient(ellipse 75% 65% at 50% 48%, var(--bg-2), transparent); }
+    canvas#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    canvas#gl.drag { cursor: grabbing; } canvas#gl.hit { cursor: pointer; }
+
+    /* 名札 */
+    .who { position: fixed; z-index: 5; left: max(28px, env(safe-area-inset-left)); top: max(22px, env(safe-area-inset-top)); pointer-events: none; transition: opacity .3s; }
+    body.open .who { opacity: 0; }
+    .who h1 { font-size: clamp(20px, 2.3vw, 30px); font-weight: 900; line-height: 1.2; }
+    .who p { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+
+    /* 右上の道具 */
+    .tools { position: fixed; z-index: 5; right: max(20px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); display: flex; gap: 8px; }
+    .bar { display: flex; background: var(--sheet); border-radius: 12px; padding: 4px; box-shadow: 0 2px 10px rgba(20,30,40,.12); transition: background .9s; }
+    .bar button { min-width: 40px; height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .bar button:hover { background: var(--sheet-2); }
+    .bar button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); }
+    .bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* 下の行き先 */
+    .places { position: fixed; z-index: 6; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; border-radius: 16px; }
+    .places::-webkit-scrollbar { display: none; }
+    .places .bar { border-radius: 16px; padding: 5px; width: max-content; }
+    .places button { height: 42px; padding: 0 16px; border-radius: 12px; font-size: 14px; }
+    .places button:focus-visible { outline-offset: -3px; }
+
+    /* 物の名前 */
+    #tags { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; transition: opacity .3s; }
+    .tag { position: absolute; left: 0; top: 0; will-change: transform; }
+    .tag i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--sel); border: 2px solid #fff; transition: transform .2s var(--ease); }
+    .tag span { position: absolute; left: 0; bottom: 12px; transform: translate(-50%, 6px); opacity: 0; white-space: nowrap; background: var(--sheet); color: var(--ink); padding: 5px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(20,30,40,.2); transition: opacity .18s, transform .18s var(--ease); }
+    .tag.on i { transform: scale(1.4); } .tag.on span { opacity: 1; transform: translate(-50%, 0); }
+    body.open #tags { opacity: 0; }
+
+    /* 紙（中身） */
+    .sheet { position: fixed; z-index: 7; right: 20px; top: 76px; max-height: calc(100dvh - 168px); width: 420px; background: var(--sheet); border-radius: 20px; box-shadow: 0 18px 50px rgba(15,25,35,.28); display: flex; flex-direction: column; overflow: hidden; visibility: hidden; opacity: 0; transform: translateX(28px); transition: transform .5s var(--ease), opacity .3s, visibility 0s .5s, background .9s; }
+    body.open .sheet { visibility: visible; opacity: 1; transform: none; transition: transform .55s var(--ease) .2s, opacity .3s .2s, visibility 0s, background .9s; }
+    .sheet header { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 12px 26px; }
+    .sheet h2 { font-size: 24px; font-weight: 900; line-height: 1.3; }
+    .sheet h2:focus { outline: none; }
+    .x { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+    .x:hover { background: var(--sheet-2); } .x svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .sheet .in { overflow: auto; padding: 2px 26px 28px; overscroll-behavior: contain; }
+    .in p + p, .in p + .row { margin-top: 12px; } .in h3 { font-size: 16px; font-weight: 700; line-height: 1.5; }
+    .muted { color: var(--ink-2); font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; background: var(--sheet-2); }
+    .btn.main { background: var(--sel); color: var(--sel-ink); } .btn:hover { filter: brightness(1.06); }
+    .item { border-top: 1px solid var(--line); padding: 16px 0; } .item:first-child { border-top: 0; padding-top: 4px; }
+    .item p { margin-top: 4px; } .item a.t { color: var(--link); font-weight: 700; }
+
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .cats button { padding: 5px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; background: var(--sheet-2); }
+    .cats button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+    .w { border-top: 1px solid var(--line); }
+    .w > button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; text-align: left; }
+    .w > button b { flex: 1; font-weight: 700; line-height: 1.4; } .w > button small { color: var(--ink-2); font-size: 12px; }
+    .w > button:hover b { color: var(--link); }
+    .w .cv { width: 28px; height: 38px; border-radius: 5px; display: grid; place-items: center; flex: none; transition: transform .25s var(--ease); }
+    .w .cv svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .w.sel .cv { transform: translateY(-3px) rotate(-5deg); }
+    .w .more { display: none; padding: 0 0 18px 40px; } .w.sel .more { display: block; } .w .more .row { margin-top: 12px; }
+
+    .fm { background: var(--sheet-2); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; }
+    .fm .ch { font-size: 42px; font-weight: 900; line-height: 1.2; min-height: 50px; }
+    .fm .row { margin-top: 12px; align-items: center; } .fm input { accent-color: var(--sel); flex: 1; min-width: 90px; }
+    .tr { display: block; width: 100%; text-align: left; padding: 11px 14px; border-radius: 12px; } .tr:hover { background: var(--sheet-2); }
+    .tr[aria-pressed="true"] { background: var(--sheet-2); box-shadow: inset 3px 0 0 var(--sel); } .tr b { font-weight: 700; } .tr small { display: block; color: var(--ink-2); font-size: 13px; }
+
+    /* 読み込み */
+    #load { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; transition: opacity .6s; pointer-events: none; }
+    #load.done { opacity: 0; } #load .t { width: 180px; height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; }
+    #load .t i { display: block; height: 100%; width: 100%; background: var(--sel); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+    #load p { font-size: 14px; font-weight: 700; text-align: center; max-width: 26em; padding: 0 24px; text-wrap: balance; }
+
+    @media (max-width: 760px) {
+      .who { left: 18px; top: max(16px, env(safe-area-inset-top)); } .who p { display: none; }
+      .tools { right: 12px; left: 12px; top: calc(max(16px, env(safe-area-inset-top)) + 38px); }
+      .tools .shade { display: none; } .bar button { min-width: 40px; }
+      .places button { padding: 0 13px; }
+      .sheet { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px); height: 50dvh; max-height: none; transform: translateY(28px); }
+      .sheet header { padding: 14px 12px 8px 20px; } .sheet h2 { font-size: 21px; } .sheet .in { padding: 2px 20px 22px; }
+      body.open .tools, body.open .who { opacity: 0; pointer-events: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; } }
+  </style>
+<script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div id="stage"><canvas id="gl" aria-label="Hiro の部屋の 3D。下のボタンからも同じ場所へ行けます。" role="img"></canvas></div>
+  <div id="tags" aria-hidden="true"></div>
+
+  <header class="who"><h1>Hiroaki Okayasu</h1><p>Developer · Creator の部屋</p></header>
+
+  <div class="tools">
+    <div class="bar shade" id="shade" role="group" aria-label="表示モード（Z キーで切り替え）">
+      <button data-m="0" aria-pressed="false" title="ワイヤーフレーム" aria-label="ワイヤーフレーム"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></svg></button>
+      <button data-m="1" aria-pressed="false" title="ソリッド" aria-label="ソリッド"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor"/></svg></button>
+      <button data-m="2" aria-pressed="false" title="マテリアル" aria-label="マテリアル"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button data-m="3" aria-pressed="true" title="レンダー" aria-label="レンダー"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 10.5A4.5 4.5 0 0 1 11.5 7.5"/></svg></button>
+    </div>
+    <div class="bar"><button id="light"></button></div>
+    <div class="bar"><button id="design"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><path d="M19 9v9a2 2 0 0 1-2 2H8"/></svg>デザイン</button></div>
+  </div>
+
+  <aside class="sheet" id="sheet" aria-labelledby="sheet-t">
+    <header><h2 id="sheet-t" tabindex="-1"></h2><button class="x" id="close" aria-label="閉じて部屋に戻る"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="in" id="in"></div>
+  </aside>
+
+  <nav class="places" aria-label="部屋の中の場所"><div class="bar" id="places"></div></nav>
+  <div id="load" role="status"><p>部屋をあけています</p><div class="t"><i></i></div></div>
+
+  <script type="importmap">{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  } }</script>
+
+  <!-- 中身（3D が動かない環境でも、下のボタンから全部読める） -->
+  <script>
+  (function () {
+    'use strict';
+    const EMAIL = 'XXXX'; // ← 実際のメールアドレスに置き換えてください
+    const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const P = {
+      bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+      blob: '<circle cx="7.5" cy="16" r="4"/><circle cx="16.5" cy="16" r="4"/><circle cx="12" cy="8" r="4"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+      music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      cards: '<rect x="4" y="4" width="11" height="15" rx="2" transform="rotate(-10 9 11)"/><rect x="9" y="5" width="11" height="15" rx="2" transform="rotate(8 14 12)"/>',
+      cart: '<circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2l2.4 11h11L21 8H6"/>',
+      tennis: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5a9 9 0 0 1 0 13M18.5 5.5a9 9 0 0 0 0 13"/>',
+      video: '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2.5v9L17 14"/><path d="m8.5 9.5 3.5 2.5-3.5 2.5z"/>',
+      guitar: '<path d="m19 5-6.5 6.5"/><path d="M11 10.5a4 4 0 0 0-5.3.3 3.5 3.5 0 0 0-1 2.2 3 3 0 0 1-1.7 2.3 3.6 3.6 0 0 0 5.4 5.4 3 3 0 0 1 2.3-1.7 3.5 3.5 0 0 0 2.2-1 4 4 0 0 0 .3-5.3"/><path d="m17 3 4 4"/>',
+      rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5z"/><circle cx="15" cy="9" r="1.5"/>',
+      sword: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
+      receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    };
+    // HiroOS（index.html）の WORKS と同じ並び。箱の色と数は tools/room/build_room.py と合わせる
+    const WORKS = [
+      { id: 'stringing', name: 'ガット張り管理', cat: 'web', kind: 'Web App', ic: 'tennis', c: ['#34d399', '#059669'], url: 'https://tennis-stringing-tracker.vercel.app/', desc: 'ラケットのガット張り履歴を管理するモバイル対応 Web アプリ。Next.js + Supabase 構成。', tech: ['Next.js', 'Supabase', 'Capacitor'] },
+      { id: 'match-editor', name: '試合動画エディタ', cat: 'web', kind: 'Web App', ic: 'video', c: ['#d9e54b', '#2d6450'], url: '../works/tennis-match-editor.html', desc: 'テニスの試合動画にサーブの時刻を打刻して、ポイントだけをつないだスコアボード入りの動画を作るツール。動画は端末の外に出ない。', tech: ['HTML', 'JavaScript', 'Web Audio API'] },
+      { id: 'score', name: 'テニススコア', cat: 'web', kind: 'Web App', ic: 'chart', c: ['#60a5fa', '#2563eb'], url: 'https://tennis-scoring-app-six.vercel.app/', desc: '試合中のスコアをリアルタイムで記録・表示できるテニス専用スコアアプリ。', tech: ['React', 'Vercel'] },
+      { id: 'tennis-log', name: 'テニス活動記録', cat: 'web', kind: 'Dashboard', ic: 'chart', c: ['#7aa2ff', '#f0b85a'], url: null, locked: true, desc: '【メンバー専用・合言葉が必要】仲間とのテニスの記録（Google スプレッドシート）を、月別・年比較・曜日×時間帯・個人別のグラフで見るダッシュボード。スプシを更新すると自動で反映。', tech: ['HTML', 'JavaScript', 'SVG', 'Vercel'] },
+      { id: 'trip-planner', name: '旅のプランナー', cat: 'web', kind: 'Web App', ic: 'globe', c: ['#f59e0b', '#c2410c'], url: '../works/trip-planner/', desc: '東京・京都・大阪・福岡・沖縄（石垣島・宮古島も）・北海道と、東京から行く日帰り（鎌倉・横浜・川越・日光・箱根・富士山・草加）と鬼怒川・那須・別府・由布院などの温泉。行きたい場所を選ぶと日ごとの旅程と地図になる旅のプランナー。定番から穴場まで、銭湯や工房の体験も入れた335か所の「実はこういう見方がある」を雑誌のように読めて、近くの地元の店・世界遺産・温泉の印・写真の出典一覧付き。7か国語。旅程はこのブラウザの中だけに保存。', tech: ['HTML', 'JavaScript', 'Leaflet'] },
+      { id: 'fuda-no-meikyu', name: '札の迷宮', cat: 'game', kind: 'Deckbuilder', ic: 'cards', c: ['#e8b93a', '#5a3f9e'], url: '../works/fuda-no-meikyu.html', desc: 'パックを開けてカードを集め、3層の迷宮を進むデッキ構築ローグライク。戦士と魔術師、それぞれ3つの型から戦い方を選ぶ。装備・スキルツリー・深度1〜10で、挑むたびに強くなる。', tech: ['HTML', 'JavaScript', 'SVG', 'Web Audio API'] },
+      { id: 'rune-sweeper', name: 'ルーンスイーパー', cat: 'game', kind: 'Roguelite', ic: 'sword', c: ['#b8a2ff', '#5a3fd6'], url: '../works/rune-sweeper.html', desc: 'マインスイーパーの盤面を掘り進むローグライトRPG。数字を読んで魔物を見抜けば先制、うかつに掘れば不意打ち。装備を鍛え、加護を選んで12階の底へ。倒れても星のかけらでレリックを集めて、また潜る。', tech: ['HTML', 'JavaScript', 'Web Audio API'] },
+      { id: 'puzzle', name: 'ぷるっと連鎖', cat: 'game', kind: 'Puzzle', ic: 'blob', c: ['#ff7b7b', '#2550c8'], url: '../works/purutto-rensa.html', desc: '同じ色を4つつなげて消す、ぷよぷよ風の落ち物パズル。連鎖でハイスコアをめざす「とことん」、3段階の強さのCPU対戦、部屋と合言葉で友だちと遊べるオンライン対戦。', tech: ['HTML', 'JavaScript', 'Canvas'] },
+      { id: 'tower-defense', name: '影喰いの砦', cat: 'game', kind: 'Tower Defense', ic: 'bolt', c: ['#86efac', '#166534'], url: '../works/shadow-fort-td.html', desc: '塔を建てて影の魔物から砦を守る、ローグライトのタワーディフェンス。上級職・予知・呪文を集めて強くなる。', tech: ['HTML', 'JavaScript'] },
+      { id: 'deckbuilder', name: '夜明けに崩れる塔', cat: 'game', kind: 'Deckbuilder', ic: 'cards', c: ['#fbbf24', '#9a3412'], url: '../works/yoake-no-tou.html', desc: 'カードバトルで塔を登る、ループ型のRPG。負けても“知ったこと”だけは次の夜へ持ち越せる。', tech: ['HTML', 'JavaScript'] },
+      { id: 'island-mystery', name: '十日目に、島は落ちる', cat: 'game', kind: 'Mystery Adventure', ic: 'mail', c: ['#7dd3fc', '#1e3a8a'], url: '../works/tenth-day-island.html', desc: '落ちる運命の空の島で、同じ10日間をくり返して謎を解く推理アドベンチャー。エンディングは6種類。', tech: ['HTML', 'JavaScript'] },
+      { id: 'space', name: 'Space Salvage', cat: 'game', kind: 'Game', ic: 'rocket', c: ['#818cf8', '#312e81'], url: '../works/space_salvage_v111.html', desc: '宇宙を舞台にしたサルベージアクションゲーム。', tech: ['HTML', 'JavaScript'] },
+      { id: 'rpg', name: '魔王討伐クエスト', cat: 'game', kind: 'Game', ic: 'sword', c: ['#f87171', '#b91c1c'], url: '../works/maou-quest.html', desc: '冒険に出て魔石を集め、武器を鍛えて魔王を倒す。コマンド選択式のレトロRPG。', tech: ['HTML', 'JavaScript'] },
+      { id: 'chord', name: 'コード進行', cat: 'web', kind: 'Web App', ic: 'guitar', c: ['#fb923c', '#c2410c'], url: '../works/guitar_chord.html', desc: 'ジャンルに合わせた王道のコード進行をキーごとに生成できるアプリ。', tech: ['HTML', 'JavaScript'] },
+      { id: 'voice', name: 'ボイトレメーター', cat: 'web', kind: 'Web App', ic: 'music', c: ['#e3a857', '#8a6a3a'], url: '../works/voice-trainer.html', desc: 'マイクの音声から音程の安定度を可視化するボイストレーニングアプリ。ロングトーン・ブレス測定・音域スキャンなど練習メニューを搭載。', tech: ['HTML', 'JavaScript', 'Web Audio API'] },
+      { id: 'tarot1', name: 'Tarot', cat: 'app', kind: 'App', ic: 'cards', c: ['#a78bfa', '#4c1d95'], url: '../works/tarot_v1.html', desc: 'タロットカードリーディングアプリ 初期版。', tech: ['HTML', 'JavaScript'] },
+      { id: 'tarot2', name: 'Tarot v2', cat: 'app', kind: 'App', ic: 'cards', c: ['#c084fc', '#6b21a8'], url: '../works/tarot_v2.html', desc: 'タロットカードリーディングアプリ 最新版。', tech: ['HTML', 'JavaScript'] },
+      { id: 'note', name: 'note 自動投稿', cat: 'auto', kind: 'Automation', ic: 'bolt', c: ['#2dd4bf', '#0f766e'], url: null, desc: 'Notion → Gemini API → Playwright のパイプラインで記事を自動生成・投稿。Queue 管理・サムネイル自動生成まで対応。', tech: ['Python', 'Notion API', 'Playwright'] },
+      { id: 'invoice', name: '請求書自動発行', cat: 'auto', kind: 'Automation', ic: 'receipt', c: ['#94a3b8', '#334155'], url: null, desc: 'Notion × GAS × Gmail × Drive の連携で、請求書 PDF の生成・送付・保存を全自動化。', tech: ['GAS', 'Google Drive', 'Notion'] },
+      { id: 'invoice-manager', name: '請求書管理', cat: 'web', kind: 'Web App', ic: 'receipt', c: ['#a5b4fc', '#3730a3'], url: '../works/invoice-manager/', desc: '見積書・請求書の作成から入金の記録、毎月の定期請求の自動作成までを1つで管理する業務アプリ。インボイス制度の税率ごとの計算、年間レポート、freee・マネーフォワード向けの CSV 出力、ログインと権限、自動バックアップに対応。ここで開けるのはお試し版で、サンプルデータ入り・入力した内容はこのブラウザの中だけに保存される。', tech: ['Node.js', 'SQLite', 'JavaScript'] },
+      { id: 'price', name: '価格比較拡張', cat: 'auto', kind: 'Chrome Extension', ic: 'cart', c: ['#f472b6', '#be185d'], url: null, desc: 'Amazon 商品ページを開くだけで楽天の最安値を取得・比較表示。Rakuten API v2 対応済み。', tech: ['JavaScript', 'Rakuten API', 'Chrome MV3'] },
+    ];
+    const CATS = [['all', 'すべて'], ['web', 'Web Apps'], ['game', 'Games'], ['app', 'Apps'], ['auto', 'Automation']];
+    const TRACKS = [
+      { name: '王道進行', sub: 'J-POP の黄金パターン', bpm: 88, prog: ['Fmaj7', 'G7', 'Em7', 'Am7'] },
+      { name: '丸サ進行', sub: 'シティポップの定番', bpm: 92, prog: ['Fmaj7', 'E7', 'Am7', 'Gm7', 'C7'] },
+      { name: 'カノン進行', sub: 'パッヘルベルの系譜', bpm: 84, prog: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F', 'G'] },
+      { name: '小室進行', sub: '90s を感じるなら', bpm: 96, prog: ['Am', 'F', 'G', 'C'] },
+    ];
+    const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+
+    const workRow = (w) => `
+      <div class="w" data-id="${w.id}"><button aria-expanded="false"><span class="cv" style="background:${w.c[1]}">${svg(w.ic)}</span><b>${esc(w.name)}</b><small>${esc(w.kind)}</small></button>
+        <div class="more"><p>${esc(w.desc)}</p><p class="muted">${w.tech.map(esc).join('、')}</p>
+          <div class="row">${w.locked ? '<a class="btn" href="../index.html">HiroOS で合言葉を入れて開く</a>' : w.url ? `<a class="btn main" href="${w.url}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.name)}を開く</a>` : '<button class="btn" data-go="mail">非公開の作品です。詳しく聞く</button>'}</div></div></div>`;
+    const item = (t, d, x = '') => `<div class="item"><h3>${t}</h3><p>${d}</p>${x ? `<p class="muted">${x}</p>` : ''}</div>`;
+
+    const SPOTS = {
+      about: { nav: 'About', tag: '写真', title: 'Hiro について', html: () => `
+        <p>テクノロジーと創造性の交差点で活動するフリーランス開発者。Python・JavaScript・PHP を中心に、業務自動化からモバイルアプリまで幅広く手がけています。</p>
+        <p>コードを書かないときは、カメラを持って街を歩いたり、テニスコートに立ったり、ギターを弾いたりしています。</p>
+        <div class="row" style="margin-top:20px"><button class="btn main" data-go="works">作品を見る</button><button class="btn" data-go="mail">連絡する</button></div>` },
+      works: { nav: 'Works', tag: '作品の棚', title: '作品', html: () => `<div class="cats" role="group" aria-label="種類">${CATS.map(([k, n]) => `<button data-cat="${k}" aria-pressed="${k === 'all'}">${n}</button>`).join('')}</div><div id="list">${WORKS.map(workRow).join('')}</div>` },
+      skills: { nav: 'Skills', tag: 'パソコン', title: 'つくれるもの', html: () =>
+        item('Automation Systems', 'Notion を中心に据えたデータ連携・自動化パイプラインの設計・実装。', 'Python、Playwright、Gemini API、GAS') +
+        item('Web / App Development', 'React・Next.js・Supabase によるフルスタック開発。Chrome 拡張機能の設計・公開も。', 'Next.js、Supabase、TypeScript、Chrome 拡張') +
+        item('Content Creation', 'note.com での技術記事・体験記の執筆。AI と自動化を活用した効率的な発信。', 'note.com、技術記事') +
+        '<div class="row"><button class="btn main" data-design="os">このパソコン（HiroOS）を起動する</button></div>' },
+      tennis: { nav: 'Tennis', tag: 'ラケット', title: 'テニスの道具', html: () => `<p>週末はコートへ。自分が使いたくて作った、テニスの作品です。</p><div id="list" style="margin-top:14px">${WORKS.filter(w => ['stringing', 'match-editor', 'score', 'tennis-log'].includes(w.id)).map(workRow).join('')}</div>` },
+      music: { nav: 'Hiro FM', tag: 'ギター', title: 'Hiro FM', html: () => `
+        <div class="fm"><div class="ch" id="ch">${Radio.chord || '–'}</div><div class="muted" id="tn"></div><div class="row"><button class="btn main" id="play"></button><input id="vol" type="range" min="0" max="1" step=".01" value="${Radio.vol}" aria-label="音量" /></div></div>
+        ${TRACKS.map((t, i) => `<button class="tr" data-i="${i}"><b>${t.name}</b><small>${t.sub}。${t.prog.join(' → ')}</small></button>`).join('')}` },
+      journal: { nav: 'Journal', tag: 'コルクボード', title: '書いたもの', html: () =>
+        [['Notion × Playwright で記事投稿を完全自動化した話', 'Queue 管理から Gemini による本文生成、サムネイル作成まで。実装の全貌と詰まったポイント。'], ['Amazon で開いたら楽天の値段が出る拡張を作った', 'Rakuten API v2 への移行と、検索精度を上げるためのヒューリスティクス設計について。'], ['TOEIC / IELTS / TOEFL iBT 徹底比較 2025年版', '2026年1月の TOEFL iBT 大改訂を踏まえた最新版。目的に合う試験の選び方。']]
+          .map(([t, d]) => item(t, d)).join('') + '<div class="row"><a class="btn main" href="https://note.com/" target="_blank" rel="noopener">note で読む</a></div>' },
+      camera: { nav: 'Photo', tag: 'カメラ', title: '写真', html: () => '<p>日常の瞬間をレンズで切り取る。カメラと旅がアイデアの源泉です。</p><p class="muted">ミラーレス、ストリート、ポートレート</p>' },
+      mail: { nav: 'Mail', tag: 'ポスト', title: '手紙を出す', html: () => `
+        <p>お仕事のご依頼・コラボレーション・ご質問など、お気軽にどうぞ。</p>
+        ${EMAIL.includes('@') ? `<div class="row"><a class="btn main" href="mailto:${EMAIL}?subject=${encodeURIComponent('お仕事のご相談')}">メールを書く</a></div><p class="muted">${EMAIL}</p>` : '<p class="muted">メールの宛先は準備中です。下の SNS からどうぞ。</p>'}
+        <div class="row" style="margin-top:16px"><a class="btn" href="https://twitter.com/" target="_blank" rel="noopener">X</a><a class="btn" href="https://Instagram.com/" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://note.com/" target="_blank" rel="noopener">note</a><a class="btn" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
+        <p class="muted" style="margin-top:20px"><a href="../privacy.html">プライバシー</a></p>` },
+    };
+
+    /* ── Hiro FM：弦をはじく音をその場で合成する（HiroOS と同じ仕組み） ── */
+    const Radio = (() => {
+      const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, QUAL = { '': [0, 7, 12, 16, 19], m: [0, 7, 12, 15, 19], '7': [0, 7, 10, 16, 19], maj7: [0, 7, 11, 16, 19], m7: [0, 7, 10, 15, 19] };
+      let ctx, master, timer, step = 0, next = 0; const cache = new Map();
+      const R = { playing: false, track: 0, chord: '', vol: .6, onchange() {} };
+      const parse = (n) => { const m = n.match(/^([A-G])(maj7|m7|m|7)?$/); return QUAL[m[2] || ''].map(i => 40 + (NOTE[m[1]] + 8) % 12 + i); };
+      function pluck(midi) {
+        if (cache.has(midi)) return cache.get(midi);
+        const sr = ctx.sampleRate, len = Math.floor(sr * 2.6), N = Math.round(sr / (440 * 2 ** ((midi - 69) / 12))), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+        let prev = 0; for (let i = 0; i < N; i++) { d[i] = (Math.random() * 2 - 1 + prev) * .5; prev = d[i]; }
+        for (let i = N; i < len; i++) d[i] = .498 * (d[i - N] + d[i - N + 1]);
+        cache.set(midi, buf); return buf;
+      }
+      function strum(ch, t, up, vel) {
+        const ns = parse(ch); if (up) ns.reverse();
+        ns.forEach((m, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(), at = t + i * .016; s.buffer = pluck(m); g.gain.value = .22 * vel; s.connect(g).connect(master); s.start(at); g.gain.setTargetAtTime(0, at + 2.2, .2); });
+      }
+      function tick() {
+        const T = TRACKS[R.track];
+        while (next < ctx.currentTime + .25) {
+          const ch = T.prog[Math.floor(step / 4) % T.prog.length], q = step % 4;
+          strum(ch, next, q % 2 === 1, [1, .45, .7, .5][q]);
+          if (!q) setTimeout(() => { if (R.playing) { R.chord = ch; R.onchange(); } }, Math.max(0, (next - ctx.currentTime) * 1000));
+          next += 30 / T.bpm; step++;
+        }
+      }
+      R.play = () => {
+        if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination); }
+        master.gain.value = R.vol; ctx.resume(); clearInterval(timer); R.playing = true; next = ctx.currentTime + .05; timer = setInterval(tick, 60); tick(); R.onchange();
+      };
+      R.pause = () => { R.playing = false; clearInterval(timer); if (ctx) ctx.suspend(); R.onchange(); };
+      R.set = (i) => { R.track = i; step = 0; if (!R.playing) R.play(); else next = Math.max(next, ctx.currentTime + .05); R.onchange(); };
+      R.volume = (v) => { R.vol = v; if (master) master.gain.value = v; };
+      return R;
+    })();
+
+    /* ── 紙の開け閉め ── */
+    const sheet = $('#sheet'), body = $('#in'), places = $('#places');
+    places.innerHTML = Object.entries(SPOTS).map(([k, s]) => `<button data-spot="${k}" aria-pressed="false">${s.nav}</button>`).join('');
+    const App = window.Room = { SPOTS, WORKS, P, Radio, now: null, work: null, time: 'day', onspot() {}, onwork() {}, ontime() {}, onhover() {} };
+
+    App.go = (id, focus = true) => {
+      const s = SPOTS[id]; if (!s) return;
+      App.now = id; App.work = null;
+      $('#sheet-t').textContent = s.title; body.innerHTML = s.html(); body.scrollTop = 0;
+      document.body.classList.add('open'); mark();
+      history.replaceState(null, '', '#' + id);
+      if (id === 'music') bindRadio();
+      App.onspot(id); App.onwork(null);
+      if (focus) setTimeout(() => $('#sheet-t').focus({ preventScroll: true }), 260);
+    };
+    App.home = () => {
+      if (!App.now) return;
+      const b = $(`[data-spot="${App.now}"]`); App.now = App.work = null; document.body.classList.remove('open'); mark();
+      history.replaceState(null, '', location.pathname + location.search);
+      App.onspot(null); App.onwork(null); if (sheet.contains(document.activeElement)) b.focus({ preventScroll: true });
+    };
+    App.pick = (id, scroll) => {
+      App.work = App.work === id ? null : id;
+      $$('.w', body).forEach(x => { const on = x.dataset.id === App.work; x.classList.toggle('sel', on); $('button', x).setAttribute('aria-expanded', on); if (on && scroll) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      App.onwork(App.work);
+    };
+    App.setTime = (t) => {
+      App.time = t; document.documentElement.dataset.time = t; $('meta[name=theme-color]').content = t === 'day' ? '#c9d6d3' : '#10182b';
+      $('#light').innerHTML = t === 'day' ? '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/></svg>夜にする' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>昼にする';
+      App.ontime(t);
+    };
+    function mark() { $$('button', places).forEach(b => { const on = b.dataset.spot === App.now; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }); }
+    function bindRadio() {
+      const draw = Radio.onchange = () => { if (!$('#ch')) return; $('#ch').textContent = Radio.chord || '–'; $('#tn').textContent = TRACKS[Radio.track].name; $('#play').textContent = Radio.playing ? '止める' : '弾いてもらう'; $$('.tr', body).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === Radio.track)); };
+      $('#play').onclick = () => Radio.playing ? Radio.pause() : Radio.play(); $('#vol').oninput = (e) => Radio.volume(+e.target.value);
+      $$('.tr', body).forEach(b => b.onclick = () => Radio.set(+b.dataset.i)); draw();
+    }
+    places.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.dataset.spot === App.now ? App.home() : App.go(b.dataset.spot); });
+    for (const [ev, on] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) places.addEventListener(ev, (e) => { const b = e.target.closest('button'); if (b) App.onhover(on ? b.dataset.spot : null); });
+    body.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.go) App.go(b.dataset.go);
+      else if (b.dataset.design) window.DesignSwitcher.go(b.dataset.design);
+      else if (b.dataset.cat) { $$('.cats button', body).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.w', body).forEach(x => { x.hidden = b.dataset.cat !== 'all' && WORKS.find(w => w.id === x.dataset.id).cat !== b.dataset.cat; }); }
+      else if (b.parentElement.classList.contains('w')) App.pick(b.parentElement.dataset.id);
+    });
+    $('#close').onclick = App.home;
+    $('#design').onclick = () => window.DesignSwitcher.open();
+    $('#light').onclick = () => App.setTime(App.time === 'day' ? 'night' : 'day');
+    let sheetWasOpen = false;   // Esc はデザイン選択が開いていればそちらを先に閉じる
+    addEventListener('keydown', () => { const h = document.getElementById('design-switcher'); sheetWasOpen = !!(h && h.shadowRoot.querySelector('.backdrop.open')); }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheetWasOpen) App.home(); });
+
+    const hr = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', hour12: false });
+    App.setTime(hr >= 6 && hr < 18 ? 'day' : 'night');
+    App.fail = () => { const l = $('#load'); if (l.classList.contains('done')) return; $('#load .t').hidden = true; $('p', l).textContent = 'お使いの環境では 3D の部屋を表示できませんでした。中身は下のボタンから全部読めます。'; $('#shade').hidden = $('#tags').hidden = true; };
+    if (SPOTS[location.hash.slice(1)]) App.go(location.hash.slice(1), false);
+  })();
+  </script>
+  <script src="switcher.js" data-current="room" data-position="hidden"></script>
+  <script type="module" src="room/room.js" onerror="Room.fail()"></script>
+</body>
+</html>

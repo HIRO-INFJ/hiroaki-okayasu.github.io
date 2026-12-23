@@ -17,6 +17,7 @@
     { id: 'pop',    name: 'Pop Clay',  jp: 'ポップ',           desc: 'オレンジのクレイモーフィズム。オリジナル版。', href: new URL('pop.html', dir).href,     dot: '#F05A00' },
     { id: 'matrix', name: 'Matrix',    jp: 'プログラマー',     desc: 'デジタルレインと対話型ターミナル。',             href: new URL('matrix.html', dir).href, dot: '#00ff41' },
     { id: 'noir',   name: 'Noir',      jp: 'シック',           desc: 'モノトーンで仕立てたミニマルなダーク。',     href: new URL('noir.html', dir).href,   dot: '#d4d4d8' },
+    { id: 'room',   name: 'Room',      jp: '3D の部屋',        desc: '立体の部屋を眺めて、物を選んで読む。',           href: new URL('room.html', dir).href,   dot: '#6f9d92' },
   ];
 
   const host = document.createElement('div');
@@ -50,7 +51,7 @@
       }
       .backdrop.open { opacity: 1; pointer-events: auto; }
       .sheet {
-        width: min(880px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+        width: min(1040px, 100%); max-height: calc(100vh - 32px); overflow: auto;
         padding: 28px; border-radius: 22px; color: #f2f2f2;
         background: rgba(22,22,26,.92); border: 1px solid rgba(255,255,255,.1);
         box-shadow: 0 30px 80px rgba(0,0,0,.5);
@@ -63,7 +64,7 @@
       h2 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
       .close { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #ccc; font-size: 18px; cursor: pointer; }
       .close:hover { background: rgba(255,255,255,.08); }
-      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
       @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } .sheet { padding: 20px; } }
       .card {
         display: block; cursor: pointer; text-decoration: none; color: inherit; border-radius: 14px; overflow: hidden;
@@ -92,6 +93,8 @@
       .t-noir::before { content: ""; position: absolute; width: 90%; aspect-ratio: 1; left: 5%; top: -55%; border-radius: 50%; filter: blur(18px); opacity: .55; background: conic-gradient(#3b3b46, #cfcfd8, #1b1b22, #9a9aa6, #3b3b46); }
       .t-noir b { position: absolute; left: 0; right: 0; top: 36%; text-align: center; font: 600 17px/1.05 -apple-system, "Inter", sans-serif; letter-spacing: -.04em; color: #fff; }
       .t-noir span { position: absolute; left: 50%; bottom: 16%; width: 34%; height: 11px; margin-left: -17%; border-radius: 99px; background: #fff; }
+      .t-room { background: #c9d6d3; }
+      .t-room svg { position: absolute; inset: 0; width: 100%; height: 100%; }
       .t-os { background: radial-gradient(circle at 20% 20%, #ff8fb1, transparent 45%), radial-gradient(circle at 80% 30%, #7c6cff, transparent 50%), radial-gradient(circle at 50% 90%, #36d1dc, transparent 55%), #1b1740; }
       .t-os span { position: absolute; border-radius: 5px; background: rgba(255,255,255,.72); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
       .t-os span::before { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ff5f57 0 4px, transparent 4px 5px, #febc2e 5px 9px, transparent 9px 10px, #28c840 10px); }
@@ -137,6 +140,7 @@
     if (id === 'matrix') return Array.from({ length: 11 }, (_, i) =>
       `<span style="left:${6 + i * 8.6}%;height:${30 + (i * 37) % 45}%;animation-delay:-${(i * 0.37) % 1.6}s;opacity:${0.35 + (i % 3) * 0.25}"></span>`).join('') + '<b>&gt; wake up_</b>';
     if (id === 'noir') return '<b>Building quiet<br>tools.</b><span></span>';
+    if (id === 'room') return '<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M12 20 40 8v26L12 46z" fill="#7f9c90"/><path d="M40 8l28 12v26L40 34z" fill="#93b0a3"/><path d="M12 46l28-12 28 12-28 11z" fill="#c08e60"/><path d="M18 24l10-4.300v11L18 35z" fill="#fff3d6"/><path d="M56 21l8 3.400V44l-8-3.400z" fill="#8a5a33"/><path d="M57.500 24l5 2.100v3l-5-2.100z" fill="#e9b33f"/><path d="M57.500 31l5 2.100v3l-5-2.100z" fill="#6f52dd"/><ellipse cx="38" cy="46" rx="11" ry="4.500" fill="#f1e8d8"/><ellipse cx="38" cy="46" rx="7" ry="2.800" fill="#b8584a"/><path d="M47 45v7a3 1.300 0 0 0 6 0v-7a3 2 0 0 0-6 0z" fill="#c8372d"/></svg>';
     return '<span style="left:10%;top:14%;width:52%;height:46%"></span><span style="left:40%;top:34%;width:48%;height:40%"></span><i></i>';
   }
 
