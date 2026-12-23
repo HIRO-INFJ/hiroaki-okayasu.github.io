@@ -102,6 +102,18 @@
     .tr { display: block; width: 100%; text-align: left; padding: 11px 14px; border-radius: 12px; } .tr:hover { background: var(--sheet-2); }
     .tr[aria-pressed="true"] { background: var(--sheet-2); box-shadow: inset 3px 0 0 var(--sel); } .tr b { font-weight: 700; } .tr small { display: block; color: var(--ink-2); font-size: 13px; }
 
+    /* カメラの画面 */
+    .lcd { background: #1c1d20; color: #f4f1ea; border-radius: 18px; padding: 12px 12px 8px; }
+    .lcd > button { display: block; width: 100%; padding: 0; cursor: zoom-in; } .lcd img { display: block; width: 100%; height: auto; border-radius: 8px; background: #33353a; }
+    .lcd figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; text-align: center; }
+    .lcd b, .lcd small { display: block; line-height: 1.45; } .lcd small { color: #b9b6ae; font-size: 12px; } .lcd .x:hover, #big .x:hover { background: #35373c; }
+    .film { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+    .film button { padding: 0; border-radius: 7px; overflow: hidden; opacity: .6; transition: opacity .2s; } .film button:hover, .film button[aria-pressed="true"] { opacity: 1; }
+    .film button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sel); } .film img { display: block; width: 100%; height: auto; }
+    #big { margin: auto; border: 0; padding: 0; background: none; color: #f4f1ea; width: min(1200px, 94vw, calc((100dvh - 110px) * 1.5)); max-width: none; max-height: none; overflow: visible; cursor: zoom-out; }
+    #big::backdrop { background: rgba(14,15,18,.9); } #big img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; }
+    #big div { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 10px; } #big p { font-weight: 700; text-align: center; } #big .end { position: absolute; right: 8px; top: 8px; background: rgba(20,21,24,.7); }
+
     /* 読み込み */
     #load { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; transition: opacity .6s; pointer-events: none; }
     #load.done { opacity: 0; } #load .t { width: 180px; height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; }
@@ -142,6 +154,8 @@
     <header><h2 id="sheet-t" tabindex="-1"></h2><button class="x" id="close" aria-label="閉じて部屋に戻る"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="in" id="in"></div>
   </aside>
+
+  <dialog id="big" aria-label="旅の風景を大きく見る"><img alt="" /><div><button class="x" data-step="-1" aria-label="前の風景"><svg viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7"/></svg></button><p></p><button class="x" data-step="1" aria-label="次の風景"><svg viewBox="0 0 24 24" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></div><button class="x end" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 
   <nav class="places" aria-label="部屋の中の場所"><div class="bar" id="places"></div></nav>
   <div id="load" role="status"><p>部屋をあけています</p><div class="t"><i></i></div></div>
@@ -205,6 +219,15 @@
       { name: 'カノン進行', sub: 'パッヘルベルの系譜', bpm: 84, prog: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F', 'G'] },
       { name: '小室進行', sub: '90s を感じるなら', bpm: 96, prog: ['Am', 'F', 'G', 'C'] },
     ];
+    // カメラで見る旅の風景。実際の写真ではなく、tools/room/build_shots.py で作った模型の絵
+    const SHOTS = [
+      { id: 'camino', t: '麦畑の巡礼路', p: 'カミーノ・デ・サンティアゴ、スペイン', alt: '麦畑の中をのびる巡礼路と、ホタテ貝の道しるべ、赤いリュック' },
+      { id: 'dawn', t: '朝の石垣道', p: 'カミーノ・デ・サンティアゴ、スペイン', alt: '石垣にはさまれた巡礼路と、朝焼けの空にのびる飛行機雲' },
+      { id: 'cathedral', t: '大聖堂の広場', p: 'サンティアゴ・デ・コンポステーラ、スペイン', alt: '夕日に染まる二つの塔の大聖堂と、石畳に置いたリュックと杖' },
+      { id: 'romer', t: '木組みの家並み', p: 'フランクフルト、ドイツ', alt: '木組みの家が並ぶ石畳の広場と噴水、赤い自転車' },
+      { id: 'autobahn', t: '夕暮れのアウトバーン', p: 'フランクフルト近郊、ドイツ', alt: '夕焼けのアウトバーンを走る車と、青い行き先標識' },
+      { id: 'snow', t: '雪山とスノーモービル', p: '北イタリア', alt: '雪山のふもとの赤いスノーモービルとスキー板、山小屋' },
+    ];
     const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
     const workRow = (w) => `
@@ -224,14 +247,19 @@
         item('Web / App Development', 'React・Next.js・Supabase によるフルスタック開発。Chrome 拡張機能の設計・公開も。', 'Next.js、Supabase、TypeScript、Chrome 拡張') +
         item('Content Creation', 'note.com での技術記事・体験記の執筆。AI と自動化を活用した効率的な発信。', 'note.com、技術記事') +
         '<div class="row"><button class="btn main" data-design="os">このパソコン（HiroOS）を起動する</button></div>' },
-      tennis: { nav: 'Tennis', tag: 'ラケット', title: 'テニスの道具', html: () => `<p>週末はコートへ。自分が使いたくて作った、テニスの作品です。</p><div id="list" style="margin-top:14px">${WORKS.filter(w => ['stringing', 'match-editor', 'score', 'tennis-log'].includes(w.id)).map(workRow).join('')}</div>` },
+      tennis: { nav: 'Tennis', tag: 'ラケット', title: 'テニスの道具', html: () => `<p>壁のラケットは Babolat の Pure Aero 2022。週末はコートへ。自分が使いたくて作った、テニスの作品です。</p><div id="list" style="margin-top:14px">${WORKS.filter(w => ['stringing', 'match-editor', 'score', 'tennis-log'].includes(w.id)).map(workRow).join('')}</div>` },
       music: { nav: 'Hiro FM', tag: 'ギター', title: 'Hiro FM', html: () => `
         <div class="fm"><div class="ch" id="ch">${Radio.chord || '–'}</div><div class="muted" id="tn"></div><div class="row"><button class="btn main" id="play"></button><input id="vol" type="range" min="0" max="1" step=".01" value="${Radio.vol}" aria-label="音量" /></div></div>
+        <p class="muted" style="margin-bottom:8px">弾いているのは Momose のテレキャスター。メープル指板に、木目の見えるクリア塗装です。</p>
         ${TRACKS.map((t, i) => `<button class="tr" data-i="${i}"><b>${t.name}</b><small>${t.sub}。${t.prog.join(' → ')}</small></button>`).join('')}` },
       journal: { nav: 'Journal', tag: 'コルクボード', title: '書いたもの', html: () =>
         [['Notion × Playwright で記事投稿を完全自動化した話', 'Queue 管理から Gemini による本文生成、サムネイル作成まで。実装の全貌と詰まったポイント。'], ['Amazon で開いたら楽天の値段が出る拡張を作った', 'Rakuten API v2 への移行と、検索精度を上げるためのヒューリスティクス設計について。'], ['TOEIC / IELTS / TOEFL iBT 徹底比較 2025年版', '2026年1月の TOEFL iBT 大改訂を踏まえた最新版。目的に合う試験の選び方。']]
           .map(([t, d]) => item(t, d)).join('') + '<div class="row"><a class="btn main" href="https://note.com/" target="_blank" rel="noopener">note で読む</a></div>' },
-      camera: { nav: 'Photo', tag: 'カメラ', title: '写真', html: () => '<p>日常の瞬間をレンズで切り取る。カメラと旅がアイデアの源泉です。</p><p class="muted">ミラーレス、ストリート、ポートレート</p>' },
+      camera: { nav: 'Photo', tag: 'カメラ', title: '旅の風景', html: () => `
+        <figure class="lcd"><button id="zoom" aria-label="大きく見る"><img id="shot" width="1200" height="800" alt="" /></button>
+          <figcaption><button class="x" data-step="-1" aria-label="前の風景"><svg viewBox="0 0 24 24" fill="none"><path d="m15 5-7 7 7 7"/></svg></button><span aria-live="polite"><b id="shot-t"></b><small id="shot-p"></small></span><button class="x" data-step="1" aria-label="次の風景"><svg viewBox="0 0 24 24" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></figcaption></figure>
+        <div class="film">${SHOTS.map((s, i) => `<button data-shot="${i}" aria-label="${s.t}"><img src="room/shots/${s.id}-s.webp" width="384" height="256" alt="" /></button>`).join('')}</div>
+        <p class="muted" style="margin-top:14px">旅先の風景を模型で作ったものです。実際の写真ではありません。</p>` },
       mail: { nav: 'Mail', tag: 'ポスト', title: '手紙を出す', html: () => `
         <p>お仕事のご依頼・コラボレーション・ご質問など、お気軽にどうぞ。</p>
         ${EMAIL.includes('@') ? `<div class="row"><a class="btn main" href="mailto:${EMAIL}?subject=${encodeURIComponent('お仕事のご相談')}">メールを書く</a></div><p class="muted">${EMAIL}</p>` : '<p class="muted">メールの宛先は準備中です。下の SNS からどうぞ。</p>'}
@@ -278,7 +306,7 @@
     /* ── 紙の開け閉め ── */
     const sheet = $('#sheet'), body = $('#in'), places = $('#places');
     places.innerHTML = Object.entries(SPOTS).map(([k, s]) => `<button data-spot="${k}" aria-pressed="false">${s.nav}</button>`).join('');
-    const App = window.Room = { SPOTS, WORKS, P, Radio, now: null, work: null, time: 'day', onspot() {}, onwork() {}, ontime() {}, onhover() {} };
+    const App = window.Room = { SPOTS, WORKS, SHOTS, P, Radio, shot: 0, now: null, work: null, time: 'day', onspot() {}, onwork() {}, ontime() {}, onhover() {} };
 
     App.go = (id, focus = true) => {
       const s = SPOTS[id]; if (!s) return;
@@ -287,6 +315,7 @@
       document.body.classList.add('open'); mark();
       history.replaceState(null, '', '#' + id);
       if (id === 'music') bindRadio();
+      if (id === 'camera') App.see(App.shot);
       App.onspot(id); App.onwork(null);
       if (focus) setTimeout(() => $('#sheet-t').focus({ preventScroll: true }), 260);
     };
@@ -301,6 +330,16 @@
       $$('.w', body).forEach(x => { const on = x.dataset.id === App.work; x.classList.toggle('sel', on); $('button', x).setAttribute('aria-expanded', on); if (on && scroll) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       App.onwork(App.work);
     };
+    const big = $('#big');
+    App.see = (i) => {
+      App.shot = i = (i + SHOTS.length) % SHOTS.length; const s = SHOTS[i], src = `room/shots/${s.id}.webp`;
+      if ($('#shot')) { $('#shot').src = src; $('#shot').alt = s.alt; $('#shot-t').textContent = s.t; $('#shot-p').textContent = s.p; $$('.film button', body).forEach((b, k) => { b.setAttribute('aria-pressed', k === i); if (k === i) b.parentElement.scrollTo({ left: b.offsetLeft - 120, behavior: 'smooth' }); }); }
+      $('#big img').src = src; $('#big img').alt = s.alt; $('#big p').textContent = `${s.t}　${s.p}`;
+    };
+    big.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) App.see(App.shot + +b.dataset.step); else big.close(); });
+    let sx = null;   // 指で左右に払ってめくる
+    for (const el of [big, body]) { el.addEventListener('touchstart', (e) => { sx = e.target.closest('.lcd, #big') ? e.touches[0].clientX : null; }, { passive: true }); el.addEventListener('touchend', (e) => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) { App.see(App.shot - Math.sign(d)); e.preventDefault(); } }); }
+    addEventListener('keydown', (e) => { if (App.now === 'camera' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); App.see(App.shot + (e.key === 'ArrowLeft' ? -1 : 1)); } });
     App.setTime = (t) => {
       App.time = t; document.documentElement.dataset.time = t; $('meta[name=theme-color]').content = t === 'day' ? '#c9d6d3' : '#10182b';
       $('#light').innerHTML = t === 'day' ? '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/></svg>夜にする' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>昼にする';
@@ -318,15 +357,19 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.go) App.go(b.dataset.go);
       else if (b.dataset.design) window.DesignSwitcher.go(b.dataset.design);
+      else if (b.dataset.step) App.see(App.shot + +b.dataset.step);
+      else if (b.dataset.shot) App.see(+b.dataset.shot);
+      else if (b.id === 'zoom') big.showModal();
       else if (b.dataset.cat) { $$('.cats button', body).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.w', body).forEach(x => { x.hidden = b.dataset.cat !== 'all' && WORKS.find(w => w.id === x.dataset.id).cat !== b.dataset.cat; }); }
       else if (b.parentElement.classList.contains('w')) App.pick(b.parentElement.dataset.id);
     });
     $('#close').onclick = App.home;
     $('#design').onclick = () => window.DesignSwitcher.open();
     $('#light').onclick = () => App.setTime(App.time === 'day' ? 'night' : 'day');
+    let bigWasOpen = false; addEventListener('keydown', () => { bigWasOpen = big.open; }, true);
     let sheetWasOpen = false;   // Esc はデザイン選択が開いていればそちらを先に閉じる
     addEventListener('keydown', () => { const h = document.getElementById('design-switcher'); sheetWasOpen = !!(h && h.shadowRoot.querySelector('.backdrop.open')); }, true);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheetWasOpen) App.home(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheetWasOpen && !bigWasOpen) App.home(); });
 
     const hr = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', hour12: false });
     App.setTime(hr >= 6 && hr < 18 ? 'day' : 'night');

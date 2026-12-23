@@ -6,14 +6,15 @@
               --only day     確認用の静止画を片方だけ出す
 形と画像は必ず1回でまとめて出す（貼る場所の割り当ては実行ごとに入れ替わることがあり、混ぜると色が化ける）。
 
-出力: designs/room/room.glb, {shell,props}-{day,night}.webp ／ tools/room/room.blend（手で直したいとき用）
+出力: designs/room/room.glb, {shell,props,hero}-{day,night}.webp ／ tools/room/room.blend（手で直したいとき用）
 座標: X=右, Y=奥, Z=上。床は 5.0 x 4.4 m。奥の壁 y=2.2、左の壁 x=-2.5。
 名前: "<場所>__<atlas>"。<場所> が hs_ で始まるものは、ページ側でクリックできる物になる。
 """
-import bpy, bmesh, math, random, sys
-from math import radians as R, pi, sin, cos
+import sys
 from pathlib import Path
-from mathutils import Vector, Matrix
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from kit import *
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def opt(name, default):
@@ -21,117 +22,6 @@ def opt(name, default):
 SAMPLES = int(opt('--samples', 96)); SIZE = int(opt('--size', 2048)); PREVIEW = opt('--preview', None); ONLY = opt('--only', None)
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / 'designs' / 'room'
-random.seed(7)
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-
-# ───────────────────────── 素材（単色のみ。質感は光でつくる）
-MATS = {}
-def srgb(h):
-    h = h.lstrip('#'); c = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
-    return [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
-def mat(hexc, emit=None):
-    """emit=(昼の強さ, 夜の強さ)"""
-    key = (hexc, emit)
-    if key in MATS: return MATS[key]
-    m = bpy.data.materials.new(f'{hexc}{"_e" if emit else ""}')
-    m.use_nodes = True
-    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    rgb = (*srgb(hexc), 1)
-    b.inputs['Base Color'].default_value = rgb
-    b.inputs['Roughness'].default_value = .75
-    m.diffuse_color = rgb
-    if emit:
-        b.inputs['Emission Color'].default_value = rgb
-        b.inputs['Emission Strength'].default_value = emit[0]
-        m['emit_day'], m['emit_night'] = emit
-    MATS[key] = m
-    return m
-
-WALL, WALL2, TRIM = '#8fa99b', '#86a193', '#efe6d6'
-FLOOR = ['#b98a5e', '#b28257', '#c09266', '#ab7c52']
-WOOD, WOODL, WOODD = '#a8713f', '#d2a571', '#5f3d27'
-CREAM, INK, METAL = '#f1e8d8', '#26262b', '#8d9096'
-RED, NAVY, YEL, TEAL, ROSE = '#c8372d', '#2f4668', '#e9b33f', '#3f8a86', '#d98873'
-LEAF, LEAF2 = '#4d7c4a', '#6a9a58'
-
-# ───────────────────────── 形の部品
-parts = {}   # 名前 -> [object]
-def add(o, name, color, emit=None, smooth=False, bevel=0, seg=2):
-    o.data.materials.clear(); o.data.materials.append(mat(color, emit))
-    if bevel:
-        m = o.modifiers.new('b', 'BEVEL'); m.width = bevel; m.segments = seg; m.limit_method = 'ANGLE'; m.angle_limit = R(40)
-    if smooth or bevel:
-        for p in o.data.polygons: p.use_smooth = True
-    o['smooth'] = bool(smooth or bevel)
-    parts.setdefault(name, []).append(o)
-    return o
-def obj(me, loc=(0, 0, 0), rot=(0, 0, 0)):
-    o = bpy.data.objects.new('p', me); scene.collection.objects.link(o)
-    o.location = loc; o.rotation_euler = rot
-    return o
-def box(name, color, size, loc, rot=(0, 0, 0), bevel=.012, emit=None, seg=2):
-    me = bpy.data.meshes.new('box'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-    bmesh.ops.scale(bm, vec=size, verts=bm.verts); bm.to_mesh(me); bm.free()
-    return add(obj(me, loc, rot), name, color, emit, bevel=min(bevel, min(size) * .45), seg=seg)
-def cyl(name, color, r, h, loc, rot=(0, 0, 0), r2=None, n=28, bevel=.006, emit=None, caps=True):
-    me = bpy.data.meshes.new('cyl'); bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=caps, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=h)
-    bm.to_mesh(me); bm.free()
-    return add(obj(me, loc, rot), name, color, emit, smooth=True, bevel=bevel if caps else 0)
-def ball(name, color, r, loc, scale=(1, 1, 1), rot=(0, 0, 0), n=20, emit=None):
-    me = bpy.data.meshes.new('ball'); bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=n, v_segments=max(8, n // 2), radius=r)
-    bmesh.ops.scale(bm, vec=scale, verts=bm.verts); bm.to_mesh(me); bm.free()
-    return add(obj(me, loc, rot), name, color, emit, smooth=True)
-def torus(name, color, R0, r, loc, rot=(0, 0, 0), sx=1, sy=1, n=40, k=10):
-    vs, fs = [], []
-    for i in range(n):
-        a = 2 * pi * i / n
-        for j in range(k):
-            b = 2 * pi * j / k
-            vs.append(((R0 * sx + r * cos(b)) * cos(a), (R0 * sy + r * cos(b)) * sin(a), r * sin(b)))
-            fs.append((i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k))
-    me = bpy.data.meshes.new('torus'); me.from_pydata(vs, [], fs)
-    return add(obj(me, loc, rot), name, color, smooth=True)
-def tube(name, color, pts, r, res=4, cyclic=False):
-    cu = bpy.data.curves.new('t', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = res; cu.use_fill_caps = True
-    s = cu.splines.new('NURBS' if len(pts) > 2 else 'POLY'); s.points.add(len(pts) - 1)
-    for p, c in zip(s.points, pts): p.co = (*c, 1)
-    s.use_cyclic_u = cyclic
-    if len(pts) > 2: s.use_endpoint_u = True; s.order_u = 3
-    o = bpy.data.objects.new('t', cu); scene.collection.objects.link(o)
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(o)
-    return add(obj(me), name, color, smooth=True)
-def slab(name, color, outline, thick, M, bevel=.01):
-    """輪郭（XY 平面）を厚みのある板にして、行列 M で置く"""
-    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, 0)) for x, y in outline])
-    g = bmesh.ops.extrude_face_region(bm, geom=[f])
-    bmesh.ops.translate(bm, vec=(0, 0, thick), verts=[v for v in g['geom'] if isinstance(v, bmesh.types.BMVert)])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new('slab'); bm.to_mesh(me); bm.free()
-    o = obj(me); o.matrix_world = M
-    return add(o, name, color, bevel=bevel)
-def group(M, objs):
-    """まとめて動かす"""
-    bpy.context.view_layer.update()
-    for o in objs: o.matrix_world = M @ o.matrix_world
-def since(name, n): return parts[name][n:]
-def T(x, y, z): return Matrix.Translation((x, y, z))
-def RX(a): return Matrix.Rotation(R(a), 4, 'X')
-def RY(a): return Matrix.Rotation(R(a), 4, 'Y')
-def RZ(a): return Matrix.Rotation(R(a), 4, 'Z')
-def smooth_loop(pts, n=6):
-    """制御点を閉じた Catmull-Rom 曲線に"""
-    out = []; L = len(pts)
-    for i in range(L):
-        p0, p1, p2, p3 = (Vector(pts[(i + k) % L]) for k in (-1, 0, 1, 2))
-        for j in range(n):
-            t = j / n
-            out.append(tuple(.5 * ((2 * p1) + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)))
-    return out
 
 # ───────────────────────── 部屋の箱
 S = 'room__shell'
@@ -239,38 +129,81 @@ for i in range(9):
 cyl(D, YEL, .035, .1, (-1.9, 2.1, 2.125)); ball(D, YEL, .045, (-1.9, 2.1, 2.2))
 
 # ───────────────────────── ギターとアンプ → Hiro FM
-G = 'hs_guitar__props'; k = len(parts.get(G, []))
+G = 'hs_guitar__hero'; k = len(parts.get(G, []))
+# Momose のテレキャスター：木目の見えるクリア塗装のボディ、黒いピックガード、メープルのネックと指板
 tele = smooth_loop([(-.055, .205), (-.125, .215), (-.165, .15), (-.13, .06), (-.125, 0), (-.165, -.09), (-.15, -.19), (-.06, -.235), (.06, -.235), (.15, -.19), (.165, -.09), (.125, 0), (.125, .045), (.165, .115), (.15, .165), (.1, .13), (.055, .12), (.035, .2)])
-slab(G, '#e2b25c', tele, .042, Matrix(), bevel=.008)
-pick = smooth_loop([(-.05, .19), (-.1, .17), (-.1, .07), (-.075, .01), (0, .02), (.05, .03), (.1, .05), (.115, .11), (.06, .1), (.035, .17)])
-slab(G, '#f6f1e4', pick, .004, T(0, 0, .042), bevel=0)
-box(G, '#c98f4b', (.052, .46, .028), (0, .4, .05), bevel=.01); box(G, '#e0b06a', (.046, .47, .006), (0, .39, .066), bevel=.002)
-slab(G, '#d9a35c', [(-.026, .62), (.022, .62), (.03, .66), (.034, .8), (.012, .83), (-.012, .8), (-.034, .76), (-.04, .7)], .02, T(0, 0, .034), bevel=.005)
-for i in range(12): box(G, METAL, (.045, .003, .003), (0, .59 - .46 * (1 - 2 ** (-i / 12)) / .62 * .8, .07), bevel=0)
-for i in range(6): tube(G, '#d9d9d9', [(-.0175 + i * .007, -.12, .058), (-.016 + i * .0064, .66, .072)], .0011, res=1); cyl(G, METAL, .006, .018, (-.045, .67 + i * .02, .046), (0, R(90), 0), n=8, bevel=0)
-box(G, METAL, (.09, .075, .012), (0, -.12, .048), bevel=.003); box(G, METAL, (.07, .02, .012), (0, .08, .05), bevel=.005); box(G, METAL, (.032, .13, .006), (.115, -.1, .045), bevel=.003)
-for y in (-.13, -.095): cyl(G, METAL, .012, .016, (.115, y, .054), n=16)
-group(T(-1.98, 1.78, .42) @ RZ(14) @ RX(78), since(G, k))
-tube(G, INK, [(-2.13, 1.62, .015), (-1.98, 1.8, .2), (-1.83, 1.56, .015)], .011); tube(G, INK, [(-1.98, 1.78, .16), (-1.94, 1.98, .015)], .011)
-tube(G, INK, [(-2.08, 1.72, .19), (-2.1, 1.62, .2)], .012); tube(G, INK, [(-1.88, 1.76, .19), (-1.85, 1.66, .2)], .012)
-box(G, '#2f2a28', (.56, .28, .5), (-1.3, 1.95, .27), bevel=.022, seg=3); box(G, '#b9a27c', (.49, .012, .33), (-1.3, 1.806, .22), bevel=.004); box(G, '#d8c08c', (.49, .012, .065), (-1.3, 1.806, .455), bevel=.004)
-for i in range(6): cyl(G, INK, .014, .022, (-1.49 + i * .065, 1.795, .455), (R(90), 0, 0), n=14)
-ball(G, '#ff4a36', .009, (-1.1, 1.797, .455), n=10, emit=(3, 8)); tube(G, INK, [(-1.38, 1.95, .53), (-1.36, 1.95, .575), (-1.24, 1.95, .575), (-1.22, 1.95, .53)], .011)
-tube(G, INK, [(-1.5, 1.8, .44), (-1.55, 1.62, .1), (-1.6, 1.5, .012), (-1.75, 1.42, .012), (-1.86, 1.5, .02), (-1.92, 1.68, .2), (-1.9, 1.72, .33)], .006, res=2)
+ASH, MAPLE, FRET = 'wood:#e8c48c:#9a6630:1', 'wood:#e6b878:#c08a48:.5', '#c9c9c4'
+slab(G, ASH, tele, .042, Matrix(), bevel=.008)
+pick = smooth_loop([(-.036, .188), (-.085, .165), (-.098, .09), (-.088, .02), (-.085, -.035), (-.03, -.038), (.04, -.038), (.078, -.034), (.088, .0), (.1, .04), (.14, .1), (.142, .142), (.105, .112), (.06, .09), (.034, .1), (.034, .185)])
+slab(G, '#17171a', pick, .004, T(0, 0, .042), bevel=0)
+box(G, MAPLE, (.05, .47, .026), (0, .39, .046), bevel=.01); box(G, MAPLE, (.047, .48, .007), (0, .385, .0625), bevel=.002)
+slab(G, MAPLE, smooth_loop([(-.023, .615), (-.03, .635), (-.046, .65), (-.043, .68), (-.028, .74), (-.012, .8), (.004, .848), (.03, .858), (.05, .835), (.046, .795), (.03, .755), (.026, .715), (.03, .675), (.023, .615)], 4), .02, T(0, 0, .034), bevel=.004)
+box(G, '#f3ecd8', (.046, .006, .01), (0, .622, .062), bevel=.001)
+fr = lambda i: .617 - .62 * (1 - 2 ** (-i / 12))
+for i in range(1, 22): box(G, FRET, (.046, .0028, .003), (0, fr(i), .067), bevel=0)
+for i in (3, 5, 7, 9, 15, 17, 19): cyl(G, INK, .0036, .002, (0, (fr(i) + fr(i - 1)) / 2, .0665), n=10, bevel=0)
+for x in (-.012, .012): cyl(G, INK, .0036, .002, (x, (fr(12) + fr(11)) / 2, .0665), n=10, bevel=0)
+for i in range(6):
+    tx, ty = -.031 + i * .0068, .668 + i * .029
+    tube(G, '#e4e4e0', [(-.0175 + i * .007, -.125, .06), (-.0165 + i * .0066, .622, .0715), (tx, ty, .06)], .0011, res=1)
+    cyl(G, METAL, .0055, .016, (tx, ty, .058), n=10, bevel=0); cyl(G, METAL, .003, .03, (tx - .017, ty + .004, .044), (0, R(90), R(-14)), n=8, bevel=0); ball(G, METAL, .008, (tx - .033, ty + .008, .044), (.6, 1, .8), n=10)
+box(G, '#b9bcc0', (.088, .1, .008), (0, -.105, .046), bevel=.003); box(G, '#1b1b1e', (.07, .02, .008), (0, -.085, .053), (0, 0, R(-14)), bevel=.004)
+for x in (-.018, 0, .018): cyl(G, '#c8a24a', .006, .022, (x, -.128, .054), (R(90), 0, 0), n=10)
+box(G, '#c9ccd0', (.05, .02, .012), (0, .118, .05), bevel=.005)
+box(G, '#a9adb2', (.032, .135, .005), (.112, -.125, .0445), bevel=.004)
+for y in (-.15, -.11): cyl(G, '#c9ccd0', .0115, .018, (.112, y, .055), n=18)
+cyl(G, INK, .004, .016, (.112, -.077, .055), (R(24), 0, 0), n=8)
+GM = T(-1.84, 1.78, .42) @ RZ(16) @ RX(78)
+GRAIN.matrix_world = GM; group(GM, since(G, k))
+G = 'hs_stand__props'
+tube(G, INK, [(-1.99, 1.62, .015), (-1.84, 1.8, .2), (-1.69, 1.56, .015)], .011); tube(G, INK, [(-1.84, 1.78, .16), (-1.8, 1.98, .015)], .011)
+tube(G, INK, [(-1.94, 1.72, .19), (-1.96, 1.62, .2)], .012); tube(G, INK, [(-1.74, 1.76, .19), (-1.71, 1.66, .2)], .012)
+G = 'hs_amp__props'
+box(G, '#2f2a28', (.56, .28, .5), (-1.2, 1.95, .27), bevel=.022, seg=3); box(G, '#b9a27c', (.49, .012, .33), (-1.2, 1.806, .22), bevel=.004); box(G, '#d8c08c', (.49, .012, .065), (-1.2, 1.806, .455), bevel=.004)
+for i in range(6): cyl(G, INK, .014, .022, (-1.39 + i * .065, 1.795, .455), (R(90), 0, 0), n=14)
+ball(G, '#ff4a36', .009, (-1.0, 1.797, .455), n=10, emit=(3, 8)); tube(G, INK, [(-1.28, 1.95, .53), (-1.26, 1.95, .575), (-1.14, 1.95, .575), (-1.12, 1.95, .53)], .011)
+tube(G, INK, [(-1.4, 1.79, .44), (-1.44, 1.62, .1), (-1.48, 1.48, .012), (-1.58, 1.42, .012), (-1.66, 1.5, .02), (-1.66, 1.66, .18), (-1.7, 1.73, .3)], .006, res=2)
 
 # ───────────────────────── ラケット → テニス
-N = 'hs_tennis__props'; k = len(parts.get(N, []))
-torus(N, '#2b57b8', .13, .0125, (0, .2, 0), sx=1, sy=1.3, n=56)
-for i in range(-6, 7):
-    x = i * .0185; h = .169 * math.sqrt(max(0, 1 - (x / .13) ** 2)); tube(N, '#f3f0df', [(x, .2 - h, 0), (x, .2 + h, 0)], .0013, res=1)
-for i in range(-8, 9):
-    y = i * .019; h = .13 * math.sqrt(max(0, 1 - (y / .169) ** 2)); tube(N, '#f3f0df', [(-h, .2 + y, .001), (h, .2 + y, .001)], .0013, res=1)
-for s in (-1, 1): tube(N, '#f1cf3a', [(s * .075, .062, 0), (s * .035, -.03, 0), (s * .012, -.1, 0)], .0115)
-cyl(N, '#2b57b8', .014, .08, (0, -.12, 0), (R(90), 0, 0)); cyl(N, '#ffffff', .0175, .2, (0, -.25, 0), (R(90), 0, 0), n=8); cyl(N, INK, .02, .015, (0, -.352, 0), (R(90), 0, 0), n=8)
+N = 'hs_tennis__hero'; k = len(parts.get(N, []))
+# Babolat Pure Aero 2022：黒が基調、のど元とフープの下に蛍光イエロー、斜め上に白、白いグリップ、ガットに白い2本線
+BLK, NEON, SIL = '#22262a', '#c5ea22', '#dfe3e5'
+def arc(c, a0, a1, r=.0125, z=0, n=None, off=0):
+    n = n or max(4, int(abs(a1 - a0) / 5)); k_ = 10; vs, fs = [], []
+    for i in range(n + 1):
+        a = R(a0 + (a1 - a0) * i / n); ca, sa = cos(a), sin(a)
+        for j in range(k_): b = 2 * pi * j / k_; vs.append(((.13 + off + r * cos(b)) * ca, .2 + (.169 + off + r * cos(b)) * sa, z + r * 1.05 * sin(b)))
+        if i: fs += [((i - 1) * k_ + j, i * k_ + j, i * k_ + (j + 1) % k_, (i - 1) * k_ + (j + 1) % k_) for j in range(k_)]
+    me = bpy.data.meshes.new('arc'); me.from_pydata(vs, [], fs); return add(obj(me), N, c, smooth=True)
+arc(BLK, 0, 360)
+for a0, a1 in ((218, 243), (249, 291), (297, 322)): arc(NEON, a0, a1, .0131)
+arc(SIL, 116, 156, .0131)
+for a0, a1 in ((48, 108), (-34, 14), (166, 214)): arc(NEON, a0, a1, .0042, off=.0098)      # 外側の細い線
+STR = '#34363a'
+for i in range(-7, 8):
+    x = i * .0162; h = .169 * math.sqrt(max(0, 1 - (x / .13) ** 2)); tube(N, STR, [(x, .2 - h, 0), (x, .2 + h, 0)], .0013, res=1)
+for i in range(-9, 10):
+    y = i * .0172; h = .13 * math.sqrt(max(0, 1 - (y / .169) ** 2)); tube(N, STR, [(-h, .2 + y, .001), (h, .2 + y, .001)], .0013, res=1)
+for c in (-.032, .03):                       # ガットの2本線
+    for i in range(-9, 10):
+        y = i * .0172
+        if abs(y) < .075: x = c + y * .28; tube(N, '#ffffff', [(x - .017, .2 + y, .0015), (x + .017, .2 + y, .0015)], .0022, res=1)
+    for i in range(-7, 8):
+        x = i * .0162; ys = [y for y in (q * .002 - .075 for q in range(76)) if abs(x - c - y * .28) < .017]
+        if len(ys) > 2: tube(N, '#ffffff', [(x, .2 + ys[0], .001), (x, .2 + ys[-1], .001)], .0022, res=1)
+for s_ in (-1, 1):
+    P0, P1, P2 = (s_ * .078, .066, 0), (s_ * .04, -.025, 0), (s_ * .012, -.1, 0)
+    at = lambda t: tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c for a, b, c in zip(P0, P1, P2))
+    for t0, t1, c in ((0, .16, BLK), (.16, .6, NEON), (.6, .7, BLK), (.7, .84, NEON), (.84, 1, BLK)): tube(N, c, [at(t0 + (t1 - t0) * q / 6) for q in range(7)], .0128)
+cyl(N, BLK, .015, .07, (0, -.125, 0), (R(90), 0, 0)); cyl(N, INK, .0178, .016, (0, -.158, 0), (R(90), 0, 0), n=8)
+cyl(N, '#f4f4f1', .0172, .2, (0, -.262, 0), (R(90), 0, 0), n=8)
+for i in range(9): torus(N, '#dcdcd8', .0168, .0014, (0, -.18 - i * .021, 0), (R(78), 0, 0), n=16, k=6)
+cyl(N, INK, .0205, .014, (0, -.366, 0), (R(90), 0, 0), n=8)
 racket = since(N, k)
 # 左の壁（x=-2.5）に掛ける。面を +X に向ける
 group(T(-2.462, 1.62, 1.72) @ RY(90) @ RZ(90) @ RZ(-18) @ Matrix.Scale(1.12, 4), racket)
-cyl(N, WOODD, .012, .05, (-2.475, 1.55, 1.92), (0, R(90), 0)); 
+cyl(N, WOODD, .012, .05, (-2.475, 1.55, 1.915), (0, R(90), 0)); 
+N = 'hs_balls__props'
 cyl(N, '#d7e24a', .042, .2, (-2.3, 1.42, .1)); cyl(N, INK, .043, .02, (-2.3, 1.42, .21))
 for x, y in ((-.95, .42), (-1.12, .62), (1.12, -.3)): ball(N, '#d9ee3f', .034, (x, y, .034))
 
@@ -303,12 +236,6 @@ for c, h_, x in ((NAVY, .24, 1.99), (RED, .21, 2.03), (CREAM, .25, 2.07), (TEAL,
 Q = 'table__props'
 cyl(Q, WOODL, .43, .035, (.02, -.62, .36), n=56, bevel=.012)
 for i in range(3): a = i * 2 * pi / 3 + .5; tube(Q, WOODD, [(.02 + cos(a) * .25, -.62 + sin(a) * .25, .345), (.02 + cos(a) * .33, -.62 + sin(a) * .33, .02)], .017)
-k = len(parts[Q])
-for s in (-1, 1): box(Q, '#fbf6ea', (.13, .18, .016), (s * .066, 0, .012), (0, R(-5 * s), 0), bevel=.005)
-box(Q, NAVY, (.275, .19, .006), (0, 0, .003), bevel=.002)
-for s in (-1, 1):
-    for i in range(7): box(Q, '#b5ab99', (.09, .004, .001), (s * .066, .06 - i * .019, .0212), (0, R(-5 * s), 0), bevel=0)
-group(T(-.17, -.68, .378) @ RZ(24), since(Q, k))
 V = 'hs_camera__props'; k = len(parts.get(V, []))
 box(V, '#2a2a2e', (.2, .075, .115), (0, 0, .0575), bevel=.014, seg=3); box(V, '#c9c9cc', (.2, .073, .026), (0, 0, .118), bevel=.008); box(V, '#c9c9cc', (.07, .06, .034), (0, 0, .143), bevel=.01)
 cyl(V, INK, .046, .05, (.005, -.06, .06), (R(90), 0, 0)); cyl(V, METAL, .049, .012, (.005, -.076, .06), (R(90), 0, 0)); cyl(V, '#23405e', .034, .004, (.005, -.086, .06), (R(90), 0, 0), bevel=0)
@@ -343,6 +270,8 @@ def plane(name, w_, h_, loc, rot):
     o.scale = (w_, h_, 1); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.name = name; o.data.name = name; return o
 dyn = [plane('dyn_screen', .82, .48, (.2, 1.9405, DZ + .42), (R(90), 0, 0)), plane('dyn_photo', .43, .43, (-1.32, 2.1445, 1.78), (R(90), 0, 0)),
        plane('dyn_sky', 1.7, 1.4, (-2.64, 0, 1.71), (R(90), 0, R(90)))]
+for i, (x, y, a) in enumerate(((-.13, -.86, -9), (-.2, -.63, 17), (-.13, -.41, -13))): dyn.append(plane(f'dyn_print{i}', .23, .163, (x, y, .3785 + i * .0012), (0, 0, R(a))))
+head = plane('dyn_head', .05, .125, (0, 0, 0), (0, 0, 0)); head.matrix_world = GM @ T(.012, .757, .0546) @ RZ(-13); dyn.append(head)
 
 # ───────────────────────── まとめる
 bpy.context.view_layer.update()
@@ -405,6 +334,7 @@ bpy.data.objects['screen'].rotation_euler = aim((0, 0, 0), (0, -1, -.15))
 leds = []
 for i, z in enumerate((1.95, 1.57, 1.19, .81)):
     leds.append(light('AREA', f'led{i}', (1.92, 1.84, z), aim((0, 1.84, z), (0, 1.99, z - .26)), shape='RECTANGLE', size=.88, size_y=.02, color=(1, .74, .45)))
+gl = light('AREA', 'guitar', (-1.35, .75, 2.1), aim((-1.35, .75, 2.1), (-1.8, 1.8, .6)), size=.35, color=(1, .76, .5))
 # 太陽が壁の上を越えて床に落ちないようにする、見えない覆い
 for sz, loc in (((.02, 14, 6), (-2.7, 0, 5.92)), ((.02, 6, 4), (-2.7, 5.25, 1.5)), ((.02, 6, 4), (-2.7, -5.25, 1.5))):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc); b = bpy.context.object; b.scale = sz; b.name = 'blocker'
@@ -414,7 +344,7 @@ def set_time(t):
     d = t == 'day'; scene.view_settings.exposure = .4 if d else .15
     bg.inputs[0].default_value = (.62, .76, 1, 1) if d else (.06, .1, .3, 1); bg.inputs[1].default_value = .75 if d else .5
     sun.energy = 24 if d else 0; fill.energy = 330 if d else 22; fill.color = (1, .95, .9) if d else (.5, .6, 1); skyl.energy = 34 if d else 14; skyl.color = (.75, .87, 1) if d else (.35, .5, 1)
-    desk.energy = 0 if d else 26; flo.energy = 0 if d else 75; scr.energy = 1 if d else 9
+    desk.energy = 0 if d else 26; flo.energy = 0 if d else 75; scr.energy = 1 if d else 9; gl.energy = 0 if d else 9
     for l in leds: l.energy = 0 if d else 2.2
     for m in bpy.data.materials:
         if 'emit_day' in m: next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = m['emit_' + t]
@@ -433,6 +363,8 @@ cam.lens = 70; co.location = (6.6, -8.4, 6.0); co.rotation_euler = aim(co.locati
 
 for o in dyn: o.hide_render = True
 if PREVIEW:
+    look = opt('--look', None)   # 'x,y,z,見るx,見るy,見るz' から見た絵を出す
+    if look: v = [float(q) for q in look.split(',')]; co.location = v[:3]; co.rotation_euler = aim(v[:3], v[3:]); cam.lens = 60
     scene.render.resolution_x, scene.render.resolution_y = 840, 630
     for t in (ONLY or 'day,night').split(','):
         set_time(t); scene.render.filepath = f'{PREVIEW}/{t}.png'; bpy.ops.render.render(write_still=True)

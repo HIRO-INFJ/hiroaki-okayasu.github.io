@@ -17,13 +17,13 @@ const VIEW = {
   about:   { tag: B(-1.32, 2.1, 2.1),   at: B(-1.32, 2.15, 1.78), from: B(-.85, -.7, 1.95) },
   works:   { tag: B(1.92, 1.85, 1.86),  at: B(1.92, 2, 1.12),     from: B(1.25, -3.1, 1.75) },
   skills:  { tag: B(.2, 1.92, 1.46),    at: B(.2, 1.94, 1.12),    from: B(.85, -.75, 1.75) },
-  tennis:  { tag: B(-2.44, 1.55, 2.08), at: B(-2.46, 1.6, 1.72),  from: B(.35, .5, 1.95) },
-  music:   { tag: B(-1.9, 1.7, 1.2),    at: B(-1.72, 1.85, .66),  from: B(-.2, -1.35, 1.75) },
+  tennis:  { tag: B(-2.44, 1.55, 2.08), at: B(-2.46, 1.6, 1.72),  from: B(-.45, .85, 1.88) },
+  music:   { tag: B(-1.84, 1.75, 1.32), at: B(-1.62, 1.85, .66),  from: B(-.12, -.28, 1.4) },
   journal: { tag: B(.2, 2.15, 2.34),    at: B(.2, 2.15, 1.98),    from: B(.3, -1.1, 2.1) },
-  camera:  { tag: B(.2, -.6, .58),      at: B(.12, -.6, .42),     from: B(.95, -2.5, 1.35) },
+  camera:  { tag: B(.2, -.6, .58),      at: B(.02, -.63, .4),     from: B(.5, -2.45, 1.75) },
   mail:    { tag: B(1.98, -1.25, .8),   at: B(1.98, -1.25, .42),  from: B(3.2, -4.1, 1.35) },
 };
-const OBJ = { hs_photo: 'about', hs_shelf: 'works', hs_monitor: 'skills', hs_tennis: 'tennis', hs_guitar: 'music', hs_board: 'journal', hs_camera: 'camera', hs_post: 'mail', hs_light: 'light' };
+const OBJ = { hs_photo: 'about', hs_shelf: 'works', hs_monitor: 'skills', hs_tennis: 'tennis', hs_guitar: 'music', hs_amp: 'music', hs_stand: 'music', hs_balls: 'tennis', hs_board: 'journal', hs_camera: 'camera', hs_post: 'mail', hs_light: 'light' };
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -129,19 +129,25 @@ function resize() {
 
 /* ── 組み立て ── */
 const pickable = [], works = {}, hands = [], puffs = [];
-let edges = null, hot = null, hotWork = null;
+let headMark = null, edges = null, hot = null, hotWork = null;
 const bar = $('#load .t i');
 const manager = new THREE.LoadingManager(); manager.onProgress = (u, n, all) => { bar.style.transform = `scaleX(${n / all})`; };
 
 async function build() {
   const tl = new THREE.TextureLoader(manager), draco = new DRACOLoader(manager).setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/');
   const here = (f) => new URL(f, import.meta.url).href;
-  const names = ['shell-day', 'shell-night', 'props-day', 'props-night'];
+  const names = ['shell-day', 'shell-night', 'props-day', 'props-night', 'hero-day', 'hero-night'];
   const [gltf, photo, ...maps] = await Promise.all([new GLTFLoader(manager).setDRACOLoader(draco).loadAsync(here('room.glb')), tl.loadAsync(here('../../hiroaki.webp')), ...names.map(n => tl.loadAsync(here(n + '.webp')))]);
   maps.forEach(t => tex(t, false)); tex(photo, false); draco.dispose();
-  const baked = { shell: surface(maps[0], maps[1], { gloss: .35 }), props: surface(maps[2], maps[3], { gloss: 1 }) };
+  const baked = { shell: surface(maps[0], maps[1], { gloss: .35 }), props: surface(maps[2], maps[3], { gloss: 1 }), hero: surface(maps[4], maps[5], { gloss: 1.5 }) };
   drawScreen(clock()); const screenTex = tex(screen, false);
   const dyn = { dyn_screen: surface(screenTex, screenTex, { tint: [0xe8e8e8, 0xffffff] }), dyn_photo: surface(photo, photo, { tint: [0xf2eee6, 0x6d7590] }), dyn_sky: surface(tex(skyDay(), false), tex(skyNight(), false), { side: THREE.DoubleSide }) };
+  App.SHOTS.slice(0, 3).forEach((s, i) => {      // 机の上に置いたプリント
+    const c = draw(460, 326, (g, w, h) => { g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, w, h); }), t = tex(c, false); dyn['dyn_print' + i] = surface(t, t, { tint: [0xf4efe6, 0x77707a] });
+    const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 16, 16, 428, 285); t.needsUpdate = true; }; im.src = here(`shots/${s.id}-s.webp`);
+  });
+  const mark = tex(draw(200, 500, (g) => { g.translate(100, 250); g.rotate(-Math.PI / 2 + .16); g.fillStyle = '#2a1c12'; g.font = 'italic 700 84px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.fillText('Momose', 0, 26); }), false);
+  dyn.dyn_head = new THREE.MeshBasicMaterial({ map: mark, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   App.tickScreen = (t) => { drawScreen(t); screenTex.needsUpdate = true; };
 
   const byKey = {};
@@ -153,7 +159,9 @@ async function build() {
     m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); m.removeFromParent(); scene.add(m);
     if (!m.geometry.attributes.color) m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 4).fill(.8), 4));
     m.material = dyn[name] || baked[atlas]; pickable.push(m);
-    const spot = OBJ[name] || (name === 'dyn_screen' && 'skills') || (name === 'dyn_photo' && 'about');
+    const spot = OBJ[name] || (name === 'dyn_screen' && 'skills') || (name === 'dyn_photo' && 'about') || (name.startsWith('dyn_print') && 'camera') || (name === 'dyn_head' && 'music');
+    if (name.startsWith('dyn_print')) m.userData.shot = +name.slice(9);
+    if (name === 'dyn_head') { headMark = m; m.renderOrder = 2; }
     if (spot) { m.userData.spot = spot; if (OBJ[name]) (byKey[spot] ||= []).push(m); }
     if (name.startsWith('work_')) { const id = name.slice(5); m.userData.spot = 'works'; m.userData.work = id; works[id] = m; byKey.works = [...(byKey.works || []), m]; label(m, id); }
   }
@@ -200,8 +208,8 @@ let down = null;
 canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; canvas.classList.add('drag'); });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch' || (e.buttons && down)) return;
-  const u = hitAt(e), inWorks = App.now === 'works' && u.work;
-  hotWork = inWorks ? u.work : null; setHot(App.now === u.spot ? null : u.spot || null); canvas.classList.toggle('hit', !!(inWorks || hot));
+  const u = hitAt(e), inWorks = App.now === 'works' && u.work || App.now === 'camera' && u.shot !== undefined;
+  hotWork = inWorks && u.work || null; setHot(App.now === u.spot ? null : u.spot || null); canvas.classList.toggle('hit', !!(inWorks || hot));
 });
 canvas.addEventListener('pointerleave', () => { setHot(null); hotWork = null; });
 addEventListener('pointerup', () => canvas.classList.remove('drag'));
@@ -210,6 +218,8 @@ canvas.addEventListener('pointerup', (e) => {
   const u = hitAt(e);
   if (u.spot === 'light') return App.setTime(App.time === 'day' ? 'night' : 'day');
   if (App.now === 'works' && u.work) return App.pick(u.work, true);
+  if (u.shot !== undefined) App.shot = u.shot;
+  if (App.now === 'camera' && u.shot !== undefined) return App.see(u.shot);
   if (u.spot && u.spot !== App.now) { setHot(null); return App.go(u.spot); }
   if (!u.spot) App.home();
 });
@@ -243,6 +253,7 @@ function frame(now) {
   if (wipe) { const t = (now - wipe.t0) / 750, full = (W + H * .35) * renderer.getPixelRatio(); U.uWipe.value = t >= 1 || calm ? 1e5 : ease(t) * full; if (t >= 1) wipe = null; }
 
   for (const id in works) { const m = works[id], to = App.now === 'works' ? (App.work === id ? .15 : hotWork === id ? .06 : 0) : 0; m.position.z += (to - m.position.z) * (1 - Math.exp(-dt * 12)); if (m.userData.edge) m.userData.edge.position.z = m.position.z; const l = m.children[0]; if (l) { l.visible = mode > 1; l.material.opacity = .95 - U.uNight.value * .15; } }
+  if (headMark) headMark.visible = mode > 1;
   for (const k in outlines) outlines[k].visible = k === hot;
   for (const p of puffs) {
     const { i, note } = p.userData, t = (s * (note ? .32 : .16) + i / (note ? 3 : 5)) % 1, on = mode > 1 && !calm && (!note || App.Radio.playing);
