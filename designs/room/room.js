@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CY, FULL, PAIRS, CYBER_GLSL, buildCyber, city, drawDeck } from './cyber.js';
 
 const App = window.Room, $ = (s) => document.querySelector(s);
 const B = (x, y, z) => new THREE.Vector3(x, z, -y);
@@ -33,13 +34,13 @@ const camera = new THREE.PerspectiveCamera(28, 1, .1, 80);
 /* ── 素材：昼と夜の焼き込みを混ぜる。表示モードは画面を左から拭うように切り替わる ── */
 const U = { uNight: { value: App.time === 'night' ? 1 : 0 }, uMode: { value: 3 }, uPrev: { value: 3 }, uWipe: { value: 1e5 } };
 const GLSL = `uniform float uMode, uPrev, uWipe; float modeHere() { return gl_FragCoord.x + gl_FragCoord.y * .35 < uWipe ? uMode : uPrev; }`;
-function surface(day, night = day, { tint = [0xffffff, 0xffffff], gloss = 0, side = THREE.FrontSide } = {}) {
+function surface(day, night = day, { tint = [0xffffff, 0xffffff], gloss = 0, side = THREE.FrontSide, cyber = null } = {}) {
   return new THREE.ShaderMaterial({
     side, vertexColors: false,
-    uniforms: { ...U, gloss: { value: gloss }, tDay: { value: day }, tNight: { value: night }, cDay: { value: new THREE.Color(tint[0]) }, cNight: { value: new THREE.Color(tint[1]) } },
-    vertexShader: `attribute vec4 color; varying vec2 vUv; varying vec3 vN, vC, vP, vL;
-      void main() { vP = (modelViewMatrix * vec4(position, 1.)).xyz; vL = normalize((viewMatrix * vec4(-.62, .7, .35, 0.)).xyz); vUv = uv; vN = normalize(normalMatrix * normal); vC = color.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `${GLSL} uniform sampler2D tDay, tNight; uniform vec3 cDay, cNight; uniform float uNight, gloss; varying vec2 vUv; varying vec3 vN, vC, vP, vL;
+    uniforms: { ...U, ...CY, tCyb: { value: cyber || day }, own: { value: cyber ? 1 : 0 }, gloss: { value: gloss }, tDay: { value: day }, tNight: { value: night }, cDay: { value: new THREE.Color(tint[0]) }, cNight: { value: new THREE.Color(tint[1]) } },
+    vertexShader: `attribute vec4 color; varying vec2 vUv; varying vec3 vN, vC, vP, vL, vW, vG;
+      void main() { vW = (modelMatrix * vec4(position, 1.)).xyz; vG = mat3(modelMatrix) * normal; vP = (modelViewMatrix * vec4(position, 1.)).xyz; vL = normalize((viewMatrix * vec4(-.62, .7, .35, 0.)).xyz); vUv = uv; vN = normalize(normalMatrix * normal); vC = color.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `${GLSL} uniform sampler2D tDay, tNight, tCyb; uniform vec3 cDay, cNight; uniform float uNight, gloss, own; varying vec2 vUv; varying vec3 vN, vC, vP, vL; ${CYBER_GLSL}
       void main() {
         float m = modeHere(); vec3 c;
         if (m > 2.5) {
@@ -48,6 +49,7 @@ function surface(day, night = day, { tint = [0xffffff, 0xffffff], gloss = 0, sid
           vec3 n = normalize(vN), e = normalize(-vP); float lit = smoothstep(.0, .35, dot(c, vec3(.3, .6, .1)));
           float s = pow(max(0., dot(n, normalize(e + vL))), 42.) * .38 + pow(1. - max(0., dot(n, e)), 4.) * .16;
           c += gloss * s * (.25 + .75 * lit) * mix(vec3(1., .96, .88), vec3(.45, .5, .7), uNight);
+          if (uCy > .01) c = mix(c, own > .5 ? texture2D(tCyb, vUv).rgb : cyLit(texture2D(tDay, vUv).rgb * cDay, vC, e), cyHere()) + cyEdge();
         }
         else if (m > .5) { float l = .32 + .68 * max(0., dot(normalize(vN), normalize(vec3(-.35, .6, .75)))); c = (m > 1.5 ? vC : vec3(.42)) * l; }
         else discard;
@@ -57,8 +59,8 @@ function surface(day, night = day, { tint = [0xffffff, 0xffffff], gloss = 0, sid
   });
 }
 const lineMat = new THREE.ShaderMaterial({
-  uniforms: U, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `${GLSL} uniform float uNight; void main() { if (modeHere() > .5) discard; gl_FragColor = vec4(mix(vec3(.02, .05, .05), vec3(.75, .8, .9), uNight), 1.); }`,
+  uniforms: { ...U, ...CY }, vertexShader: 'varying vec3 vW; void main() { vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `${GLSL} uniform float uNight, uCy; uniform vec3 uA, uB; varying vec3 vW; void main() { if (modeHere() > .5) discard; gl_FragColor = vec4(mix(mix(vec3(.02, .05, .05), vec3(.75, .8, .9), uNight), pow(mix(uB, uA, smoothstep(.2, 2.2, vW.y)), vec3(.45)), step(distance(vW, vec3(-.12, .4, -1.08)), uCy)), 1.); }`,
 });
 
 /* ── 選んだ物のオレンジのふち（Blender の選択と同じ見せ方） ── */
@@ -66,9 +68,9 @@ const maskMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthTest: fals
 const px = new THREE.Vector2();
 const hullMat = new THREE.ShaderMaterial({
   transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
-  uniforms: { px: { value: px } },
+  uniforms: { px: { value: px }, col: { value: new THREE.Color(1, .62, .16) } },
   vertexShader: `uniform vec2 px; void main() { vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); vec2 n = (projectionMatrix * vec4(normalMatrix * normal, 0.)).xy; p.xy += n / max(length(n), 1e-4) * 3. * px * p.w; gl_Position = p; }`,
-  fragmentShader: 'void main() { gl_FragColor = vec4(1., .62, .16, 1.); }',
+  fragmentShader: 'uniform vec3 col; void main() { gl_FragColor = vec4(col, 1.); }',
 });
 const outlines = {};
 function outlineFor(key, meshes) {
@@ -128,6 +130,8 @@ function resize() {
 }
 
 /* ── 組み立て ── */
+const TOY = { chair: B(-.12, 1.08, 0), clock: null, plant: B(-1.45, -1.78, .2) };   // 名札の出ない、押すと動く物
+const toys = {}; let cy = null;
 const pickable = [], works = {}, hands = [], puffs = [];
 let headMark = null, edges = null, hot = null, hotWork = null;
 const bar = $('#load .t i');
@@ -140,8 +144,9 @@ async function build() {
   const [gltf, photo, ...maps] = await Promise.all([new GLTFLoader(manager).setDRACOLoader(draco).loadAsync(here('room.glb')), tl.loadAsync(here('../../hiroaki.webp')), ...names.map(n => tl.loadAsync(here(n + '.webp')))]);
   maps.forEach(t => tex(t, false)); tex(photo, false); draco.dispose();
   const baked = { shell: surface(maps[0], maps[1], { gloss: .35 }), props: surface(maps[2], maps[3], { gloss: 1 }), hero: surface(maps[4], maps[5], { gloss: 1.5 }) };
-  drawScreen(clock()); const screenTex = tex(screen, false);
-  const dyn = { dyn_screen: surface(screenTex, screenTex, { tint: [0xe8e8e8, 0xffffff] }), dyn_photo: surface(photo, photo, { tint: [0xf2eee6, 0x6d7590] }), dyn_sky: surface(tex(skyDay(), false), tex(skyNight(), false), { side: THREE.DoubleSide }) };
+  drawScreen(clock()); const screenTex = tex(screen, false), deck = draw(1024, 600, () => {}), deckTex = tex(deck, false);
+  App.tickDeck = (s) => { drawDeck(deck.getContext('2d'), clock(), s, App.WORKS); deckTex.needsUpdate = true; };
+  const dyn = { dyn_screen: surface(screenTex, screenTex, { tint: [0xe8e8e8, 0xffffff], cyber: deckTex }), dyn_photo: surface(photo, photo, { tint: [0xf2eee6, 0x6d7590] }), dyn_sky: surface(tex(skyDay(), false), tex(skyNight(), false), { side: THREE.DoubleSide, cyber: tex(city(), false) }) };
   App.SHOTS.slice(0, 3).forEach((s, i) => {      // 机の上に置いたプリント
     const c = draw(460, 326, (g, w, h) => { g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, w, h); }), t = tex(c, false); dyn['dyn_print' + i] = surface(t, t, { tint: [0xf4efe6, 0x77707a] });
     const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 16, 16, 428, 285); t.needsUpdate = true; }; im.src = here(`shots/${s.id}-s.webp`);
@@ -163,6 +168,7 @@ async function build() {
     if (name.startsWith('dyn_print')) m.userData.shot = +name.slice(9);
     if (name === 'dyn_head') { headMark = m; m.renderOrder = 2; }
     if (spot) { m.userData.spot = spot; if (OBJ[name]) (byKey[spot] ||= []).push(m); }
+    if (name in TOY) { m.userData.toy = name; toys[name] = m; }
     if (name.startsWith('work_')) { const id = name.slice(5); m.userData.spot = 'works'; m.userData.work = id; works[id] = m; byKey.works = [...(byKey.works || []), m]; label(m, id); }
   }
   for (const k in byKey) outlineFor(k, byKey[k]);
@@ -173,6 +179,7 @@ async function build() {
   const soft = tex(draw(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }));
   const note = tex(draw(64, 64, (g) => { g.fillStyle = '#ffae42'; g.font = '900 52px sans-serif'; g.textAlign = 'center'; g.fillText('♪', 32, 50); }));
   for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: i < 5 ? soft : note, transparent: true, depthWrite: false, opacity: 0 })); s.userData = { i, note: i >= 5 }; scene.add(s); puffs.push(s); }
+  cy = buildCyber(scene, soft);
 }
 
 // 本棚の箱に、作品のアイコンを刷る
@@ -187,10 +194,11 @@ function label(mesh, id) {
 }
 function R(d) { return d * Math.PI / 180; }
 const clock = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-let lastClock = '';
+let lastClock = '', whirl = 0;
 function tickClock() {
-  const t = clock(); if (t === lastClock) return; lastClock = t; const [h, m] = t.split(':').map(Number);
-  hands[0].rotation.z = -((h % 12) + m / 60) * Math.PI / 6; hands[1].rotation.z = -m * Math.PI / 30; App.tickScreen(t);
+  const t = clock(), [h, m] = t.split(':').map(Number), x = whirl ? ease(Math.min(1, (performance.now() - whirl) / 1600)) * 12 : 0;   // 時計を押すと12時間ぶん回る
+  hands[0].rotation.z = -((h % 12) + m / 60 + x) * Math.PI / 6; hands[1].rotation.z = -(m / 60 + x) * Math.PI * 2;
+  if (t === lastClock) return; lastClock = t; App.tickScreen(t);
 }
 
 /* ── 札と選択 ── */
@@ -209,14 +217,15 @@ canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clie
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch' || (e.buttons && down)) return;
   const u = hitAt(e), inWorks = App.now === 'works' && u.work || App.now === 'camera' && u.shot !== undefined;
-  hotWork = inWorks && u.work || null; setHot(App.now === u.spot ? null : u.spot || null); canvas.classList.toggle('hit', !!(inWorks || hot));
+  hotWork = inWorks && u.work || null; setHot(App.now === u.spot ? null : u.spot || null); canvas.classList.toggle('hit', !!(inWorks || hot || u.toy));
 });
 canvas.addEventListener('pointerleave', () => { setHot(null); hotWork = null; });
 addEventListener('pointerup', () => canvas.classList.remove('drag'));
 canvas.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; } down = null;
   const u = hitAt(e);
-  if (u.spot === 'light') return App.setTime(App.time === 'day' ? 'night' : 'day');
+  if (u.toy) return play(u.toy);
+  if (u.spot === 'light') return App.cyber ? nextPair() : App.setTime(App.time === 'day' ? 'night' : 'day');
   if (App.now === 'works' && u.work) return App.pick(u.work, true);
   if (u.shot !== undefined) App.shot = u.shot;
   if (App.now === 'camera' && u.shot !== undefined) return App.see(u.shot);
@@ -224,11 +233,41 @@ canvas.addEventListener('pointerup', (e) => {
   if (!u.spot) App.home();
 });
 
+/* ── 隠しギミック ── */
+const spin = { a: 0, to: 0, n: 0, at: 0 }; let shake = 0, cyT = null, beatAt = 0, pair = 0;
+function play(name) {
+  const now = performance.now();
+  if (name === 'chair') { spin.n = now - spin.at < 3500 ? spin.n + 1 : 1; spin.at = now; spin.to += Math.PI * 2 * (spin.n > 2 ? 3 : 1); if (spin.n > 2) { spin.n = 0; App.setCyber(!App.cyber); } }
+  if (name === 'clock' && !(whirl && now - whirl < 1600)) { whirl = now; if (!App.cyber) setTimeout(() => App.setTime(App.time === 'day' ? 'night' : 'day'), calm ? 0 : 750); }
+  if (name === 'plant') shake = now;
+}
+function nextPair() { pair = (pair + 1) % PAIRS.length; CY.uA.value.set(PAIRS[pair][0]); CY.uB.value.set(PAIRS[pair][1]); cy.paint(); deckAt = -1; }
+let deckAt = -1;
+App.oncyber = (on) => { setHot(null); hullMat.uniforms.col.value.set(on ? 0xffffff : 0xffa229); cyT = { t0: performance.now(), from: CY.uCy.value, to: on ? FULL : 0 }; if (on && mode !== 3 && mode !== 0) setMode(3); };
+App.Radio.onbeat = () => { beatAt = performance.now(); };
+const KEYS = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; let typed = [];
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  typed = [...typed, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
+  if (typed.join() === KEYS.join() || typed.slice(-5).join('') === 'cyber') { typed = []; App.setCyber(!App.cyber); }
+});
+const Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+function turn(m, pivot, axis, a) { m.quaternion.setFromAxisAngle(axis, a); m.position.copy(pivot).sub(v.copy(pivot).applyQuaternion(m.quaternion)); const l = m.userData.edge; if (l) { l.quaternion.copy(m.quaternion); l.position.copy(m.position); } }
+function tickToys(now, dt, s) {
+  spin.a = calm ? spin.to : spin.a + (spin.to - spin.a) * (1 - Math.exp(-dt * 3.2)); if (toys.chair) turn(toys.chair, TOY.chair, Y, spin.a);
+  const q = (now - shake) / 1000; if (toys.plant) turn(toys.plant, TOY.plant, Z, shake && !calm && q < 2 ? Math.sin(q * 13) * .07 * Math.exp(-q * 2.2) : 0);
+  if (cyT) { const t = calm ? 1 : Math.min(1, (now - cyT.t0) / 1700); CY.uCy.value = cyT.from + (cyT.to - cyT.from) * (cyT.to ? t * t * (2 - t) : 1 - (1 - t) ** 2); if (t >= 1) cyT = null; }
+  const on = CY.uCy.value > .01; cy.root.visible = on && (mode === 3 || mode === 0); if (!on) return;
+  CY.uT.value = calm ? 0 : s; CY.uBeat.value = calm ? 0 : Math.exp(-(now - beatAt) / 180) * (App.Radio.playing ? 1 : 0);
+  cy.tick(s, THREE.MathUtils.smoothstep(CY.uCy.value, 2, 6), calm);
+  if (deckAt < 0 || (!calm && s - deckAt > .12)) { deckAt = s; App.tickDeck(calm ? 1 : s); }
+}
+
 /* ── 表示モード ── */
 let mode = 3, wipe = null;
 function setMode(m) {
   if (m === mode) return;
-  if (m === 0 && !edges) { edges = new THREE.Group(); pickable.forEach(o => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat); edges.add(l); if (o.userData.work) o.userData.edge = l; }); scene.add(edges); }
+  if (m === 0 && !edges) { edges = new THREE.Group(); pickable.forEach(o => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat); edges.add(l); if (o.userData.work || o.userData.toy) o.userData.edge = l; }); scene.add(edges); }
   U.uPrev.value = mode; U.uMode.value = mode = m; wipe = { t0: performance.now() }; U.uWipe.value = calm ? 1e5 : 0;
   document.querySelectorAll('#shade button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m));
 }
@@ -261,7 +300,7 @@ function frame(now) {
     if (note) { p.position.copy(B(-1.42 + i * .02 + Math.sin(t * 6 + i) * .09, 1.75, .62 + t * .8)); p.scale.setScalar(.13); p.material.opacity = Math.sin(t * Math.PI); }
     else { p.position.copy(B(-.33 + Math.sin(t * 5 + i) * .015, 1.6, .85 + t * .24)); p.scale.setScalar(.035 + t * .07); p.material.opacity = Math.sin(t * Math.PI) * (.34 - .2 * U.uNight.value); }
   }
-  tickClock();
+  tickClock(); tickToys(now, dt, s);
   if (!App.now) for (const k in tags) { v.copy(VIEW[k].tag).project(camera); tags[k].style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v.y) / 2 * H).toFixed(1)}px)`; }
   renderer.render(scene, camera);
 }
@@ -277,5 +316,6 @@ try {
   fly(App.now, 1900);
   App.onspot = (id) => { setHot(null); par.set(0, 0); fly(id); };
   $('#load').classList.add('done');
+  if (App.cyber) App.oncyber(true);
   renderer.setAnimationLoop(frame);
 } catch (e) { console.error(e); App.fail(); }

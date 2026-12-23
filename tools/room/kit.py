@@ -44,9 +44,9 @@ def mat(hexc, emit=None):
                 if isinstance(v, (int, float)): n.inputs[i].default_value = v
                 else: L_(v, n.inputs[i])
             return n.outputs[0]
-        rings = math_('FRACT', math_('MULTIPLY', noise(1, 7.5, 1.35, 1.5), 15), 0)          # 等高線のような板目
-        rings = math_('POWER', rings, 2.6)
-        pores = math_('POWER', noise(1, 420, 14, 2), 2.2)                                   # 細い導管のすじ
+        rings = math_('FRACT', math_('MULTIPLY', noise(1, 11, .55, 1.2), 24), 0)            # 縦に長く流れる板目
+        rings = math_('POWER', math_('ABSOLUTE', math_('SUBTRACT', math_('MULTIPLY', rings, 2), 1), 0), 7)     # 両側をぼかした細い筋
+        pores = math_('POWER', noise(1, 330, 9, 2), 2.2)                                   # 細い導管のすじ
         k = math_('MINIMUM', math_('MULTIPLY', math_('ADD', math_('MULTIPLY', rings, .72), math_('MULTIPLY', pores, .75)), float(wood[2])), 1)
         mx = N_('ShaderNodeMix'); mx.data_type = 'RGBA'; L_(k, mx.inputs[0])
         cs = [q for q in mx.inputs if q.type == 'RGBA']; cs[0].default_value = rgb; cs[1].default_value = (*srgb(wood[1]), 1)

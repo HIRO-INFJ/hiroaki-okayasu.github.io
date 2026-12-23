@@ -25,6 +25,10 @@
       --bg: #10182b; --bg-2: #1d2a47; --ink: #f1ece0; --ink-2: #b4bdcd; --line: rgba(241,236,224,.18);
       --sheet: #1a2236; --sheet-2: #263150; --sel: #ff9f38; --link: #ffb768;
     }
+    [data-cyber] {
+      --bg: #070512; --bg-2: #26104a; --ink: #eaf7ff; --ink-2: #a9b8da; --line: rgba(90,235,255,.24);
+      --sheet: #0e0c22; --sheet-2: #1e1a44; --sel: #19e3ff; --sel-ink: #00151b; --link: #ff8bdc;
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; }
     [hidden] { display: none !important; }
     html, body { height: 100%; overflow: hidden; }
@@ -271,7 +275,7 @@
     const Radio = (() => {
       const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, QUAL = { '': [0, 7, 12, 16, 19], m: [0, 7, 12, 15, 19], '7': [0, 7, 10, 16, 19], maj7: [0, 7, 11, 16, 19], m7: [0, 7, 10, 15, 19] };
       let ctx, master, timer, step = 0, next = 0; const cache = new Map();
-      const R = { playing: false, track: 0, chord: '', vol: .6, onchange() {} };
+      const R = { playing: false, track: 0, chord: '', vol: .6, cyber: false, onchange() {}, onbeat() {} };
       const parse = (n) => { const m = n.match(/^([A-G])(maj7|m7|m|7)?$/); return QUAL[m[2] || ''].map(i => 40 + (NOTE[m[1]] + 8) % 12 + i); };
       function pluck(midi) {
         if (cache.has(midi)) return cache.get(midi);
@@ -284,11 +288,16 @@
         const ns = parse(ch); if (up) ns.reverse();
         ns.forEach((m, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(), at = t + i * .016; s.buffer = pluck(m); g.gain.value = .22 * vel; s.connect(g).connect(master); s.start(at); g.gain.setTargetAtTime(0, at + 2.2, .2); });
       }
+      function synth(ch, t, i) {      // サイバールームでは、ギターにシンセと低いリズムが重なる
+        const ns = parse(ch), v = (type, f0, f1, vol, len, cut) => { const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); f.frequency.value = cut; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + len); }, hz = (m) => 440 * 2 ** ((m - 69) / 12);
+        v('sawtooth', hz(ns[i % 5] + 12), hz(ns[i % 5] + 12), .07, .24, 2200); v('sawtooth', hz(ns[0] - 12), hz(ns[0] - 12), .13, .26, 420); if (i % 2 === 0) v('sine', 130, 42, .5, .2, 900);
+      }
       function tick() {
         const T = TRACKS[R.track];
         while (next < ctx.currentTime + .25) {
           const ch = T.prog[Math.floor(step / 4) % T.prog.length], q = step % 4;
-          strum(ch, next, q % 2 === 1, [1, .45, .7, .5][q]);
+          strum(ch, next, q % 2 === 1, [1, .45, .7, .5][q]); if (R.cyber) synth(ch, next, step);
+          if (q % 2 === 0) setTimeout(() => R.playing && R.onbeat(), Math.max(0, (next - ctx.currentTime) * 1000));
           if (!q) setTimeout(() => { if (R.playing) { R.chord = ch; R.onchange(); } }, Math.max(0, (next - ctx.currentTime) * 1000));
           next += 30 / T.bpm; step++;
         }
@@ -306,7 +315,7 @@
     /* ── 紙の開け閉め ── */
     const sheet = $('#sheet'), body = $('#in'), places = $('#places');
     places.innerHTML = Object.entries(SPOTS).map(([k, s]) => `<button data-spot="${k}" aria-pressed="false">${s.nav}</button>`).join('');
-    const App = window.Room = { SPOTS, WORKS, SHOTS, P, Radio, shot: 0, now: null, work: null, time: 'day', onspot() {}, onwork() {}, ontime() {}, onhover() {} };
+    const App = window.Room = { SPOTS, WORKS, SHOTS, P, Radio, shot: 0, now: null, work: null, time: 'day', cyber: false, oncyber() {}, onspot() {}, onwork() {}, ontime() {}, onhover() {} };
 
     App.go = (id, focus = true) => {
       const s = SPOTS[id]; if (!s) return;
@@ -341,9 +350,13 @@
     for (const el of [big, body]) { el.addEventListener('touchstart', (e) => { sx = e.target.closest('.lcd, #big') ? e.touches[0].clientX : null; }, { passive: true }); el.addEventListener('touchend', (e) => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) { App.see(App.shot - Math.sign(d)); e.preventDefault(); } }); }
     addEventListener('keydown', (e) => { if (App.now === 'camera' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); App.see(App.shot + (e.key === 'ArrowLeft' ? -1 : 1)); } });
     App.setTime = (t) => {
-      App.time = t; document.documentElement.dataset.time = t; $('meta[name=theme-color]').content = t === 'day' ? '#c9d6d3' : '#10182b';
-      $('#light').innerHTML = t === 'day' ? '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/></svg>夜にする' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>昼にする';
+      App.time = t; document.documentElement.dataset.time = t; $('meta[name=theme-color]').content = App.cyber ? '#070512' : t === 'day' ? '#c9d6d3' : '#10182b';
+      $('#light').innerHTML = App.cyber ? '<svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10"/></svg>元の部屋へ' : t === 'day' ? '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/></svg>夜にする' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>昼にする';
       App.ontime(t);
+    };
+    App.setCyber = (on) => {      // 隠しモード（入り方は room/cyber.js）
+      App.cyber = Radio.cyber = on; document.documentElement.toggleAttribute('data-cyber', on); $('.who p').textContent = on ? 'Developer · Creator の電脳室' : 'Developer · Creator の部屋';
+      App.setTime(App.time); App.oncyber(on);
     };
     function mark() { $$('button', places).forEach(b => { const on = b.dataset.spot === App.now; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }); }
     function bindRadio() {
@@ -365,7 +378,7 @@
     });
     $('#close').onclick = App.home;
     $('#design').onclick = () => window.DesignSwitcher.open();
-    $('#light').onclick = () => App.setTime(App.time === 'day' ? 'night' : 'day');
+    $('#light').onclick = () => App.cyber ? App.setCyber(false) : App.setTime(App.time === 'day' ? 'night' : 'day');
     let bigWasOpen = false; addEventListener('keydown', () => { bigWasOpen = big.open; }, true);
     let sheetWasOpen = false;   // Esc はデザイン選択が開いていればそちらを先に閉じる
     addEventListener('keydown', () => { const h = document.getElementById('design-switcher'); sheetWasOpen = !!(h && h.shadowRoot.querySelector('.backdrop.open')); }, true);
