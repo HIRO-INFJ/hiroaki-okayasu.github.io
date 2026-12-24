@@ -123,6 +123,7 @@ window.I18N.en = {
     kind_shop: "Shop",
     localBadge: "Local favourite",
     hFind: "Find food nearby", findFood: "All restaurants", findVeg: "Vegetarian", findVegan: "Vegan", findHalal: "Halal", findGluten: "Gluten-free", findNote: "Opens a Google Maps search. What a restaurant offers can change, so check with them before you go.", findSites: "Sites for finding restaurants", siteTabelog: "A major Japanese restaurant guide: reviews and booking", siteHappycow: "Vegetarian and vegan places worldwide", siteHalal: "Halal-friendly restaurants in Japan", siteJnto: "Vegetarian guide by the Japan National Tourism Organization",
+    copyManual: "Automatic copying was blocked. Copy the text below: press and hold, or use Ctrl / ⌘ + C.",
     hInsider: "A closer look",
     hSeason: "Best season",
     hShops: "Where locals eat & shop nearby",

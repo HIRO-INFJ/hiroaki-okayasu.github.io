@@ -123,6 +123,7 @@ window.I18N.ko = {
     kind_shop: "가게",
     localBadge: "현지인 단골",
     hFind: "근처 식당 찾기", findFood: "모든 식당", findVeg: "채식", findVegan: "비건", findHalal: "할랄", findGluten: "글루텐 프리", findNote: "Google 지도 검색이 열립니다. 메뉴는 바뀔 수 있으니 가기 전에 식당에 확인하세요.", findSites: "식당을 찾을 수 있는 사이트", siteTabelog: "일본의 대표적인 맛집 사이트: 후기와 예약", siteHappycow: "전 세계 채식·비건 식당", siteHalal: "할랄 대응 식당", siteJnto: "일본정부관광국 채식 안내(영어)",
+    copyManual: "자동으로 복사하지 못했습니다. 아래 글을 길게 누르거나 Ctrl / ⌘ + C로 복사하세요.",
     hInsider: "한 걸음 더 깊이",
     hSeason: "추천 계절",
     hShops: "근처 현지인 단골 가게",

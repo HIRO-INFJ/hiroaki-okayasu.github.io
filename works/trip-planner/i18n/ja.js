@@ -123,6 +123,7 @@ window.I18N.ja = {
     kind_shop: "店",
     localBadge: "地元の人が好きな場所",
     hFind: "近くで食べる店を探す", findFood: "グルメ全般", findVeg: "ベジタリアン", findVegan: "ヴィーガン", findHalal: "ハラール", findGluten: "グルテンフリー", findNote: "Googleマップの検索が開きます。店の対応は変わるので、行く前にお店へ確かめてください。", findSites: "店を探せるサイト", siteTabelog: "日本の大手グルメサイト。評判と予約", siteHappycow: "世界のベジタリアン・ヴィーガンの店", siteHalal: "ハラール対応の店", siteJnto: "日本政府観光局のベジタリアン案内（英語）",
+    copyManual: "自動でコピーできませんでした。下の文章を長押し（パソコンは Ctrl / ⌘ + C）でコピーしてください。",
     hInsider: "もう一歩、深く",
     hSeason: "季節の見どころ",
     hShops: "近くの地元の人が行く店",

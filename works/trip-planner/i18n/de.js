@@ -123,6 +123,7 @@ window.I18N.de = {
     kind_shop: "Laden",
     localBadge: "Lokaler Liebling",
     hFind: "Essen in der Nähe finden", findFood: "Alle Restaurants", findVeg: "Vegetarisch", findVegan: "Vegan", findHalal: "Halal", findGluten: "Glutenfrei", findNote: "Öffnet eine Google-Maps-Suche. Das Angebot kann sich ändern, frag vorher im Restaurant nach.", findSites: "Seiten für die Restaurantsuche", siteTabelog: "Großer japanischer Restaurantführer: Bewertungen und Reservierung", siteHappycow: "Vegetarische und vegane Lokale weltweit", siteHalal: "Halal-freundliche Restaurants", siteJnto: "Vegetarischer Ratgeber der Japanischen Fremdenverkehrszentrale (Englisch)",
+    copyManual: "Automatisches Kopieren wurde blockiert. Kopiere den Text unten: gedrückt halten oder Strg / ⌘ + C.",
     hInsider: "Genauer hingeschaut",
     hSeason: "Beste Jahreszeit",
     hShops: "Wo Einheimische essen und einkaufen",
