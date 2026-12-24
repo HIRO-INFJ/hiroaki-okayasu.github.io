@@ -580,6 +580,7 @@
 <script src="regions/transport-west.js"></script>
 <script src="i18n/en.js"></script>
 <script src="guide.js"></script>
+<script src="stays.js"></script>
 <script src="immersive/text.js"></script>
 <script src="immersive/past.js"></script>
 <script src="immersive/world.js"></script>
@@ -1497,14 +1498,14 @@
   }
   // start / stay / end, folded up with a one-line summary
   function placeBox() {
-    const opts = (v, first) => [first, 'stay', 'HND', 'NRT', 'TYO', 'custom'].map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${t('pl_' + (k || (first === '' ? 'here' : 'none')))}</option>`).join('');
+    const opts = (v, first) => [first, 'stay', 'HND', 'NRT', 'TYO', 'custom'].map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${t('pl_' + (k === '' ? 'here' : k === '-' ? 'none' : k))}</option>`).join('');
     const inp = (key, ph) => `<input type="text" data-place="${key}" value="${esc(state[key] || '')}" placeholder="${esc(ph)}" style="flex:1;min-width:160px">`;
     const f = placeOf(state.arr, state.arrText), st = placeOf('stay'), to = placeOf(state.dep, state.depText);
     const sum = [f ? f.label : t('pl_here'), st ? '🏨 ' + st.label : '', to ? to.label : ''].filter(Boolean).join(' → ');
     const noStay = !state.stay && (state.arr === 'stay' || state.dep === 'stay');
     return `<details class="box places" ${state.placesOpen ? 'open' : ''}><summary><b>📍 ${t('placeTitle')}</b> <span>${esc(sum)}</span></summary>
       <p style="font-size:12px;color:var(--sub);margin:8px 0">${t('placeSub')}</p>
-      <div class="row"><label>🏨 ${t('pl_stay')}</label>${inp('stay', t('stayPh'))}</div>
+      <div class="row"><label>🏨 ${t('pl_stay')}</label>${inp('stay', t('stayPh'))}<button class="btn ghost small" data-gsec="stay">${esc(sx('pick'))}</button></div>
       <div class="row"><label>${t('arrFrom')}</label><select data-air="arr">${opts(state.arr, '')}</select>${state.arr === 'custom' ? inp('arrText', t('customPh')) : ''}</div>
       <div class="row"><label>${t('depTo')}</label><select data-air="dep">${opts(state.dep, '-')}</select>${state.dep === 'custom' ? inp('depText', t('customPh')) : ''}</div>
       ${noStay ? `<div class="warn" style="font-size:12px;color:#b45309">⚠ ${t('stayEmpty')}</div>` : ''}</details>`;
@@ -1588,6 +1589,7 @@
         <h3>${t('hTip')}</h3><div class="tipbox">${esc(s.tip)}</div>
         ${(base.shops || []).length ? `<h3>${t('hShops')}</h3><div>${shopsHtml(id, s)}</div>` : ''}
         <h3>${esc(t('hFind'))}</h3>${findNear(base.lat, base.lng, 15)}
+        <h3>${esc(sx('near'))}</h3>${stayNear(base.lat, base.lng)}
         ${near.length ? `<h3>${esc(t('nearJitsu'))}</h3><div class="near">${near.map(o => storyCard(o)).join('')}</div>` : ''}
         <div class="sheet-actions">
           <button class="btn ${sel ? 'ghost' : ''}" data-toggle="${id}" data-close>${sel ? t('removeTrip') : t('addTrip')}</button>
@@ -1641,10 +1643,22 @@
     const c = REGIONS[region === 'other' ? 'tokyo' : region].center;
     return `<div class="dietbox"><h4>🔎 ${esc(t('findSites'))}</h4><ul class="find-sites">${L.map(([n, u, k]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(t(k))}</span></li>`).join('')}</ul>${findNear(c[0], c[1], 13)}</div>`;
   };
+  // places to stay: types (stays.js), map searches near a place, and booking sites
+  const sx = k => (window.STAY_TEXT[lang] || window.STAY_TEXT.en)[k];
+  const stayUrl = (x, lat, lng, z) => `https://www.google.com/maps/search/${encodeURIComponent(lang === 'ja' ? x.qj : x.qe)}/@${lat},${lng},${z}z`;
+  const stayNear = (lat, lng) => `<div class="finds">${window.STAYS.map(x => `<a href="${stayUrl(x, lat, lng, 14)}" target="_blank" rel="noopener">${x.icon} ${esc((x.t[lang] || x.t.en)[0])} ↗</a>`).join('')}</div><p class="find-note">${esc(sx('note'))}</p>`;
+  const stayPage = () => {
+    const c = REGIONS[region === 'other' ? 'tokyo' : region].center, ja = lang === 'ja';
+    const L = [...(ja ? [['楽天トラベル', 'https://travel.rakuten.co.jp/', 'rakuten'], ['じゃらん', 'https://www.jalan.net/', 'jalan']] : []), ['Booking.com', 'https://www.booking.com/country/jp.html', 'booking'], ['Hostelworld', 'https://www.hostelworld.com/', 'hostel'], [ja ? '日本旅館協会' : 'Japan Ryokan & Hotel Association', 'https://www.ryokan.or.jp/' + (ja ? '' : 'english/'), 'ryokan'], ['JNTO', 'https://www.japan.travel/en/ca/plan/accommodation', 'jnto']];
+    return `<p class="intro">${esc(sx('intro'))}</p>` + window.STAYS.map(x => { const [n, who, know] = x.t[lang] || x.t.en;
+      return `<div class="dietbox"><h4>${x.icon} ${esc(n)} <small>${'¥'.repeat(x.cost)}</small></h4><dl><dt>${esc(sx('who'))}</dt><dd>${esc(who)}</dd><dt>${esc(sx('know'))}</dt><dd>${esc(know)}</dd></dl>
+        <div class="finds"><a href="${stayUrl(x, c[0], c[1], 12)}" target="_blank" rel="noopener">${esc(sx('find'))} ↗</a></div></div>`; }).join('') +
+      `<p class="find-note">${esc(sx('note'))}</p><div class="dietbox" style="margin-top:14px"><h4>🔎 ${esc(sx('sites'))}</h4><ul class="find-sites">${L.map(([n, u, k]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(sx(k))}</span></li>`).join('')}</ul></div>`;
+  };
   function renderGuide() {
     const el = document.getElementById('pane-guide');
-    const secs = ['food', 'diet', 'history', 'manners'];
-    let h = `<div class="segs">${secs.map(k => `<button class="seg ${guide.sec === k ? 'on' : ''}" data-gsec="${k}">${t('sec' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`;
+    const secs = ['food', 'diet', 'stay', 'history', 'manners'];
+    let h = `<div class="segs">${secs.map(k => `<button class="seg ${guide.sec === k ? 'on' : ''}" data-gsec="${k}">${k === 'stay' ? esc(sx('sec')) : t('sec' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`;
     if (guide.sec === 'food') {
       h += `<p class="intro">${esc(t(region === 'tokyo' ? 'foodIntro' : 'foodIntroR', { r: rname() }))}</p><div class="scenes" style="margin:0 0 6px">${Object.keys(FOOD_FILTERS).map(k =>
         `<button class="scene ${guide.ff === k ? 'on' : ''}" data-ff="${k}">${esc(t(FF_LABEL[k]))}</button>`).join('')}</div>` + findSites();
@@ -1657,6 +1671,8 @@
             <div><div class="t">${f.icon} ${esc(x.name)}</div><div class="ja">${esc(f.ja)} · ${'¥'.repeat(f.cost)}</div>
             <div class="s">${esc(x.short)}</div><div class="flags">${flagsHtml(f)}</div></div></div>`; }).join('');
       }).join('');
+    } else if (guide.sec === 'stay') {
+      h += stayPage();
     } else if (guide.sec === 'diet') {
       h += `<p class="intro">${esc(t('dietIntro'))}</p>` + findSites();
       h += window.DIETS.map(d => { const x = gx('diets', d.id);
