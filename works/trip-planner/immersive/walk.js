@@ -331,7 +331,7 @@ window.Walk = (() => {
   }
 
   // ---------- 開く ----------
-  // o: { host, map, spot, name, sub, others:[{spot,name,sub}], season, minutes, date, weather, onStep, onProgress }
+  // o: { host, map, spot, name, sub, others:[{spot,name,sub}], season, minutes, date, weather, onProgress, wet }
   async function open(o) {
     close();
     const my = live = { dead: false, off: [] }, dead = () => my.dead;
@@ -354,6 +354,15 @@ window.Walk = (() => {
     const gg = new T.PlaneGeometry(SIZE, SIZE, D.N - 1, D.N - 1); gg.rotateX(-Math.PI / 2); for (let i = 0; i < D.S.length; i++) gg.attributes.position.setY(i, D.S[i]); gg.computeVertexNormals();
     const gt = new T.CanvasTexture(art); gt.colorSpace = T.SRGBColorSpace; gt.anisotropy = Math.min(16, ren.capabilities.getMaxAnisotropy());
     const land = new T.Mesh(gg, new T.MeshLambertMaterial({ map: gt })); land.receiveShadow = true; sc.add(land);
+    // 昔の川や海だった所を、足元の青い水面として重ねる
+    const px = (o.wet || []).map(f => f.geometry.coordinates.map(r => r.map(c => [(c[0] - o.spot.lng) * D.mx, -(c[1] - o.spot.lat) * D.mz]))).filter(p => { const xs = p[0].map(q => q[0]), zs = p[0].map(q => q[1]); return Math.min(...xs) < R && Math.max(...xs) > -R && Math.min(...zs) < R && Math.max(...zs) > -R; });
+    let old = null;
+    if (px.length) {
+      const c = canvas(2048), g = c.getContext('2d'), k = 2048 / SIZE; g.fillStyle = 'rgba(36,128,205,.52)'; g.strokeStyle = 'rgba(225,244,255,.95)'; g.lineWidth = 1.2 * k; g.lineJoin = 'round';
+      px.forEach(p => { fillPoly(g, p, k); g.beginPath(); p.forEach(r => { trace(g, r, k); g.closePath(); }); g.stroke(); });
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+      old = new T.Mesh(gg, new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); old.position.y = .04; old.visible = false; old.renderOrder = 1; sc.add(old);
+    }
     // 端の先は霞ませた地面で続ける
     const far = new T.Mesh(new T.RingGeometry(R * .98, 1600, 48), new T.MeshLambertMaterial({ color: '#8b897c' })); far.rotation.x = -Math.PI / 2; far.position.y = Math.min(...D.S) - 1; sc.add(far);
     sc.add(buildCity(D, { night }, o.spot.cats[0] === 'temple'), ...trees(D, mask, o.season));
@@ -369,7 +378,7 @@ window.Walk = (() => {
       board(n.spot, n.name, n.sub, 4.4).then(b => { if (dead()) return; let px = x, pz = z, best = 1e9; for (const r of D.roads) if (r.foot) for (const p of r.pts) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < best && d < 60) { best = d; px = p[0]; pz = p[1]; } } b.position.set(px, D.ground(px, pz), pz); b.userData.face = true; sc.add(b); (my.boards ||= []).push(b); }); }
 
     // 動き
-    const me = { x: ap.path[0][0], z: ap.path[0][1], yaw: 0, pitch: .02, auto: true, seg: 1, walked: 0, stepAt: 0, bob: 0 }, keys = {}, pad = { x: 0, y: 0 };
+    const me = { x: ap.path[0][0], z: ap.path[0][1], yaw: 0, pitch: .02, auto: true, seg: 1, walked: 0, bob: 0 }, keys = {}, pad = { x: 0, y: 0 };
     const look = (x, z) => Math.atan2(-(x - me.x), -(z - me.z)); me.yaw = look(...(ap.path[1] || end));
     const size = () => { const w = o.host.clientWidth, h = o.host.clientHeight; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     o.host.appendChild(ren.domElement); size(); const ro = new ResizeObserver(size); ro.observe(o.host); my.off.push(() => ro.disconnect());
@@ -393,7 +402,7 @@ window.Walk = (() => {
         sunL.color.set(L.day > .15 ? World.mix('#fff6e8', '#ff9a55', L.gold) : '#9db4e8'); sunL.intensity = (L.day > .15 ? .4 + 2.6 * L.day : .5) * (L.dull ? .22 : 1); hemi.color.set(World.mix(L.sky, '#ffffff', .45 * L.day + .1)); hemi.groundColor.set(World.mix('#1c1f2c', '#a89a84', L.day)); hemi.intensity = 1.5 + 1.05 * L.day + (L.dull ? .5 * L.day : 0);
         lmp.set(night.value); fx.u.lum.value = .35 + .65 * L.day;
       },
-      setWeather(k) { fx.set(k); }, pad, get auto() { return me.auto; }, get distance() { return me.walked; },
+      setWeather(k) { fx.set(k); }, hasOld: !!old, get old() { return !!old && old.visible; }, setOld(v) { if (old) old.visible = v; }, pad, get auto() { return me.auto; }, get distance() { return me.walked; },
       restart() { me.x = ap.path[0][0]; me.z = ap.path[0][1]; me.seg = 1; me.auto = true; me.looking = false; me.yaw = look(...(ap.path[1] || end)); me.pitch = .02; },
       stats: { buildings: D.buildings.length, roads: D.roads.length }, me, close
     };
@@ -413,7 +422,7 @@ window.Walk = (() => {
         if (n > .05) { const v = (keys.run ? 7.5 : 3.4) * dt * Math.min(1, n) / n, sn = Math.sin(me.yaw), cs = Math.cos(me.yaw); go((-sn * f + cs * s) * v, (-cs * f - sn * s) * v); }
       }
       if (Math.hypot(pad.x, pad.y) > .1) me.auto = false;
-      const mv = Math.hypot(me.x - x0, me.z - z0); me.walked += mv; me.bob += mv; if (me.walked - me.stepAt > .78) { me.stepAt = me.walked; o.onStep && o.onStep(); }
+      const mv = Math.hypot(me.x - x0, me.z - z0); me.walked += mv; me.bob += mv; 
       cam.position.set(me.x, D.ground(me.x, me.z) + EYE + Math.sin(me.bob * 4) * .028, me.z); cam.rotation.set(me.pitch, me.yaw, 0);
       dome.position.copy(cam.position); uni.time.value = t; sunL.target.position.copy(cam.position); sunL.position.copy(cam.position).add(F.copy(my.dir).multiplyScalar(200)); fx.u.cam.value.copy(cam.position); fx.u.time.value = t;
       (my.boards || []).forEach(b => { b.rotation.y = Math.atan2(me.x - b.position.x, me.z - b.position.z); }); ppl.step(dt, t); ren.render(sc, cam);

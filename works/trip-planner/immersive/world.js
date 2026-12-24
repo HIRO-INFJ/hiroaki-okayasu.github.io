@@ -16,9 +16,12 @@ window.World = (() => {
   // 地形に貼った絵の使い回しを捨てて、色の変化を全体にそろえる
   const repaint = () => { const t = map.terrain, m = t && (t.tileManager || t.sourceCache); m && m.freeRtt && m.freeRtt(); map.triggerRepaint(); };
 
+  // 入口の日本地図。index.html の日本の輪郭（Natural Earth）を緯度経度にもどして使う
+  let outline = '';
+  const japan = () => ({ type: 'FeatureCollection', features: outline.split('M').slice(1).map(s => { const r = s.replace(/Z/g, '').split('L').map(p => { const [x, y] = p.split(',').map(Number); return [x / 8.4746 + 122.6, 45.8 - y / 10.3455]; }); r.push(r[0]); return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [r] } }; }) });
   const styleDef = () => ({
     version: 8,
-    projection: { type: 'globe' },
+    projection: { type: 'mercator' },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
       earth: { type: 'raster', tiles: ['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 6 },
@@ -27,14 +30,17 @@ window.World = (() => {
       dem: { type: 'raster-dem', encoding: 'terrarium', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 14, bounds: JAPAN,
         attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>' },
       osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+      japan: { type: 'geojson', data: japan() },
+      wet: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
     },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#3c4a3c' } },
-      { id: 'earth', type: 'raster', source: 'earth', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 1, 9, 0], 'raster-hue-rotate': -62, 'raster-contrast': .25, 'raster-brightness-max-transition': { duration: 0 } } },
+      { id: 'bg', type: 'background', paint: { 'background-color': ['interpolate', ['linear'], ['zoom'], 6, '#17405e', 8, '#3c4a3c'] } },
+      { id: 'earth', type: 'raster', source: 'earth', minzoom: 6, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0, 7, 1, 7.5, 1, 9, 0], 'raster-hue-rotate': -62, 'raster-contrast': .25, 'raster-brightness-max-transition': { duration: 0 } } },
       // 低い倍率の海は地図の形で塗る（衛星画像の海には雲や継ぎ目がある）
       { id: 'photo', type: 'raster', source: 'photo', minzoom: 7, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.5, 1], 'raster-brightness-max-transition': { duration: 0 }, 'raster-saturation-transition': { duration: 0 }, 'raster-fade-duration': 200 } },
-      { id: 'sea', type: 'fill', source: 'osm', 'source-layer': 'water', maxzoom: 11, paint: { 'fill-color': '#123a57', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 1, 10.5, 0] } },
+      { id: 'sea', type: 'fill', source: 'osm', 'source-layer': 'water', minzoom: 6, maxzoom: 11, paint: { 'fill-color': '#17405e', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0, 7, 1, 8.5, 1, 10.5, 0] } },
+      { id: 'japan', type: 'fill', source: 'japan', maxzoom: 7.5, paint: { 'fill-color': '#4d7f69', 'fill-outline-color': '#a9cdb8', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6.2, 1, 7.4, 0] } },
       // 夜は道の明かりが街の形を見せる
       { id: 'glow', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 9,
         filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'], true, false],
@@ -42,6 +48,8 @@ window.World = (() => {
         paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#ffb866', '#ffdca6'], 'line-opacity': 0, 'line-opacity-transition': { duration: 0 },
           'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 1, 17, 8],
           'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 1, 14, 3, 18, 18] } },
+      { id: 'wet', type: 'fill', source: 'wet', paint: { 'fill-color': '#1f7fd6', 'fill-opacity': .62 } },
+      { id: 'wet-line', type: 'line', source: 'wet', paint: { 'line-color': '#e4f4ff', 'line-width': 1.5 } },
       { id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 7, 'line-opacity': .9 } },
       { id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 4 } },
       { id: 'buildings', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building', minzoom: 14, filter: ['!', ['has', 'hide_3d']],
@@ -58,6 +66,7 @@ window.World = (() => {
   });
 
   function create(el, view) {
+    outline = view.outline || '';
     if (!GL) return null;
     try {
       map = new GL.Map({ container: el, style: styleDef(), center: [view.center[1], view.center[0]], zoom: view.zoom, pitch: view.pitch || 0,
@@ -127,6 +136,7 @@ window.World = (() => {
     for (const p of list) {
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'wpin ' + (p.cls || ''); el.setAttribute('aria-label', p.label);
+      if (p.below) el.dataset.below = 1;
       if (p.color) el.style.setProperty('--pc', p.color);
       el.innerHTML = '<i></i><b></b>'; el.firstChild.textContent = p.text; el.lastChild.textContent = p.label;
       el.addEventListener('click', e => { e.stopPropagation(); p.click && p.click(); });
@@ -203,6 +213,25 @@ window.World = (() => {
     };
     requestAnimationFrame(step);
   }
+  // 昔の地図や写真を今の写真の上に重ねる。昔を見ているあいだは今の建物を隠す
+  let oldKey = '';
+  function setOld(l, opacity = 1) {
+    if (!map) return;
+    whenLoaded(() => {
+      const key = l ? l.id : '';
+      if (key !== oldKey) {
+        if (oldKey) { map.removeLayer('old'); map.removeSource('old'); } oldKey = key;
+        if (l) {
+          map.addSource('old', { type: 'raster', tiles: [l.tiles], tileSize: 256, scheme: l.scheme || 'xyz', minzoom: l.minzoom, maxzoom: l.maxzoom, ...(l.attribution ? { attribution: l.attribution } : {}) });
+          map.addLayer({ id: 'old', type: 'raster', source: 'old', paint: { 'raster-opacity': opacity, 'raster-opacity-transition': { duration: 0 } } }, 'glow');
+        }
+        map.setLayoutProperty('buildings', 'visibility', l ? 'none' : 'visible'); map.setLayoutProperty('glow', 'visibility', l ? 'none' : 'visible');
+      }
+      if (l) map.setPaintProperty('old', 'raster-opacity', opacity);
+      repaint();
+    });
+  }
+  const setWet = list => map && whenLoaded(() => { map.getSource('wet').setData({ type: 'FeatureCollection', features: list }); repaint(); });
   const stop = () => { token++; orbiting = false; map && map.stop(); };
   let mover = null;
   function setMover(p, text) {
@@ -212,5 +241,5 @@ window.World = (() => {
     mover.getElement().textContent = text; mover.setLngLat([p.lng, p.lat]);
   }
 
-  return { create, showNames, setLang, get map() { return map; }, setPins, setRoute, fit, flyTo, travel, orbit, stop, setTime, setMover, light, smooth, mix, STOP };
+  return { create, setOld, setWet, showNames, setLang, get map() { return map; }, setPins, setRoute, fit, flyTo, travel, orbit, stop, setTime, setMover, light, smooth, mix, STOP };
 })();

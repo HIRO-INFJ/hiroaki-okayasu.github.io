@@ -229,7 +229,6 @@
   .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
   .mag-cover h2 { font-family: var(--serif); font-size: 40px; line-height: 1.2; margin: 10px 0 14px; font-weight: 900; letter-spacing: .02em; }
   .mag-cover .lead { font-family: var(--serif); font-size: 18px; line-height: 1.9; color: var(--ink2); margin: 0; }
-  .jitsu { font-family: var(--serif); font-weight: 900; color: var(--accent); margin-right: .15em; }
   .readmore { display: inline-block; margin-top: 14px; font-weight: 700; font-size: 14px; color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
   .mag-intro { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 22px 0 6px; }
   .mag-intro h1 { font-family: var(--serif); font-size: 30px; margin: 0; font-weight: 900; }
@@ -434,6 +433,15 @@
   .plan .row .btn { flex: 1; }
   .day-h select { font-size: 12px; padding: 2px 4px; border: 0; border-radius: var(--r); }
 
+  .finds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .finds a { border: 1px solid var(--ink); border-radius: var(--r); padding: 8px 12px; font-size: 13px; font-weight: 650; color: var(--ink); text-decoration: none; background: #fff; }
+  .finds a:hover { background: var(--ink); color: #fff; }
+  .find-note, .article .sheet-b .find-note { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--sub); }
+  .find-sites { list-style: none; margin: 4px 0 12px; padding: 0; }
+  .find-sites li { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; line-height: 1.5; }
+  .find-sites a { color: var(--accent); font-weight: 700; margin-right: 8px; }
+  .find-sites span { color: var(--sub); }
+
   /* ---------- same frame on every tab (it used to switch between an app look and the magazine look) ---------- */
   :root { --red: #b8432a; --red-soft: #f7e7e2; }
   .side { background: var(--paper); }
@@ -573,6 +581,7 @@
 <script src="i18n/en.js"></script>
 <script src="guide.js"></script>
 <script src="immersive/text.js"></script>
+<script src="immersive/past.js"></script>
 <script src="immersive/world.js"></script>
 <script src="immersive/walk.js"></script>
 <script src="immersive/journey.js"></script>
@@ -1073,10 +1082,12 @@
     });
   }
 
+  // Japan's outline: the small map in 読む and the first screen
+  const JP_PATH = 'M91.3,99.3L90.2,99.5L89.9,98.4L90.6,97.9L91.3,99.3ZM133.4,82.5L132.4,82.5L133.2,81.0L132.6,80.8L132.6,79.9L134.8,77.4L134.4,79.9L135.4,80.0L134.7,81.7L133.4,82.5ZM104.5,119.1L103.6,120.0L102.8,119.9L102.3,119.0L103.7,117.2L105.1,116.4L104.3,118.0L104.5,119.1ZM68.0,160.7L66.5,160.7L66.0,159.4L66.9,158.6L68.2,159.4L68.0,160.7ZM70.8,159.4L70.1,159.5L70.1,158.9L71.7,154.9L71.7,156.8L70.8,159.4ZM63.4,140.4L62.7,140.8L62.4,140.2L62.9,139.7L62.5,139.2L62.8,137.4L64.1,137.2L64.4,139.2L63.4,140.4ZM56.6,120.8L56.1,121.2L55.8,120.6L56.1,118.8L57.1,119.1L56.6,120.8ZM57.5,118.4L57.3,118.9L56.5,118.2L57.0,115.8L58.1,115.0L58.3,116.5L57.5,118.4ZM51.4,134.7L52.9,134.9L53.3,136.0L52.1,136.7L51.6,136.5L51.4,134.7ZM65.9,138.4L64.8,138.0L65.8,137.3L66.6,137.4L65.9,138.4ZM156.5,4.8L156.2,5.5L155.7,3.5L156.4,3.6L156.5,4.8ZM158.4,7.0L157.2,6.7L157.1,6.1L158.1,5.9L158.7,6.7L158.4,7.0ZM143.1,38.5L142.7,38.4L142.6,37.2L143.7,36.9L143.1,38.5ZM99.6,117.1L98.7,117.7L98.2,116.7L99.4,116.5L99.8,116.7L99.6,117.1ZM54.9,134.1L54.2,132.9L55.2,131.1L55.8,132.5L54.9,134.1ZM58.4,130.1L57.4,130.6L58.2,129.0L59.1,128.7L58.4,130.1ZM61.0,124.7L60.4,125.1L60.0,124.8L60.3,123.5L61.0,124.7ZM81.9,122.6L83.4,123.0L82.7,123.7L81.4,123.4L81.4,122.6L81.9,122.6ZM60.3,146.3L60.2,145.7L60.9,145.0L60.3,146.3ZM179.9,17.4L182.2,17.6L185.4,19.1L187.4,19.4L188.7,18.8L193.0,15.2L190.9,20.0L191.0,22.1L192.7,25.8L194.0,26.1L195.5,24.9L196.9,25.0L195.1,26.0L194.1,27.2L192.8,27.1L189.2,29.0L186.7,29.5L183.0,29.2L181.1,30.2L177.8,33.1L176.5,35.0L175.5,38.4L174.9,39.3L168.7,36.6L163.1,33.3L159.4,33.7L155.8,35.8L153.5,33.6L151.5,33.5L150.4,34.8L150.2,36.3L151.9,37.9L153.7,38.1L157.2,41.3L155.9,42.0L153.0,41.2L149.7,44.9L148.7,45.3L147.8,44.8L147.4,43.7L148.4,40.2L147.9,38.6L146.1,36.4L146.3,33.3L146.5,32.6L148.4,31.7L151.1,29.4L151.6,28.5L150.8,27.2L150.8,25.8L151.6,25.5L154.4,26.8L157.1,27.1L158.4,26.9L159.1,26.1L159.3,22.3L161.4,18.4L161.5,15.9L162.4,13.6L162.6,11.2L162.0,8.9L160.9,6.7L161.6,4.1L163.9,3.0L171.9,11.7L175.3,14.5L179.9,17.4ZM72.7,126.2L74.3,126.5L76.1,125.7L77.1,126.2L77.2,127.2L75.7,129.6L78.8,129.8L78.4,131.2L79.2,131.9L78.9,132.7L79.7,133.6L76.8,138.0L75.1,144.0L75.1,146.2L74.0,148.9L71.8,148.6L71.5,149.2L72.0,150.5L68.5,153.0L69.4,150.3L68.7,147.1L69.5,146.7L69.3,145.8L68.3,145.7L67.4,147.3L67.3,148.9L68.2,150.3L67.7,151.3L64.4,150.1L64.0,148.9L65.2,148.5L65.4,146.9L64.3,145.2L64.4,141.8L66.1,140.5L68.1,136.4L66.9,136.0L67.5,135.2L67.3,134.2L65.9,131.5L64.7,130.6L63.8,131.3L64.2,134.0L65.5,133.9L65.6,135.5L64.8,135.8L63.2,134.8L60.8,136.9L61.2,135.3L60.1,133.7L60.0,131.8L61.3,133.5L62.6,134.0L61.8,132.2L59.2,130.0L59.4,128.9L61.4,129.1L61.2,127.9L64.1,126.2L65.8,125.9L66.8,123.8L68.8,122.8L70.8,123.4L71.7,125.5L72.7,126.2ZM99.6,119.4L102.0,119.7L102.3,123.7L102.9,123.9L99.8,126.1L98.7,127.9L98.1,129.9L96.3,127.8L93.5,127.1L90.6,128.7L89.4,131.6L88.3,132.6L87.9,134.1L86.5,135.0L85.1,134.9L85.7,133.4L83.9,133.3L83.8,132.3L83.3,131.8L84.0,129.4L83.1,129.0L83.2,128.0L79.9,128.9L85.1,125.3L86.3,122.2L87.6,121.1L89.3,122.8L89.8,122.8L93.1,121.9L93.6,120.7L93.2,119.6L94.1,119.6L96.2,118.5L97.3,118.4L99.6,119.4ZM157.9,45.8L159.8,45.5L159.3,48.7L159.6,52.5L159.9,53.7L162.7,57.0L164.3,62.2L164.2,65.9L163.6,69.2L161.5,70.6L160.6,72.8L159.9,76.5L156.9,77.2L155.6,79.2L155.3,81.2L156.2,86.2L155.9,89.9L155.7,91.0L153.6,93.8L152.3,99.0L152.7,100.8L154.9,104.2L152.9,104.9L151.3,106.5L150.5,109.9L148.0,111.3L146.8,112.8L146.1,112.6L145.8,112.2L146.1,111.6L146.0,108.7L148.3,105.7L147.4,104.8L146.1,104.9L145.5,106.6L144.5,107.5L145.3,109.1L144.7,110.2L143.0,108.6L141.1,108.9L140.1,110.1L139.7,113.4L138.8,114.9L137.6,115.7L137.0,114.8L137.3,112.0L138.2,111.5L136.6,110.4L135.4,110.8L132.7,114.5L132.1,115.9L126.6,115.2L122.6,116.0L124.5,114.8L124.4,114.1L122.3,114.2L121.7,113.4L121.6,114.6L120.9,114.5L120.8,112.0L121.2,111.4L120.4,111.2L119.4,111.9L118.1,115.1L121.0,117.6L120.8,118.7L116.4,120.2L112.8,126.6L111.0,127.4L108.9,126.7L106.2,122.0L105.9,119.1L107.7,117.8L108.6,115.7L108.1,115.3L105.4,115.5L102.9,114.2L98.7,114.7L96.3,116.6L91.9,117.6L89.3,118.9L88.3,118.7L85.2,119.5L83.2,118.4L82.3,118.7L81.7,119.7L80.9,123.7L77.5,121.5L73.2,122.6L71.8,121.9L70.5,122.3L70.2,119.4L71.2,118.0L74.2,117.8L81.9,111.5L85.6,107.4L87.5,106.4L90.4,106.0L91.3,107.0L93.4,106.4L96.5,106.5L106.6,104.0L107.3,104.3L107.1,105.6L107.9,106.3L110.8,106.5L112.7,105.5L114.4,103.8L113.6,101.5L114.1,100.2L119.5,93.7L119.9,91.5L119.7,89.0L120.7,87.1L124.8,85.6L124.9,86.5L121.2,89.8L122.0,90.8L122.2,92.7L124.1,93.6L124.9,93.4L126.4,91.5L133.2,88.8L135.9,86.2L138.0,82.3L142.1,79.7L143.4,75.5L145.8,71.6L146.7,68.0L147.8,66.1L148.0,63.9L147.4,61.5L145.3,60.8L146.7,59.8L147.6,57.3L146.8,54.5L147.2,53.0L149.8,51.3L150.4,49.6L150.1,48.0L150.7,47.3L152.8,47.6L153.2,50.8L153.8,51.4L155.4,50.3L156.9,50.9L157.8,49.8L158.0,47.5L157.6,47.1L154.2,48.2L154.3,47.0L155.4,44.4L157.9,45.8ZM14.3,220.2L13.8,221.8L13.0,221.9L12.6,221.0L13.6,220.8L14.4,219.5L14.3,220.2ZM10.9,222.6L9.2,222.2L9.9,221.2L11.3,221.8L10.9,222.6ZM24.1,217.8L22.6,218.0L22.7,216.5L24.1,217.8ZM48.0,198.1L44.6,200.3L45.0,201.4L44.0,202.2L44.1,203.3L42.8,203.9L43.5,200.4L45.3,198.7L44.8,198.3L45.0,197.7L46.2,198.2L46.6,197.9L47.9,195.7L48.6,196.4L48.0,198.1ZM54.2,187.0L53.4,187.0L53.2,185.8L53.8,185.1L54.2,187.0ZM58.1,182.0L57.3,182.8L55.6,181.6L60.1,178.8L60.3,179.7L58.1,181.3L58.1,182.0Z';
   // ---------- map (3D: immersive/world.js) ----------
   const World = window.World, Journey = window.Journey;
   let previewPlan = null; // plan id highlighted on the map in the plans tab
-  if (!World.create(document.getElementById('map'), REGIONS[region])) document.getElementById('map').innerHTML = '<p class="no3d"></p>';
+  if (!World.create(document.getElementById('map'), { ...REGIONS[region], outline: JP_PATH })) document.getElementById('map').innerHTML = '<p class="no3d"></p>';
   World.setTime(11 * 60, new Date(), REGIONS[region].center, 'clear');
 
   function drawMap(fit) {
@@ -1097,6 +1108,7 @@
 
   // ---------- 3D trip (immersive/journey.js) ----------
   Journey.init({
+    langs: () => [...document.querySelectorAll('#lang option')].map(o => [o.value, o.textContent]), setLang: l => setLang(l), landStory: id => gx('stories', id), eras: () => erasOf(),
     lang: () => lang, storyLang: () => RX().spots || (L10N().spots && lang !== 'en') ? lang : 'en',
     t, sp, esc, hm, km, schedule, toast, credit: s => credit(s), subName, byId: id => byId[id], moveIcon: moveIc,
     region: () => region, center: () => REGIONS[region].center, spots: () => SPOTS, allSpots: () => SPOTS_ALL,
@@ -1106,6 +1118,10 @@
     myDay: i => ({ stops: [...state.plan[i]], start: startOf(i), date: dateOf(i) }), planDay: tryPlan,
     redraw: () => { if (tab !== 'read') { drawMap(true); } }
   });
+  function erasOf() {
+    return region === 'tokyo' ? GT().eras || window.GUIDE_TEXT.en.eras
+      : (((window.REGION_GUIDE || {})[region] || {}).eras || []).map(e => ({ when: e.when, spots: e.spots || [], ...((lang === 'ja' ? e.jp : e.en) || e.en) }));
+  }
   function tryPlan(pid) {
     const p = planById[pid];
     return { stops: p.stops, start: p.start, add: () => usePlan(pid, state.plan && state.picked.length ? 'add' : 'replace') };
@@ -1190,7 +1206,7 @@
       <div class="img">${s.photo ? `<img src="${big ? s.photo.src : small(s)}" alt="" loading="lazy">` : ''}${tags.length ? `<div class="tags">${tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>
       <div class="area">${esc(x.area)}</div>
       <h4>${esc(x.name)}</h4>
-      <p>${x.insider ? `<span class="jitsu">${esc(t('jitsu'))}</span>${esc(opening(x.insider, big ? 150 : 95))}` : esc(opening(x.history))}</p>
+      <p>${x.insider ? esc(opening(x.insider, big ? 150 : 95)) : esc(opening(x.history))}</p>
       <div class="foot"><span class="shopsn">${n ? esc(t('readShopsN', { n })) : ''}</span><button class="want ${sel ? 'on' : ''}" data-toggle="${s.id}">${sel ? t('wantOn') : t('want')}</button></div>
     </article>`;
   }
@@ -1241,7 +1257,7 @@
       <div class="mag-cover" data-open="${cover.id}">
         <div><div class="img"><img src="${cover.photo.src}" alt=""></div><div class="cap">${esc(cover.photo.by)} / ${esc(cover.photo.lic)}</div></div>
         <div><div class="kicker">${esc(t('readToday'))} — ${esc(cx.area)}</div><h2>${esc(cx.name)}</h2>
-          <p class="lead"><span class="jitsu">${esc(t('jitsu'))}</span>${esc(opening(cx.insider, 190))}</p>
+          <p class="lead">${esc(opening(cx.insider, 190))}</p>
           <span class="readmore">${esc(t('readMore'))}</span></div>
       </div>
       ${secs.map(([k, list, h, sub], i) => `<section class="mag-sec">${secH(i, h, sub)}${body(k, list)}</section>`).join('')}
@@ -1297,7 +1313,6 @@
   });
   // small map of Japan in the masthead: where this region is; dots switch region.
   // Outline: Natural Earth 1:50m (public domain), simplified.
-  const JP_PATH = 'M91.3,99.3L90.2,99.5L89.9,98.4L90.6,97.9L91.3,99.3ZM133.4,82.5L132.4,82.5L133.2,81.0L132.6,80.8L132.6,79.9L134.8,77.4L134.4,79.9L135.4,80.0L134.7,81.7L133.4,82.5ZM104.5,119.1L103.6,120.0L102.8,119.9L102.3,119.0L103.7,117.2L105.1,116.4L104.3,118.0L104.5,119.1ZM68.0,160.7L66.5,160.7L66.0,159.4L66.9,158.6L68.2,159.4L68.0,160.7ZM70.8,159.4L70.1,159.5L70.1,158.9L71.7,154.9L71.7,156.8L70.8,159.4ZM63.4,140.4L62.7,140.8L62.4,140.2L62.9,139.7L62.5,139.2L62.8,137.4L64.1,137.2L64.4,139.2L63.4,140.4ZM56.6,120.8L56.1,121.2L55.8,120.6L56.1,118.8L57.1,119.1L56.6,120.8ZM57.5,118.4L57.3,118.9L56.5,118.2L57.0,115.8L58.1,115.0L58.3,116.5L57.5,118.4ZM51.4,134.7L52.9,134.9L53.3,136.0L52.1,136.7L51.6,136.5L51.4,134.7ZM65.9,138.4L64.8,138.0L65.8,137.3L66.6,137.4L65.9,138.4ZM156.5,4.8L156.2,5.5L155.7,3.5L156.4,3.6L156.5,4.8ZM158.4,7.0L157.2,6.7L157.1,6.1L158.1,5.9L158.7,6.7L158.4,7.0ZM143.1,38.5L142.7,38.4L142.6,37.2L143.7,36.9L143.1,38.5ZM99.6,117.1L98.7,117.7L98.2,116.7L99.4,116.5L99.8,116.7L99.6,117.1ZM54.9,134.1L54.2,132.9L55.2,131.1L55.8,132.5L54.9,134.1ZM58.4,130.1L57.4,130.6L58.2,129.0L59.1,128.7L58.4,130.1ZM61.0,124.7L60.4,125.1L60.0,124.8L60.3,123.5L61.0,124.7ZM81.9,122.6L83.4,123.0L82.7,123.7L81.4,123.4L81.4,122.6L81.9,122.6ZM60.3,146.3L60.2,145.7L60.9,145.0L60.3,146.3ZM179.9,17.4L182.2,17.6L185.4,19.1L187.4,19.4L188.7,18.8L193.0,15.2L190.9,20.0L191.0,22.1L192.7,25.8L194.0,26.1L195.5,24.9L196.9,25.0L195.1,26.0L194.1,27.2L192.8,27.1L189.2,29.0L186.7,29.5L183.0,29.2L181.1,30.2L177.8,33.1L176.5,35.0L175.5,38.4L174.9,39.3L168.7,36.6L163.1,33.3L159.4,33.7L155.8,35.8L153.5,33.6L151.5,33.5L150.4,34.8L150.2,36.3L151.9,37.9L153.7,38.1L157.2,41.3L155.9,42.0L153.0,41.2L149.7,44.9L148.7,45.3L147.8,44.8L147.4,43.7L148.4,40.2L147.9,38.6L146.1,36.4L146.3,33.3L146.5,32.6L148.4,31.7L151.1,29.4L151.6,28.5L150.8,27.2L150.8,25.8L151.6,25.5L154.4,26.8L157.1,27.1L158.4,26.9L159.1,26.1L159.3,22.3L161.4,18.4L161.5,15.9L162.4,13.6L162.6,11.2L162.0,8.9L160.9,6.7L161.6,4.1L163.9,3.0L171.9,11.7L175.3,14.5L179.9,17.4ZM72.7,126.2L74.3,126.5L76.1,125.7L77.1,126.2L77.2,127.2L75.7,129.6L78.8,129.8L78.4,131.2L79.2,131.9L78.9,132.7L79.7,133.6L76.8,138.0L75.1,144.0L75.1,146.2L74.0,148.9L71.8,148.6L71.5,149.2L72.0,150.5L68.5,153.0L69.4,150.3L68.7,147.1L69.5,146.7L69.3,145.8L68.3,145.7L67.4,147.3L67.3,148.9L68.2,150.3L67.7,151.3L64.4,150.1L64.0,148.9L65.2,148.5L65.4,146.9L64.3,145.2L64.4,141.8L66.1,140.5L68.1,136.4L66.9,136.0L67.5,135.2L67.3,134.2L65.9,131.5L64.7,130.6L63.8,131.3L64.2,134.0L65.5,133.9L65.6,135.5L64.8,135.8L63.2,134.8L60.8,136.9L61.2,135.3L60.1,133.7L60.0,131.8L61.3,133.5L62.6,134.0L61.8,132.2L59.2,130.0L59.4,128.9L61.4,129.1L61.2,127.9L64.1,126.2L65.8,125.9L66.8,123.8L68.8,122.8L70.8,123.4L71.7,125.5L72.7,126.2ZM99.6,119.4L102.0,119.7L102.3,123.7L102.9,123.9L99.8,126.1L98.7,127.9L98.1,129.9L96.3,127.8L93.5,127.1L90.6,128.7L89.4,131.6L88.3,132.6L87.9,134.1L86.5,135.0L85.1,134.9L85.7,133.4L83.9,133.3L83.8,132.3L83.3,131.8L84.0,129.4L83.1,129.0L83.2,128.0L79.9,128.9L85.1,125.3L86.3,122.2L87.6,121.1L89.3,122.8L89.8,122.8L93.1,121.9L93.6,120.7L93.2,119.6L94.1,119.6L96.2,118.5L97.3,118.4L99.6,119.4ZM157.9,45.8L159.8,45.5L159.3,48.7L159.6,52.5L159.9,53.7L162.7,57.0L164.3,62.2L164.2,65.9L163.6,69.2L161.5,70.6L160.6,72.8L159.9,76.5L156.9,77.2L155.6,79.2L155.3,81.2L156.2,86.2L155.9,89.9L155.7,91.0L153.6,93.8L152.3,99.0L152.7,100.8L154.9,104.2L152.9,104.9L151.3,106.5L150.5,109.9L148.0,111.3L146.8,112.8L146.1,112.6L145.8,112.2L146.1,111.6L146.0,108.7L148.3,105.7L147.4,104.8L146.1,104.9L145.5,106.6L144.5,107.5L145.3,109.1L144.7,110.2L143.0,108.6L141.1,108.9L140.1,110.1L139.7,113.4L138.8,114.9L137.6,115.7L137.0,114.8L137.3,112.0L138.2,111.5L136.6,110.4L135.4,110.8L132.7,114.5L132.1,115.9L126.6,115.2L122.6,116.0L124.5,114.8L124.4,114.1L122.3,114.2L121.7,113.4L121.6,114.6L120.9,114.5L120.8,112.0L121.2,111.4L120.4,111.2L119.4,111.9L118.1,115.1L121.0,117.6L120.8,118.7L116.4,120.2L112.8,126.6L111.0,127.4L108.9,126.7L106.2,122.0L105.9,119.1L107.7,117.8L108.6,115.7L108.1,115.3L105.4,115.5L102.9,114.2L98.7,114.7L96.3,116.6L91.9,117.6L89.3,118.9L88.3,118.7L85.2,119.5L83.2,118.4L82.3,118.7L81.7,119.7L80.9,123.7L77.5,121.5L73.2,122.6L71.8,121.9L70.5,122.3L70.2,119.4L71.2,118.0L74.2,117.8L81.9,111.5L85.6,107.4L87.5,106.4L90.4,106.0L91.3,107.0L93.4,106.4L96.5,106.5L106.6,104.0L107.3,104.3L107.1,105.6L107.9,106.3L110.8,106.5L112.7,105.5L114.4,103.8L113.6,101.5L114.1,100.2L119.5,93.7L119.9,91.5L119.7,89.0L120.7,87.1L124.8,85.6L124.9,86.5L121.2,89.8L122.0,90.8L122.2,92.7L124.1,93.6L124.9,93.4L126.4,91.5L133.2,88.8L135.9,86.2L138.0,82.3L142.1,79.7L143.4,75.5L145.8,71.6L146.7,68.0L147.8,66.1L148.0,63.9L147.4,61.5L145.3,60.8L146.7,59.8L147.6,57.3L146.8,54.5L147.2,53.0L149.8,51.3L150.4,49.6L150.1,48.0L150.7,47.3L152.8,47.6L153.2,50.8L153.8,51.4L155.4,50.3L156.9,50.9L157.8,49.8L158.0,47.5L157.6,47.1L154.2,48.2L154.3,47.0L155.4,44.4L157.9,45.8ZM14.3,220.2L13.8,221.8L13.0,221.9L12.6,221.0L13.6,220.8L14.4,219.5L14.3,220.2ZM10.9,222.6L9.2,222.2L9.9,221.2L11.3,221.8L10.9,222.6ZM24.1,217.8L22.6,218.0L22.7,216.5L24.1,217.8ZM48.0,198.1L44.6,200.3L45.0,201.4L44.0,202.2L44.1,203.3L42.8,203.9L43.5,200.4L45.3,198.7L44.8,198.3L45.0,197.7L46.2,198.2L46.6,197.9L47.9,195.7L48.6,196.4L48.0,198.1ZM54.2,187.0L53.4,187.0L53.2,185.8L53.8,185.1L54.2,187.0ZM58.1,182.0L57.3,182.8L55.6,181.6L60.1,178.8L60.3,179.7L58.1,181.3L58.1,182.0Z';
   // where each region's name sits on the phone map: left or right of Japan, and its height (map units)
   const JP_CALL = { kyoto: ['l', 40], fukuoka: ['l', 104], okinawa: ['l', 196], hokkaido: ['r', 46], tokyo: ['r', 88], osaka: ['r', 156] };
   function drawJapan() {
@@ -1572,6 +1587,7 @@
         <h3>${t('hMiss')}</h3><ul>${s.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
         <h3>${t('hTip')}</h3><div class="tipbox">${esc(s.tip)}</div>
         ${(base.shops || []).length ? `<h3>${t('hShops')}</h3><div>${shopsHtml(id, s)}</div>` : ''}
+        <h3>${esc(t('hFind'))}</h3>${findNear(base.lat, base.lng, 15)}
         ${near.length ? `<h3>${esc(t('nearJitsu'))}</h3><div class="near">${near.map(o => storyCard(o)).join('')}</div>` : ''}
         <div class="sheet-actions">
           <button class="btn ${sel ? 'ghost' : ''}" data-toggle="${id}" data-close>${sel ? t('removeTrip') : t('addTrip')}</button>
@@ -1617,13 +1633,21 @@
       `<span class="flag ${f.diet.veg === 'hard' ? '' : 'veg'}">${esc(t('veg_' + f.diet.veg))}</span>`;
   }
   const chips = ids => `<div class="linkchips">${ids.map(id => `<span data-open="${id}">${mainIcon(byId[id])} ${esc(sp(id).name)}</span>`).join('')}</div>`;
+  // links for finding restaurants: Google Maps searches near a place, and restaurant guides
+  const FIND = [['findFood', '🍽️', 'restaurants', 'レストラン'], ['findVeg', '🥗', 'vegetarian restaurants', 'ベジタリアン レストラン'], ['findVegan', '🌱', 'vegan restaurants', 'ヴィーガン レストラン'], ['findHalal', '☪️', 'halal restaurants', 'ハラール レストラン'], ['findGluten', '🌾', 'gluten free restaurants', 'グルテンフリー レストラン']];
+  const findNear = (lat, lng, z) => `<div class="finds">${FIND.map(([k, i, qe, qj]) => `<a href="https://www.google.com/maps/search/${encodeURIComponent(lang === 'ja' ? qj : qe)}/@${lat},${lng},${z}z" target="_blank" rel="noopener">${i} ${esc(t(k))} ↗</a>`).join('')}</div><p class="find-note">${esc(t('findNote'))}</p>`;
+  const findSites = () => {
+    const L = [['食べログ / Tabelog', 'https://tabelog.com/' + ({ ja: '', ko: 'kr/' }[lang] ?? 'en/'), 'siteTabelog'], ['HappyCow', 'https://www.happycow.net/asia/japan/', 'siteHappycow'], ['Halal Gourmet Japan', 'https://halalgourmet.jp/', 'siteHalal'], ['JNTO', 'https://www.japan.travel/en/guide/vegetarian-guide/', 'siteJnto']];
+    const c = REGIONS[region === 'other' ? 'tokyo' : region].center;
+    return `<div class="dietbox"><h4>🔎 ${esc(t('findSites'))}</h4><ul class="find-sites">${L.map(([n, u, k]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(t(k))}</span></li>`).join('')}</ul>${findNear(c[0], c[1], 13)}</div>`;
+  };
   function renderGuide() {
     const el = document.getElementById('pane-guide');
     const secs = ['food', 'diet', 'history', 'manners'];
     let h = `<div class="segs">${secs.map(k => `<button class="seg ${guide.sec === k ? 'on' : ''}" data-gsec="${k}">${t('sec' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`;
     if (guide.sec === 'food') {
       h += `<p class="intro">${esc(t(region === 'tokyo' ? 'foodIntro' : 'foodIntroR', { r: rname() }))}</p><div class="scenes" style="margin:0 0 6px">${Object.keys(FOOD_FILTERS).map(k =>
-        `<button class="scene ${guide.ff === k ? 'on' : ''}" data-ff="${k}">${esc(t(FF_LABEL[k]))}</button>`).join('')}</div>`;
+        `<button class="scene ${guide.ff === k ? 'on' : ''}" data-ff="${k}">${esc(t(FF_LABEL[k]))}</button>`).join('')}</div>` + findSites();
       const list = regionFoods().filter(f => !guide.ff || FOOD_FILTERS[guide.ff](f));
       h += (region === 'tokyo' ? window.FOOD_GROUPS : ['']).map(g => {
         const fs = list.filter(f => !g || f.group === g);
@@ -1634,7 +1658,7 @@
             <div class="s">${esc(x.short)}</div><div class="flags">${flagsHtml(f)}</div></div></div>`; }).join('');
       }).join('');
     } else if (guide.sec === 'diet') {
-      h += `<p class="intro">${esc(t('dietIntro'))}</p>`;
+      h += `<p class="intro">${esc(t('dietIntro'))}</p>` + findSites();
       h += window.DIETS.map(d => { const x = gx('diets', d.id);
         return `<div class="dietbox"><h4>${d.icon} ${esc(x.name)}</h4><div class="s">${esc(x.short)}</div>
           <dl><dt>${t('hIssue')}</dt><dd>${esc(x.issue)}</dd><dt>${t('hOk')}</dt><dd>${esc(x.ok)}</dd>
@@ -1873,7 +1897,7 @@
   function setLang(l) {
     loadLang(l).then(() => {
       lang = l; localStorage.setItem(LKEY, l);
-      renderStatic(); render();
+      renderStatic(); render(); Journey.relabel();
     }).catch(() => toast('Could not load language: ' + l));
   }
 
