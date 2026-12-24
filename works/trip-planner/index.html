@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tokyo Trip Planner — pick, plan, go</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&display=swap">
 <style>
@@ -367,12 +367,6 @@
     .near { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* map pins */
-  .pin { width: 30px; height: 30px; border-radius: var(--r) var(--r) var(--r) 0; transform: rotate(-45deg); background: #fff; border: 2px solid #9aa0ab; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-  .pin span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
-  .pin.sel { border-color: var(--red); border-width: 3px; }
-  .pin.num span { color: #fff; font-weight: 800; font-size: 13px; font-family: -apple-system, sans-serif; }
-  .leaflet-tooltip { font-weight: 600; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--r); font-size: 14px; z-index: 3000; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
 
@@ -494,6 +488,7 @@
   .quiz .qa button:not(.btn):hover { border-color: var(--ink); }
   .quiz .qback { border: 0 !important; background: none; color: var(--sub) !important; font-size: 13px; padding: 8px 4px; margin-top: 6px; }
 </style>
+<link rel="stylesheet" href="immersive/style.css">
 <script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -511,6 +506,7 @@
           <option value="ja">日本語</option>
           <option value="ko">한국어</option>
         </select>
+        <button class="open3d" id="open3d" data-go3d="gate"></button>
       </div>
       <p id="subtitle"></p>
       <div class="regions" id="regions"></div>
@@ -548,7 +544,7 @@
 <div class="toast" id="toast"></div>
 <div class="card-full" id="cardfull"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="spots.js"></script>
 <script src="regions/tokyo.js"></script>
 <script src="regions/tokyo-daytrip1.js"></script>
@@ -576,6 +572,10 @@
 <script src="regions/transport-west.js"></script>
 <script src="i18n/en.js"></script>
 <script src="guide.js"></script>
+<script src="immersive/text.js"></script>
+<script src="immersive/world.js"></script>
+<script src="immersive/walk.js"></script>
+<script src="immersive/journey.js"></script>
 <script>
 (() => {
   const SPOTS_ALL = window.SPOTS, PLANS_ALL = window.PLANS, ICON = window.CAT_ICONS;
@@ -693,6 +693,7 @@
     useRegion(hr || qr || localStorage.getItem(RKEY) || 'tokyo');
     KEY = keyFor(region);
   }
+  const sharedTrip = /^#trip=/.test(location.hash);   // someone's shared trip: go straight to it
   loadState();
   loadFromHash();
 
@@ -1072,55 +1073,45 @@
     });
   }
 
-  // ---------- map ----------
-  const map = L.map('map', { zoomControl: true }).setView(REGIONS[region].center, REGIONS[region].zoom);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 19
-  }).addTo(map);
-  // redraw tiles when the map area changes size (window resize, phone rotation)
-  new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
-  const pinLayer = L.layerGroup().addTo(map);
-  const routeLayer = L.layerGroup().addTo(map);
+  // ---------- map (3D: immersive/world.js) ----------
+  const World = window.World, Journey = window.Journey;
   let previewPlan = null; // plan id highlighted on the map in the plans tab
+  if (!World.create(document.getElementById('map'), REGIONS[region])) document.getElementById('map').innerHTML = '<p class="no3d"></p>';
+  World.setTime(11 * 60, new Date(), REGIONS[region].center, 'clear');
 
-  function pinIcon(html, cls, color) {
-    return L.divIcon({
-      className: '', iconSize: [30, 30], iconAnchor: [15, 30], tooltipAnchor: [0, -28],
-      html: `<div class="pin ${cls}" style="${color ? `background:${color};border-color:#fff` : ''}"><span>${html}</span></div>`
-    });
-  }
-  function drawRoute(days, pts) {
-    days.forEach((day, di) => {
-      const color = DAY_COLORS[di % DAY_COLORS.length];
-      const line = day.map(id => [byId[id].lat, byId[id].lng]);
-      if (line.length > 1) L.polyline(line, { color, weight: 4, opacity: .75, dashArray: '6 8' }).addTo(routeLayer);
-      day.forEach((id, i) => {
-        const s = byId[id];
-        L.marker([s.lat, s.lng], { icon: pinIcon(i + 1, 'num', color) })
-          .bindTooltip(`${days.length > 1 ? t('day', { n: di + 1 }) + ' · ' : ''}${i + 1}. ${sp(id).name}`)
-          .on('click', () => openDetail(id)).addTo(pinLayer);
-        pts.push([s.lat, s.lng]);
-      });
-    });
-  }
   function drawMap(fit) {
-    pinLayer.clearLayers(); routeLayer.clearLayers();
-    const pts = [];
-    if (tab === 'trip' && state.plan && state.plan.some(d => d.length)) {
-      drawRoute(state.plan, pts);
-    } else if (tab === 'plans' && previewPlan) {
-      drawRoute([planById[previewPlan].stops], pts);
-    } else {
-      visibleSpots().forEach(s => {
-        const sel = state.picked.includes(s.id);
-        L.marker([s.lat, s.lng], { icon: pinIcon(mainIcon(s), sel ? 'sel' : ''), zIndexOffset: sel ? 500 : 0 })
-          .bindTooltip(sp(s.id).name).on('click', () => openDetail(s.id)).addTo(pinLayer);
-        pts.push([s.lat, s.lng]);
-      });
-    }
-    if (fit && pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+    if (Journey.open) return;   // the 3D trip has its own pins; they come back when it closes
+    const pins = [], lines = [];
+    const route = days => days.forEach((day, di) => {
+      const color = DAY_COLORS[di % DAY_COLORS.length];
+      lines.push({ color, pts: day.map(id => [byId[id].lat, byId[id].lng]) });
+      day.forEach((id, i) => pins.push({ lat: byId[id].lat, lng: byId[id].lng, text: i + 1, cls: 'num', color,
+        label: `${days.length > 1 ? t('day', { n: di + 1 }) + ' · ' : ''}${i + 1}. ${sp(id).name}`, click: () => openDetail(id) }));
+    });
+    if (tab === 'trip' && state.plan && state.plan.some(d => d.length)) route(state.plan);
+    else if (tab === 'plans' && previewPlan) route([planById[previewPlan].stops]);
+    else visibleSpots().forEach(s => pins.push({ lat: s.lat, lng: s.lng, text: mainIcon(s), cls: state.picked.includes(s.id) ? 'sel' : '', label: sp(s.id).name, click: () => openDetail(s.id) }));
+    World.setPins(pins); World.setRoute(lines);
+    if (fit) World.fit(pins.map(p => [p.lat, p.lng]));
   }
+
+  // ---------- 3D trip (immersive/journey.js) ----------
+  Journey.init({
+    lang: () => lang, storyLang: () => RX().spots || (L10N().spots && lang !== 'en') ? lang : 'en',
+    t, sp, esc, hm, km, schedule, toast, credit: s => credit(s), subName, byId: id => byId[id], moveIcon: moveIc,
+    region: () => region, center: () => REGIONS[region].center, spots: () => SPOTS, allSpots: () => SPOTS_ALL,
+    regions: () => REGION_LIST.map(r => ({ id: r, name: rname(r), center: REGIONS[r].center })), useRegion: r => switchRegion(r),
+    plans: () => PLANS.filter(p => p.group !== 'morning').map(p => ({ ...p, title: planText(p.id).title, kicker: t('g_' + (p.group || 'day')).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '') })),
+    myDays: () => (state.plan || []).map((stops, i) => ({ i, stops, start: startOf(i), title: t('day', { n: i + 1 }) + (dateOf(i) ? ' · ' + dayLabel(dateOf(i)) : '') })),
+    myDay: i => ({ stops: [...state.plan[i]], start: startOf(i), date: dateOf(i) }), planDay: tryPlan,
+    redraw: () => { if (tab !== 'read') { drawMap(true); } }
+  });
+  function tryPlan(pid) {
+    const p = planById[pid];
+    return { stops: p.stops, start: p.start, add: () => usePlan(pid, state.plan && state.picked.length ? 'add' : 'replace') };
+  }
+  // a single place: start at the hour it is best
+  const trySpot = id => ({ stops: [id], start: { morning: 8, any: 11, evening: 17, night: 19 }[byId[id].time] || 11 });
 
   // ---------- explore ----------
   function visibleSpots() {
@@ -1381,7 +1372,7 @@
           <div class="pm">${hm(p.start * 60)}–${hm(end)} · ${t('stopsN', { n: p.stops.length })}</div></div></div>
         <p>${esc(tx.desc)}</p>
         <ol>${p.stops.map((id, i) => `<li data-open="${id}">${i + 1}. ${esc(sp(id).name)}</li>`).join('')}</ol>
-        <div class="row">${btns}</div>
+        <div class="row"><button class="open3d" data-go3d="plan:${p.id}">▶ ${esc(Journey.text('tryDay'))}</button>${btns}</div>
       </div>`;
     };
     el.innerHTML = autoBox() + `<div class="box" style="font-size:14px;line-height:1.6">${t('plansIntro')}</div>` +
@@ -1441,7 +1432,7 @@
       const route = 'https://www.google.com/maps/dir/' + day.map(id => `${byId[id].lat},${byId[id].lng}`).join('/');
       html += `<div class="day"><div class="day-h" style="background:${color}"><b>${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}</b>
         <span class="sum">${day.length ? esc(areas) : t('freeDay')}</span>
-        ${day.length ? `<select data-start="${di}" title="${t('startLabel')}">${startOpts(di)}</select>` : ''}
+        ${day.length ? `<button class="open3d" data-go3d="day:${di}">▶ ${esc(Journey.text('tryDay'))}</button><select data-start="${di}" title="${t('startLabel')}">${startOpts(di)}</select>` : ''}
         ${day.length > 1 ? `<a href="${route}" target="_blank" rel="noopener">${t('route')}</a>` : ''}
         ${state.plan.length > 1 ? `<button class="dmv" data-dayl="${di}" title="${t('dayEarlier')}" ${di === 0 ? 'disabled' : ''}>◀</button><button class="dmv" data-dayr="${di}" title="${t('dayLater')}" ${last ? 'disabled' : ''}>▶</button>` : ''}</div>`;
       if (!day.length) html += `<div class="day-f">${t('freeDayNote')}</div>`;
@@ -1560,7 +1551,8 @@
       ${base.photo ? `<div class="hero"><img src="${base.photo.src}" alt="${esc(s.name)}"></div>${credit(base)}` : ''}
       <div class="art-h"><button class="close" data-close>✕</button>
         <div class="kicker">${esc(s.area)} · ${s.cats.map(c => esc(catLabel(c))).join(' · ')}</div>
-        <h2>${esc(s.name)}</h2><div class="ja">${esc(subName(id))}</div></div>
+        <h2>${esc(s.name)}</h2><div class="ja">${esc(subName(id))}</div>
+        <button class="open3d" data-go3d="spot:${id}" style="margin-top:12px">▶ ${esc(Journey.text('stand'))}</button></div>
       ${s.insider ? `<div class="art-lead"><span class="lbl">${esc(t('hInsider'))}</span>${esc(s.insider)}</div>` : ''}
       <div class="sheet-b">
         <div class="facts">
@@ -1588,7 +1580,7 @@
       </div>`;
     document.getElementById('overlay').classList.add('on');
     document.getElementById('sheet').scrollTop = 0;
-    if (tab !== 'read') map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 14), { duration: .6 });
+    if (tab !== 'read') World.flyTo(s, { ms: 1400, cam: { zoom: 15.6, pitch: 58 } });
   }
   const closeDetail = () => document.getElementById('overlay').classList.remove('on');
   const KIND_ICON = { food: '🍽️', cafe: '☕', sweets: '🍡', bar: '🍶', shop: '🛍️' };
@@ -1713,6 +1705,9 @@
     document.title = t('docTitle', { r: rtitle() });
     document.getElementById('title').innerHTML = t('titleHtml', { r: esc(rtitle()) });
     document.getElementById('regions').innerHTML = REGION_LIST.map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}"><span class="ri">${REGIONS[r].icon} </span>${esc(rname(r))}</button>`).join('');
+    World.setLang(lang);
+    document.getElementById('open3d').textContent = '▶ ' + Journey.text('reopen');
+    const no3d = document.querySelector('.no3d'); if (no3d) no3d.textContent = Journey.text('noGL');
     document.getElementById('subtitle').textContent = t('subtitle');
     document.getElementById('q').placeholder = t('search');
     document.getElementById('lang').value = lang;
@@ -1733,7 +1728,7 @@
     document.querySelector('.app').classList.toggle('reading', tab === 'read');
     // leaving 読む: the map was hidden, so measure it now and fit the pins to its real size
     const leftReading = wasReading && tab !== 'read';
-    if (leftReading) map.invalidateSize();
+    if (leftReading && World.map) World.map.resize();
     renderRead(); renderWelcome(); renderScenes(); renderChips(); renderList(); renderPlans(); renderGuide(); renderTrip(); drawMap(fit || leftReading);
     document.getElementById('badge').textContent = state.picked.length;
   }
@@ -1741,9 +1736,17 @@
   document.addEventListener('click', e => {
     if (e.target.id === 'overlay') return closeDetail();
     if (e.target.closest('[data-credits]')) { e.preventDefault(); openCredits(); return; }
-    const el = e.target.closest('[data-region],#ics,[data-view],[data-must],[data-dayl],[data-dayr],#undo,[data-autowho],[data-closecard],[data-gsec],[data-ff],[data-food],[data-dcard],[data-gotrails],[data-who],[data-welcome],#autoGo,#fixClosed,#mapbtn,[data-tab],[data-cat],[data-scene],[data-addshort],[data-toggle],[data-open],[data-up],[data-down],[data-close],[data-useplan],[data-addplan],[data-preview],#mk,#share,#copytxt');
+    const el = e.target.closest('[data-go3d],[data-region],#ics,[data-view],[data-must],[data-dayl],[data-dayr],#undo,[data-autowho],[data-closecard],[data-gsec],[data-ff],[data-food],[data-dcard],[data-gotrails],[data-who],[data-welcome],#autoGo,#fixClosed,#mapbtn,[data-tab],[data-cat],[data-scene],[data-addshort],[data-toggle],[data-open],[data-up],[data-down],[data-close],[data-useplan],[data-addplan],[data-preview],#mk,#share,#copytxt');
     if (!el) return;
     const d = el.dataset;
+    if (d.go3d) {
+      const [k, v] = d.go3d.split(':');
+      closeDetail();
+      if (!World.map) { toast(Journey.text('noGL')); return; }
+      if (k === 'gate') Journey.gate();
+      else Journey.start(k === 'day' ? { stops: [...state.plan[+v]], start: startOf(+v), date: dateOf(+v) } : k === 'plan' ? tryPlan(v) : trySpot(v));
+      return;
+    }
     if (d.welcome) {
       localStorage.setItem('tokyo-trip-welcomed', '1');
       if (d.welcome === 'auto') tab = 'plans';
@@ -1864,7 +1867,6 @@
     loadState(); undoStack.length = 0; lastSaved = JSON.stringify(state);
     filter = { cat: null, scene: null, who: null, q: '' }; document.getElementById('q').value = '';
     previewPlan = null; guide.ff = null; closeDetail();
-    map.setView(REGIONS[region].center, REGIONS[region].zoom);
     renderStatic(); render(true);
     document.getElementById('badge').textContent = state.picked.length;
   }
@@ -1879,6 +1881,8 @@
   loadLang(first).catch(() => {}).then(() => {
     lang = window.I18N[first] ? first : 'en';
     renderStatic(); save(); render(true);
+    // first screen: Japan from above — not when opening a shared trip
+    if (World.map && !sharedTrip && !new URLSearchParams(location.search).has('plan')) Journey.gate();
   });
 })();
 </script>
