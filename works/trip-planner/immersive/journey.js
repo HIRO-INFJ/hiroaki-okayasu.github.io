@@ -1,21 +1,22 @@
-// 仮体験：入口（日本を選ぶ）→ 空から着く → 話を読む・写真に入る・街を歩く → 次の場所へ移動 → 旅の終わり
+// 仮体験：入口（日本を選ぶ）→ 空から着く → 話を読む・本物の写真の中を歩く → 次の場所へ移動 → 旅の終わり
 window.Journey = (() => {
   const W = window.World, $ = (s, r = document) => r.querySelector(s);
-  let seen = false, A = null, root = null, J = null, gateRegion = null, mode = '', run = 0, walk = null, returnFocus = null;
+  let seen = false, A = null, root = null, J = null, gateRegion = null, mode = '', run = 0, returnFocus = null;
   const tx = (k, v) => { const L = window.IMM_TEXT; let s = (L[A.lang()] || L.en)[k] ?? L.en[k]; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
   const esc = s => A.esc(s);
 
   // ---------- 骨組み ----------
   function build() {
     root = document.createElement('div'); root.className = 'imm'; root.hidden = true;
-    root.innerHTML = '<div class="imm-walk"></div><div class="imm-photo" hidden></div><div class="imm-shade"></div><div class="imm-ui"></div><div class="imm-load" hidden role="status"><p></p><i><b></b></i></div>';
+    root.innerHTML = '<div class="imm-photo" hidden></div><div class="imm-shade"></div><div class="imm-ui"></div>';
     $('.app').appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('input', e => { if (e.target.matches('[data-clock]')) { J.min = +e.target.value; J.hand = true; applyTime(); } if (e.target.matches('[data-mix]')) { J.past.mix = +e.target.value; W.setOld(J.past.cur, J.past.mix); } });
-    root.addEventListener('change', e => { if (e.target.matches('[data-weather]')) { J.weather = e.target.value; applyTime(); walk && walk.setWeather(J.weather); } });
     document.addEventListener('keydown', e => {
       if (!mode || document.querySelector('.overlay.on')) return;
-      if (e.key === 'Escape') { e.preventDefault(); if (!$('.imm-photo').hidden) closePhoto(); else if (walk || mode === 'loading') leaveWalk(); else if (mode === 'gate') { gateRegion ? showGate(null) : exit(); } else if (J && J.past) leavePast(); else exit(); }
+      if (P && ['ArrowRight', 'ArrowUp', ' '].includes(e.key) && !(e.key === ' ' && e.target.closest('button, a'))) { e.preventDefault(); return step(1); }
+      if (P && ['ArrowLeft', 'ArrowDown'].includes(e.key)) { e.preventDefault(); return step(-1); }
+      if (e.key === 'Escape') { e.preventDefault(); if (P) closePhoto(); else if (mode === 'gate') { gateRegion ? showGate(null) : exit(); } else if (J && J.past) leavePast(); else exit(); }
     });
   }
   const ui = html => { $('.imm-ui').innerHTML = html; };
@@ -23,26 +24,29 @@ window.Journey = (() => {
     mode = m; root.hidden = false; root.dataset.mode = m;
     if (!document.querySelector('.app').classList.contains('immersed')) { returnFocus = document.activeElement; document.querySelector('.app').classList.add('immersed'); W.showNames(false); W.map && W.map.resize(); }
   }
+  // どの画面からでも旅の計画へ。自分の旅程なら「わたしの旅」、モデルプランや地域を見ていたなら「モデルプラン」を開く
+  function toPlanner() { const to = J ? (J.own ? 'trip' : J.from) : gateRegion ? (A.myDays().some(d => d.stops.length) ? 'trip' : 'plans') : ''; exit(); if (to) A.openTab(to); }
+  const planBtn = () => `<button class="gate-plan" data-planner>${esc(tx('planner'))}</button>`;
   function exit() {
-    run++; Walk.close(); walk = null; closePhoto(); clearPast(); W.stop(); W.setMover(null); mode = ''; J = null; root.hidden = true; ui('');
+    run++; closePhoto(); clearPast(); W.stop(); W.setMover(null); mode = ''; J = null; root.hidden = true; ui('');
     document.querySelector('.app').classList.remove('immersed'); W.showNames(true); W.map && W.map.resize();
-    const now = new Date(); W.setTime(11 * 60, now, A.center(), 'clear'); A.redraw();
+    const now = new Date(); W.setTime(11 * 60, now, A.center()); A.redraw();
     returnFocus && returnFocus.isConnected && returnFocus.focus({ preventScroll: true });
   }
 
   // ---------- 入口 ----------
   const HOME = [[127, 26], [146, 45.8]]; // 沖縄から北海道まで
   const langs = () => `<div class="gate-lang" role="group" aria-label="${esc(tx('p_language'))}">${A.langs().map(([k, n]) => `<button data-lang="${k}" lang="${k}" aria-pressed="${k === A.lang()}">${esc(n)}</button>`).join('')}</div>`;
-  function cardOf(stops, start, title, kicker, data) {
+  function cardOf(stops, start, title, kicker, data, own) {
     const ph = stops.map(A.byId).filter(s => s.photo)[0], sch = A.schedule(stops, start), end = sch[sch.length - 1].leave;
-    return `<button class="day-card" ${data}>${ph ? `<img src="${esc(ph.photo.src.replace('/960px-', '/500px-'))}" data-alt="${esc(ph.photo.src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.alt">` : ''}<span>${esc(kicker)}</span><b>${esc(title)}</b><small>${A.hm(start * 60)}–${A.hm(end)} · ${esc(A.t('stopsN', { n: stops.length }))}</small></button>`;
+    return `<button class="day-card" ${data}>${ph ? `<img src="${esc(ph.photo.src.replace('/960px-', '/500px-'))}" data-alt="${esc(ph.photo.src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.alt">` : ''}<span>${esc(kicker)}</span><b>${esc(title)}</b><small>${own ? `${A.hm(start * 60)}–${A.hm(end)} · ` : ''}${esc(A.t('stopsN', { n: stops.length }))}</small></button>`;
   }
   function showGate(r) {
-    run++; gateRegion = r; enter('gate'); clearPast(); J = null; W.setMover(null); W.setRoute([]);
+    run++; closePhoto(); gateRegion = r; enter('gate'); clearPast(); J = null; W.setMover(null); W.setRoute([]);
     const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
     if (!r) {
-      ui(langs() + `<div class="gate"><h1>${tx('gateT')}</h1><p>${esc(tx('gateS'))}</p><nav>${A.regions().map(x => `<button data-gate="${x.id}">${esc(x.name)}</button>`).join('')}</nav><button class="gate-plan" data-exit>${esc(tx('planner'))}</button></div>`);
-      W.setTime(11 * 60, now, [36, 138], 'clear');
+      ui(langs() + `<div class="gate"><h1>${tx('gateT')}</h1><p>${esc(tx('gateS'))}</p><nav>${A.regions().map(x => `<button data-gate="${x.id}">${esc(x.name)}</button>`).join('')}</nav>${planBtn()}</div>`);
+      W.setTime(11 * 60, now, [36, 138]);
       W.setPins(A.regions().filter(x => x.id !== 'other').map(x => ({ lat: x.center[0], lng: x.center[1], text: '', label: x.name, cls: 'region', below: x.id === 'osaka', click: () => showGate(x.id) })));
       const m = W.map; if (m) { W.stop(); const wide = innerWidth > 820; m.setPadding({ left: 0, top: 0, right: 0, bottom: 0 }); m.fitBounds(HOME, { padding: wide ? { left: Math.max(innerWidth * .4, 480), top: 70, right: 50, bottom: 40 } : { left: 24, top: innerHeight * .15, right: 24, bottom: Math.min(400, innerHeight * .47) }, pitch: 0, bearing: 0, duration: seen ? 1600 : 0 }); seen = true; }
       return;
@@ -50,25 +54,27 @@ window.Journey = (() => {
     A.useRegion(r);
     const R = A.regions().find(x => x.id === r), mine = A.myDays(), plans = A.plans();
     ui(langs() + `<div class="gate-days"><button class="txt" data-gate="">← ${esc(tx('back'))}</button><h2>${esc(tx('pickDay', { r: R.name }))}</h2><div class="day-row">${
-      mine.map((d, i) => d.stops.length ? cardOf(d.stops, d.start, d.title, tx('myDays'), `data-myday="${d.i}"`) : '').join('')}${plans.map(p => cardOf(p.stops, p.start, p.title, p.kicker, `data-try="${p.id}"`)).join('')}</div><button class="gate-plan" data-exit>${esc(tx('planner'))}</button></div>`);
-    W.setPins([]); W.setTime(Math.min(17 * 60, Math.max(7 * 60, min)), now, R.center, 'clear');
+      mine.map((d, i) => d.stops.length ? cardOf(d.stops, d.start, d.title, tx('myDays'), `data-myday="${d.i}"`, true) : '').join('')}${plans.map(p => cardOf(p.stops, p.start, p.title, p.kicker, `data-try="${p.id}"`)).join('')}</div>${planBtn()}</div>`);
+    W.setPins([]); W.setTime(Math.min(17 * 60, Math.max(7 * 60, min)), now, R.center);
     if (W.map) { W.map.setPadding({ left: 0, top: 0, right: 0, bottom: 0 }); W.flyTo({ lat: R.center[0], lng: R.center[1] }, { ms: 4200, cam: { zoom: r === 'other' || r === 'okinawa' || r === 'hokkaido' ? 9.6 : 12.4, pitch: 58, bearing: 20 } }).then(ok => ok && mode === 'gate' && W.orbit()); }
   }
 
   // ---------- 旅を始める ----------
-  // d: { stops, start, date, planId, title }
-  const seasonOf = d => { const m = (d || new Date()).getMonth() + 1; return m >= 3 && m <= 4 ? 'spring' : m >= 5 && m <= 9 ? 'summer' : m >= 10 && m <= 11 ? 'autumn' : 'winter'; };
+  // d: { stops, start, date, own（自分で組んだ旅程）, from（もどるタブ） }
   async function start(d) {
     if (!W.map) { A.toast(tx('noGL')); return; }
+    closePhoto();
     const my = ++run, date = d.date || new Date(), sch = A.schedule(d.stops, d.start);
-    J = { ...d, date, sch, i: 0, line: 0, min: Math.max(0, sch[0].arrive - 20), weather: seasonOf(date) === 'winter' && A.byId(d.stops[0]).region === 'hokkaido' ? 'snow' : 'clear' };
+    J = { ...d, date, sch, i: 0, line: 0, min: Math.max(0, sch[0].arrive - 20) };
+    // 写真の一覧を先に読む。着いたときのボタンの言葉（歩く・見る）が枚数で変わるため
+    Promise.all([...new Set(sch.map(x => x.s.region || 'tokyo'))].map(loadPhotos)).then(() => { const b = J && $('.imm-ui [data-photo]', root); if (b) b.textContent = tx(walkable(J.sch[J.i]) ? 'walk' : 'look'); });
     enter('journey'); W.stop(); W.map.setPadding({ left: 0, top: 0, right: 0, bottom: 0 });
     W.setRoute([{ color: '#e2563a', pts: sch.map(x => [x.s.lat, x.s.lng]) }]); pins();
     await arrive(0, my, true);
   }
   function pins() { W.setPins(J.sch.map((x, i) => ({ lat: x.s.lat, lng: x.s.lng, text: i + 1, label: A.sp(x.id).name, cls: 'stop' + (i === J.i ? ' now' : ''), color: '#e2563a', click: () => jump(i) }))); }
   function applyTime() {
-    const s = J.sch[J.i].s; W.setTime(J.min, J.date, [s.lat, s.lng], J.weather); walk && walk.setTime(J.min, J.date, J.weather);
+    const s = J.sch[J.i].s; W.setTime(J.min, J.date, [s.lat, s.lng]);
     const c = $('[data-hand]', root); if (c) c.textContent = A.hm(Math.round(J.min)); const r = $('[data-clock]', root); if (r && document.activeElement !== r) r.value = J.min;
   }
   const runClock = (from, to, k) => { J.min = from + (to - from) * k; applyTime(); };
@@ -90,23 +96,22 @@ window.Journey = (() => {
     W.setMover(null); if (!ok || my !== run) return;
     await arrive(i, my);
   }
-  const jump = i => { if (J && !walk && mode === 'journey' && (i !== J.i || J.past)) i === J.i ? leavePast() : goTo(i); };
+  const jump = i => { if (J && !P && mode === 'journey' && (i !== J.i || J.past)) i === J.i ? leavePast() : goTo(i); };
 
   // ---------- 画面 ----------
   const story = id => { const s = A.sp(id), cut = t => (t || '').match(/[^。.!?！？]+[。.!?！？]+["”」）)]*\s*|[^。.!?！？]+$/g) || []; const out = [];
     for (const [k, t] of [['hInsider', s.insider], ['hHistory', s.history], ['hSeason', s.season], ['hTip', s.tip]]) { let b = ''; for (const p of cut(t)) { if (b && (b + p).length > (A.storyLang() === 'ja' ? 74 : 170)) { out.push([k, b.trim()]); b = ''; } b += p; } if (b.trim()) out.push([k, b.trim()]); } return out; };
-  const tools = () => `<div class="tools3"><label class="clock"><b data-hand>${A.hm(Math.round(J.min))}</b><input type="range" min="240" max="1439" step="5" value="${J.min}" data-clock aria-label="${esc(tx('time'))}"></label>
-    <select data-weather aria-label="${esc(tx('weather'))}">${['clear', 'rain', 'snow', 'petals', 'leaves'].filter(k => walk || !['petals', 'leaves'].includes(k) || J.weather === k).map(k => `<option value="${k}" ${J.weather === k ? 'selected' : ''}>${esc(tx('w_' + k))}</option>`).join('')}</select>
-    <button class="x" data-exit>${esc(tx('close'))}</button></div>`;
-  const rail = () => J.sch.length < 2 ? '' : `<ol class="rail">${J.sch.map((x, i) => `<li class="${i === J.i ? 'now' : i < J.i ? 'past' : ''}"><button data-jump="${i}" ${i === J.i ? 'aria-current="step"' : ''}><time>${A.hm(x.arrive)}</time><span>${esc(A.sp(x.id).name)}</span></button></li>`).join('')}</ol>`;
+  // 上の帯：左は旅の選びなおし（自分の旅程なら時刻も）、右はいつも「旅の計画をひらく」
+  const tools = () => `<div class="tools3"><button class="other" data-gate="${esc(A.region())}">← ${esc(tx('other'))}</button>${J.own ? `<label class="clock"><b data-hand>${A.hm(Math.round(J.min))}</b><input type="range" min="240" max="1439" step="5" value="${J.min}" data-clock aria-label="${esc(tx('time'))}"></label>` : ''}</div>${planBtn()}`;
+  const rail = () => J.sch.length < 2 ? '' : `<ol class="rail">${J.sch.map((x, i) => `<li class="${i === J.i ? 'now' : i < J.i ? 'past' : ''}"><button data-jump="${i}" ${i === J.i ? 'aria-current="step"' : ''}>${J.own ? `<time>${A.hm(x.arrive)}</time>` : ''}<span>${esc(A.sp(x.id).name)}</span></button></li>`).join('')}</ol>`;
   function hud(phase) {
     J.phase = phase; const x = J.sch[J.i], s = A.sp(x.id), nx = J.sch[J.i + 1];
     root.dataset.phase = phase;
     if (phase === 'move') { const to = A.sp(J.move.to.id); ui(tools() + rail() + `<div class="scn enroute"><p class="k">${A.moveIcon(J.move.mode)} ${esc(A.t('min', { n: J.move.min }))}</p><h2>${esc(tx('heading', { n: to.name }))}</h2></div>`); return; }
     if (phase === 'fly') { ui(tools() + rail() + `<div class="scn enroute"><p class="k">${esc(s.area)}</p><h2>${esc(s.name)}</h2></div>`); return; }
     const L = J.story = story(x.id);
-    ui(tools() + rail() + `<div class="scn"><p class="k">${esc(tx('arrive', { t: A.hm(x.arrive) }))}　${esc(s.area)}</p><h2>${esc(s.name)}</h2><div class="say"><div class="ln" aria-live="polite"></div><div class="pg"><button data-line="-1" aria-label="${esc(tx('prevLine'))}">←</button><span></span><button data-line="1" aria-label="${esc(tx('nextLine'))}">→</button></div></div>
-      <p class="once" hidden></p><div class="acts"><button class="go" data-walk>${esc(tx('walk'))}</button>${x.s.photo ? `<button data-photo>${esc(tx('photo'))}</button>` : ''}<button data-past>${esc(tx('p_old'))}</button><button data-next>${esc(nx ? tx('nextTo', { n: A.sp(nx.id).name }) : tx('finish'))}</button></div></div>`);
+    ui(tools() + rail() + `<div class="scn"><p class="k">${J.own ? esc(tx('arrive', { t: A.hm(x.arrive) })) + '　' : ''}${esc(s.area)}</p><h2>${esc(s.name)}</h2><div class="say"><div class="ln" aria-live="polite"></div><div class="pg"><button data-line="-1" aria-label="${esc(tx('prevLine'))}">←</button><span></span><button data-line="1" aria-label="${esc(tx('nextLine'))}">→</button></div></div>
+      <p class="once" hidden></p><div class="acts">${x.s.photo ? `<button class="go" data-photo>${esc(tx(walkable(x) ? 'walk' : 'look'))}</button>` : ''}<button data-past>${esc(tx('p_old'))}</button><button data-next>${esc(nx ? tx('nextTo', { n: A.sp(nx.id).name }) : tx('finish'))}</button></div></div>`);
     showLine(0);
     // 昔、川や海だった所なら、着いた画面でもひとこと出す
     const my = run; Past.land(x.s).then(g => { const e = $('.once', root), t = my === run && mode === 'journey' && !J.past && wetLine(g); if (e && t) { e.textContent = t; e.hidden = false; } }).catch(() => {});
@@ -119,7 +124,7 @@ window.Journey = (() => {
   function clearPast() { if (J && J.past) J.past = null; root.classList.remove('past'); W.setOld(null); W.setWet([]); }
   async function openPast() {
     const my = ++run, x = J.sch[J.i], s = A.sp(x.id); W.stop(); J.past = { list: [], cur: null, mix: 1 }; root.classList.add('past'); root.dataset.phase = 'past';
-    ui(tools() + rail() + `<div class="scn old"><h2>${esc(s.name)}</h2><div class="ages" role="group"></div><div class="legend"></div><div class="say"><div class="ln" aria-live="polite"></div><div class="pg"><button data-line="-1" aria-label="${esc(tx('prevLine'))}">←</button><span></span><button data-line="1" aria-label="${esc(tx('nextLine'))}">→</button></div></div><div class="acts"><button class="go" data-now>${esc(tx('p_now'))}</button><button data-walk>${esc(tx('walk'))}</button></div></div>`);
+    ui(tools() + rail() + `<div class="scn old"><h2>${esc(s.name)}</h2><div class="ages" role="group"></div><div class="legend"></div><div class="say"><div class="ln" aria-live="polite"></div><div class="pg"><button data-line="-1" aria-label="${esc(tx('prevLine'))}">←</button><span></span><button data-line="1" aria-label="${esc(tx('nextLine'))}">→</button></div></div><div class="acts"><button class="go" data-now>${esc(tx('p_now'))}</button>${x.s.photo ? `<button data-photo>${esc(tx(walkable(x) ? 'walk' : 'look'))}</button>` : ''}</div></div>`);
     J.line = 0; J.story = [['', tx('p_oldLoad')], ...history(x.id)]; showLine(0); J.min = Math.max(9 * 60, Math.min(15 * 60, J.min)); applyTime();
     W.flyTo(x.s, { ms: 1800, cam: { zoom: 15.1, pitch: 32, bearing: 0 } });
     Past.layers(x.s).then(list => { if (my !== run) return; J.past.list = list; pickAge((list.find(l => l.kind === 'map') || list[0]).id); });
@@ -146,55 +151,62 @@ window.Journey = (() => {
     root.querySelectorAll('[data-line="-1"]').forEach(b => { b.disabled = J.line === 0; }); root.querySelectorAll('[data-line="1"]').forEach(b => { b.disabled = J.line === L.length - 1; });
   }
 
-  // ---------- 写真の中へ ----------
-  let photoRaf = 0;
-  function openPhoto() {
-    const x = J.sch[J.i], p = x.s.photo, el = $('.imm-photo'), big = p.src.replace('/960px-', '/1920px-');
-    el.innerHTML = `<div class="ph-bg" style="background-image:url('${p.src.replace(/'/g, '%27')}')"></div><img alt="${esc(A.sp(x.id).name)}" src="${esc(p.src)}"><div class="ph-foot"><div class="say"><div class="ln"></div><div class="pg"><button data-line="-1" aria-label="${esc(tx('prevLine'))}">←</button><span></span><button data-line="1" aria-label="${esc(tx('nextLine'))}">→</button></div></div><div class="cr">${A.credit(x.s)}</div><button class="go" data-photoclose>${esc(tx('sky'))}</button></div>`;
-    W.stop(); el.hidden = false; const im = $('img', el);
-    if (big !== p.src) { const pre = new Image(); pre.onload = () => { if (im.isConnected) im.src = big; }; pre.src = big; }
-    let mx = 0, my = 0, cx = 0, cy = 0; const t0 = performance.now(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.onpointermove = e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; };
-    const f = now => { cx += (mx - cx) * .05; cy += (my - cy) * .05; const t = (now - t0) / 1000, z = 1.06 + .16 * (1 - Math.exp(-t / 14)); im.style.transform = `perspective(1200px) translate3d(${-cx * 46}px,${-cy * 30}px,0) rotateY(${cx * 5}deg) rotateX(${-cy * 4}deg) scale(${z})`; photoRaf = requestAnimationFrame(f); };
-    if (!calm) photoRaf = requestAnimationFrame(f);
-    showLine(0); $('[data-photoclose]', el).focus({ preventScroll: true });
+  // ---------- 本物の写真の中を歩く ----------
+  // photos/<地域>.js に、その場所で撮られた自由に使える写真（Wikimedia Commons）を、離れた所から近づく順に入れてある
+  // 1枚 = [ファイル, 幅, 高さ, 撮影者, ライセンス, 撮影年]
+  let P = null;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), loads = {};
+  const loadPhotos = r => loads[r] = loads[r] || new Promise(ok => { const s = document.createElement('script'); s.src = `photos/${r}.js`; s.onload = ok; s.onerror = () => { delete loads[r]; ok(); }; document.head.appendChild(s); });
+  const srcOf = (f, w, want) => { const n = f.split('/').pop(), z = [1920, 1280, 960].find(q => q <= want && q < w); return 'https://upload.wikimedia.org/wikipedia/commons/' + (z ? `thumb/${f}/${z}px-${n}` : f); };
+  // 3枚以上ある場所だけ「写真の中を歩く」。少ない場所は「写真を見る」
+  const walkable = x => ((window.WALKS || {})[x.id] || []).length > 2;
+  async function openPhoto() {
+    const J0 = J, i0 = J.i, x = J.sch[J.i], el = $('.imm-photo'), s = A.sp(x.id); W.stop();
+    await loadPhotos(x.s.region || 'tokyo'); if (P || J !== J0 || J.i !== i0 || mode !== 'journey') return;
+    let L = ((window.WALKS || {})[x.id] || []).map(q => ({ src: w => srcOf(q[0], q[1], w), by: q[3], lic: q[4], year: q[5], page: 'https://commons.wikimedia.org/wiki/File:' + q[0].split('/').pop() }));
+    L.push({ src: w => x.s.photo.src.replace('/960px-', w > 1300 ? '/1920px-' : '/1280px-'), alt: x.s.photo.src, by: x.s.photo.by, lic: x.s.photo.lic, page: x.s.photo.page });   // 最後は、いつもの紹介写真に着く
+    P = { L, i: -1, x: 0, story: story(x.id), walk: walkable(x) };
+    el.innerHTML = `<div class="ph-stage"></div><div class="ph-foot"><div class="ph-txt"><h2>${esc(s.name)}</h2><div class="ln" aria-live="polite"></div></div>
+      <div class="ph-nav"><button data-back aria-label="${esc(tx('stepBack'))}">←</button><button class="go" data-fwd>${esc(tx(P.walk ? 'stepFwd' : 'next'))} →</button><button class="go" data-next hidden>${esc(J.i + 1 < J.sch.length ? tx('nextTo', { n: A.sp(J.sch[J.i + 1].id).name }) : tx('finish'))}</button><span class="ph-n"></span><button data-auto aria-pressed="false">${esc(tx('auto'))}</button><button data-photoclose>${esc(tx('sky'))}</button><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${x.s.lat},${x.s.lng}" target="_blank" rel="noopener" title="${esc(tx('street_n'))}">${esc(tx('street'))} ↗</a></div><p class="cr"></p></div>${planBtn()}`;
+    el.hidden = false; root.classList.add('walking'); drag($('.ph-stage', el)); step(1); $('[data-fwd]', el).focus({ preventScroll: true });
   }
-  function closePhoto() { cancelAnimationFrame(photoRaf); const el = $('.imm-photo'); if (el && !el.hidden) { el.hidden = true; el.innerHTML = ''; if (mode === 'journey') W.orbit(); const b = $('[data-photo]', root); b && b.focus({ preventScroll: true }); } }
-
-  // ---------- 街を歩く ----------
-  async function openWalk() {
-    const my = ++run, x = J.sch[J.i], s = A.sp(x.id), load = $('.imm-load'); W.stop(); mode = 'loading';
-    $('p', load).textContent = tx('loading'); $('b', load).style.width = '4%'; load.hidden = false; W.setPins([]); clearPast();
-    const near = A.allSpots().filter(o => o.id !== x.id && A.km(x.s, o) < .42).slice(0, 5).map(o => ({ spot: o, name: A.sp(o.id).name, sub: A.subName(o.id) }));
-    try {
-      const w = await Walk.open({ host: $('.imm-walk'), map: W.map, spot: x.s, name: s.name, sub: A.subName(x.id), others: near, wet: await Past.land(x.s).then(g => Past.WET.has(g.at) || (g.near && g.near.m < 250) ? g.wet : [], () => []), season: J.weather === 'petals' ? 'spring' : J.weather === 'leaves' ? 'autumn' : seasonOf(J.date), minutes: J.min, date: J.date, weather: J.weather, onProgress: k => { $('b', load).style.width = Math.max(4, k * 100) + '%'; } });
-      if (my !== run || !w) { load.hidden = true; return; }
-      walk = w; mode = 'walk'; root.dataset.mode = 'walk';
-      const touch = matchMedia('(pointer: coarse)').matches;
-      ui(tools() + `<div class="scn small"><h2>${esc(s.name)}</h2><p class="hint">${esc(tx(touch ? 'touch' : 'keys'))}</p><div class="acts"><button class="go" data-sky>${esc(tx('sky'))}</button><button data-again>${esc(tx('again'))}</button>${w.hasOld ? `<button data-river aria-pressed="false">${esc(tx('p_showRiver'))}</button>` : ''}<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${x.s.lat},${x.s.lng}" target="_blank" rel="noopener" title="${esc(tx('street_n'))}">${esc(tx('street'))} ↗</a></div><p class="note">${esc(tx('schematic'))}　© OpenStreetMap contributors・国土地理院</p></div>${touch ? '<div class="stick"><i></i></div>' : ''}`);
-      if (touch) stick(); load.hidden = true; $('.walk-canvas', root).focus({ preventScroll: true });
-    } catch (e) {
-      console.error(e); if (my !== run) return; load.hidden = true; Walk.close(); walk = null; A.toast(tx('walkFail')); backToSky();
-    }
+  async function step(d) {
+    const n = P && P.L.length; if (!P || (d < 0 && P.i <= 0)) return;
+    if (P.i + d >= n) return stopAuto();
+    const me = P, i = P.i = Math.max(0, P.i + d), q = P.L[i], el = $('.imm-photo'), stage = $('.ph-stage', el), im = new Image(), old = [...stage.children];
+    me.want = i; el.classList.add('wait'); im.alt = A.sp(J.sch[J.i].id).name; im.draggable = false; im.src = q.src(innerWidth * Math.min(2, devicePixelRatio) > 1400 ? 1920 : 1280);
+    if (q.alt) im.onerror = () => { im.onerror = null; im.src = q.alt; };
+    try { await im.decode(); } catch (e) { if (q.alt) await new Promise(ok => { im.onload = im.onerror = ok; if (im.complete) ok(); }); if (!im.naturalWidth) { if (P === me && me.want === i && n > 1) { me.L.splice(i, 1); me.i = i - 1; step(1); } return; } }
+    if (P !== me || me.want !== i) return; el.classList.remove('wait');
+    const f = document.createElement('div'); f.className = 'ph-f ' + (!me.walk ? 'fade' : d < 0 ? 'rev' : 'fwd'); f.innerHTML = `<div class="ph-bg" style="background-image:url('${im.src.replace(/'/g, '%27')}')"></div>`; f.appendChild(im); stage.appendChild(f);
+    old.forEach(o => { o.classList.add(!me.walk ? 'under' : d < 0 ? 'out-rev' : 'out'); setTimeout(() => o.remove(), calm.matches ? 350 : 950); }); me.x = 0; look();
+    const t = me.story[i % Math.max(1, me.story.length)]; $('.ln', el).innerHTML = t ? `<small>${esc(A.t(t[0]))}</small><p>${esc(t[1])}</p>` : '';
+    $('.ph-n', el).textContent = `${i + 1} / ${n}`; $('[data-back]', el).disabled = i === 0; const end = i === n - 1; $('[data-fwd]', el).hidden = end; $('.ph-nav [data-next]', el).hidden = !end; $('[data-back]', el).hidden = n < 2; $('[data-auto]', el).hidden = !me.walk; $('[data-auto]', el).disabled = end;
+    $('.cr', el).innerHTML = `📷 ${q.year ? esc(tx('shot', { y: q.year })) + ' · ' : ''}${esc(q.by)} · ${A.lic(q.lic)} · <a href="${esc(q.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+    const nx = me.L[i + 1]; if (nx) new Image().src = nx.src(innerWidth * Math.min(2, devicePixelRatio) > 1400 ? 1920 : 1280);
   }
-  function stick() {
-    const el = $('.stick', root), k = $('i', el); let id = null;
-    const mv = e => { if (e.pointerId !== id) return; const r = el.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } walk.pad.x = x; walk.pad.y = y; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; };
-    el.onpointerdown = e => { id = e.pointerId; el.setPointerCapture(id); mv(e); }; el.onpointermove = mv;
-    el.onpointerup = el.onpointercancel = () => { id = null; if (walk) walk.pad.x = walk.pad.y = 0; k.style.transform = ''; };
+  // なぞる・マウスを動かすと左右を見回す（写真の、画面からはみ出した所まで見える）
+  function look() { const im = $('.ph-f:last-child img', root); if (!im) return; const w = im.naturalWidth / im.naturalHeight, h = innerHeight, full = Math.max(innerWidth, h * w), over = (full * 1.06 - innerWidth) / 2; im.parentNode.style.setProperty('--x', `${-P.x * Math.max(18, over)}px`); }
+  function drag(el) {
+    let id = null, x0 = 0, from = 0, moved = 0;
+    el.onpointerdown = e => { id = e.pointerId; x0 = e.clientX; from = P.x; moved = 0; el.setPointerCapture(id); };
+    el.onpointermove = e => { if (e.pointerId === id) { const d = e.clientX - x0; moved = Math.max(moved, Math.abs(d)); P.x = Math.max(-1, Math.min(1, from - d / (innerWidth * .5))); look(); } else if (e.pointerType === 'mouse' && id === null) { P.x = (e.clientX / innerWidth - .5) * 2; look(); } };
+    el.onpointerup = e => { if (e.pointerId === id) { id = null; if (moved < 8) step(e.clientX < innerWidth * .25 ? -1 : 1); } }; el.onpointercancel = () => { id = null; };
   }
+  function stopAuto() { if (!P || !P.auto) return; clearInterval(P.auto); P.auto = 0; const b = $('[data-auto]', root); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = tx('auto'); } }
+  function toggleAuto(b) { if (P.auto) return stopAuto(); P.auto = setInterval(() => { if (!document.hidden) P.i + 1 >= P.L.length ? stopAuto() : step(1); }, 6500); b.setAttribute('aria-pressed', 'true'); b.textContent = tx('autoStop'); step(1); }
+  function closePhoto() { if (!P) return; stopAuto(); P = null; const el = $('.imm-photo'); el.hidden = true; el.innerHTML = ''; el.classList.remove('wait'); root.classList.remove('walking'); if (mode === 'journey' && !J.past) W.orbit(); const b = $('[data-photo]', root); b && b.focus({ preventScroll: true }); }
   function backToSky() {
     const my = ++run, x = J.sch[J.i]; mode = 'journey'; root.dataset.mode = 'journey'; pins(); hud('stay'); applyTime();
     W.flyTo(x.s, { ms: 1800, cam: { bearing: 20 } }).then(ok => ok && my === run && W.orbit());
   }
-  function leaveWalk() { run++; Walk.close(); walk = null; $('.imm-load').hidden = true; if (J.weather === 'petals' || J.weather === 'leaves') J.weather = 'clear'; backToSky(); }
-
   // ---------- 旅の終わり ----------
   function finish() {
     run++; closePhoto(); const S = J.sch, h = Math.max(1, Math.round((S[S.length - 1].leave - S[0].arrive) / 60)), k = S.reduce((n, x, i) => i ? n + A.km(S[i - 1].s, x.s) : 0, 0);
     root.dataset.phase = 'end';
-    ui(`<div class="end"><h2>${esc(tx('doneT', { h }))}</h2><p>${esc(tx('doneS', { n: S.length, k: k < 10 ? k.toFixed(1) : Math.round(k) }))}</p><div class="cards">${S.map(x => x.s.photo ? `<figure><img src="${esc(x.s.photo.src.replace('/960px-', '/330px-'))}" alt=""><figcaption><time>${A.hm(x.arrive)}</time> ${esc(A.sp(x.id).name)}</figcaption></figure>` : '').join('')}</div>
-      <div class="acts">${J.add ? `<button class="go" data-addday>${esc(tx('addDay'))}</button>` : ''}<button data-replay>${esc(tx('replay'))}</button><button data-gate="${esc(A.region())}">${esc(tx('other'))}</button><button data-exit>${esc(tx('planner'))}</button></div></div>`);
+    const sum = esc(tx('doneS', { n: S.length, k: k < 10 ? k.toFixed(1) : Math.round(k) }));
+    ui(tools() + `<div class="end">${J.own ? `<h2>${esc(tx('doneT', { h }))}</h2><p>${sum}</p>` : `<h2>${sum}</h2>`}<div class="cards">${S.map(x => x.s.photo ? `<figure><img src="${esc(x.s.photo.src.replace('/960px-', '/330px-'))}" alt=""><figcaption>${J.own ? `<time>${A.hm(x.arrive)}</time> ` : ''}${esc(A.sp(x.id).name)}</figcaption></figure>` : '').join('')}</div>
+      <div class="acts">${J.add ? `<button class="go" data-addday>${esc(tx('addDay'))}</button>` : ''}<button data-replay>${esc(tx('replay'))}</button></div></div>`);
     W.fit(S.map(x => [x.s.lat, x.s.lng]), { padding: Math.min(innerWidth, innerHeight) * .18, pitch: 50, bearing: 15, duration: 3000 }); J.min = Math.max(J.min, S[S.length - 1].leave); applyTime();
   }
 
@@ -204,22 +216,22 @@ window.Journey = (() => {
     if ('past' in d) return openPast();
     if ('now' in d) return leavePast();
     if (d.age) { pickAge(d.age); const f = root.querySelector(`[data-age="${d.age}"]`); f && f.focus({ preventScroll: true }); return; }
-    if ('river' in d) { walk.setOld(!walk.old); b.setAttribute('aria-pressed', walk.old); b.textContent = tx(walk.old ? 'p_hideRiver' : 'p_showRiver'); return; }
     if ('gate' in d) return showGate(d.gate || null);
-    if ('exit' in d) return exit();
+    if ('planner' in d) return toPlanner();
     if (d.try) return start(A.planDay(d.try));
     if (d.myday) return start(A.myDay(+d.myday));
     if (d.jump) return jump(+d.jump);
     if (d.line) return showLine(+d.line);
     if ('photo' in d) return openPhoto();
     if ('photoclose' in d) return closePhoto();
-    if ('walk' in d) return openWalk();
-    if ('sky' in d) return leaveWalk();
-    if ('again' in d) { walk && walk.restart(); $('.walk-canvas', root).focus({ preventScroll: true }); return; }
+    if ('fwd' in d) { stopAuto(); return step(1); }
+    if ('back' in d) { stopAuto(); return step(-1); }
+    if ('auto' in d) return toggleAuto(b);
+    if ('next' in d) { if (P) closePhoto(); }
     if ('next' in d) return J.i + 1 < J.sch.length ? goTo(J.i + 1) : finish();
-    if ('replay' in d) return start({ stops: J.stops, start: J.start, date: J.date, add: J.add });
+    if ('replay' in d) return start({ stops: J.stops, start: J.start, date: J.date, add: J.add, own: J.own, from: J.from });
     if ('addday' in d) { const add = J.add; exit(); add(); return; }
   }
 
-  return { init(app) { A = app; build(); }, gate: () => showGate(null), start, text: tx, get open() { return !!mode; }, relabel() { if (mode === 'gate') showGate(gateRegion); }, get walk() { return walk; } };
+  return { init(app) { A = app; build(); }, gate: () => showGate(null), start, text: tx, get open() { return !!mode; }, relabel() { if (mode === 'gate') showGate(gateRegion); } };
 })();

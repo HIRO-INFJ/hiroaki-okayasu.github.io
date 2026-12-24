@@ -103,24 +103,23 @@ window.World = (() => {
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   // 太陽の高さ → 空と光の色。地図と街歩きの両方で使う
-  function light(min, date, lat, lng, weather) {
+  function light(min, date, lat, lng) {
     const s = sun(min, date, lat, lng), deg = s.alt / rad;
-    const day = smooth(-7, 9, deg), gold = smooth(-8, 0, deg) * (1 - smooth(2, 11, deg)), dull = weather === 'rain' || weather === 'snow' ? 1 : 0;
+    const day = smooth(-7, 9, deg), gold = smooth(-8, 0, deg) * (1 - smooth(2, 11, deg));
     let sky = mix('#070d1f', '#4f94d2', day), hor = mix('#1b2440', '#d3e5f0', day);
     sky = mix(sky, '#5a6796', gold * .55); hor = mix(hor, '#ff9d5c', gold * .85);
-    if (dull) { const g = mix('#141923', '#a9b3bb', day); sky = mix(sky, g, .85); hor = mix(hor, g, .8); }
-    return { ...s, deg, day, night: 1 - day, gold: gold * (dull ? .2 : 1), sky, hor, dull };
+    return { ...s, deg, day, night: 1 - day, gold, sky, hor };
   }
-  function setTime(min, date, at, weather) {
+  function setTime(min, date, at) {
     if (!map) return;
-    const L = light(min, date, at[0], at[1], weather), key = [L.sky, L.hor, L.day.toFixed(2)].join();
+    const L = light(min, date, at[0], at[1]), key = [L.sky, L.hor, L.day.toFixed(2)].join();
     if (key === lastSky) return; lastSky = key;
     whenLoaded(() => {
-      map.setSky({ 'sky-color': L.sky, 'horizon-color': L.hor, 'fog-color': L.hor, 'fog-ground-blend': L.dull ? .45 : .7, 'horizon-fog-blend': .6, 'sky-horizon-blend': .75,
+      map.setSky({ 'sky-color': L.sky, 'horizon-color': L.hor, 'fog-color': L.hor, 'fog-ground-blend': .7, 'horizon-fog-blend': .6, 'sky-horizon-blend': .75,
         'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 7, .6, 10, 0] });
       const P = (l, k, v) => map.setPaintProperty(l, k, v);
-      P('photo', 'raster-brightness-max', .42 + .58 * L.day - L.dull * .12 * L.day);
-      P('photo', 'raster-saturation', -.45 * L.night - .35 * L.dull);
+      P('photo', 'raster-brightness-max', .42 + .58 * L.day);
+      P('photo', 'raster-saturation', -.45 * L.night);
       P('earth', 'raster-brightness-max', .25 + .35 * L.day);
       P('glow', 'line-opacity', .95 * smooth(.35, .95, L.night));
       P('buildings', 'fill-extrusion-color', mix(mix('#4a4d5e', '#ece6dc', L.day), '#f2d2b4', L.gold * .5));
