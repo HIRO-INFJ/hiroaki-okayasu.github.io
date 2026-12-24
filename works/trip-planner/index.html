@@ -100,6 +100,13 @@
   .move::before { content: "↓ "; }
   .move.free { color: #7c5a12; }
   .move.free::before { content: ""; }
+  .legs { flex-basis: 100%; list-style: none; margin: 2px 0 4px; padding: 0 0 0 10px; border-left: 2px solid var(--line); line-height: 1.7; }
+  .hard { flex-basis: 100%; color: #b45309; }
+  .better { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 13px; background: #fff7e6; border-bottom: 1px solid var(--line); }
+  .better.ok { background: none; color: #2f6b4f; font-size: 12px; padding: 6px 12px; }
+  .how .sw { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .how .sw button { border: 0; background: #fff; padding: 9px 14px; font-size: 13px; font-weight: 650; cursor: pointer; color: var(--ink); }
+  .how .sw button.on { background: #1f2937; color: #fff; }
   .day-f { padding: 8px 12px; font-size: 12px; color: var(--sub); border-top: 1px dashed var(--line); }
   .day-f.packed { color: #b45309; }
   .day-f .tot { display: block; margin-top: 2px; }
@@ -581,6 +588,7 @@
 <script src="i18n/en.js"></script>
 <script src="guide.js"></script>
 <script src="stays.js"></script>
+<script src="route.js"></script>
 <script src="immersive/text.js"></script>
 <script src="immersive/past.js"></script>
 <script src="immersive/world.js"></script>
@@ -683,7 +691,7 @@
   }
 
   // ---------- state ----------
-  let state = { picked: [], days: 3, plan: null, starts: [], date: '', who: '', must: [], done: [], arr: '', dep: '', view: 'list' };
+  let state = { picked: [], days: 3, plan: null, starts: [], date: '', who: '', must: [], done: [], arr: '', dep: '', view: 'list', mode: '' };
   let filter = { cat: null, scene: null, who: null, q: '' };
   let tab = 'read';
   const FRESH = JSON.stringify(state);
@@ -722,8 +730,9 @@
 
   // share link: #trip=a.b~c.d  (optional @start per day: a.b@10~c)
   function loadFromHash() {
-    const m = location.hash.match(/^#trip=([^&]+)(?:&date=(\d{4}-\d{2}-\d{2}))?(?:&r=\w+)?$/);
+    const m = location.hash.match(/^#trip=([^&]+)(?:&date=(\d{4}-\d{2}-\d{2}))?(?:&r=\w+)?(?:&m=(car|transit))?$/);
     if (!m) return;
+    if (m[3]) state.mode = m[3];
     if (m[2]) state.date = m[2];
     const parts = decodeURIComponent(m[1]).split('~');
     const days = [], starts = [];
@@ -741,12 +750,18 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  // rough door-to-door time in Tokyo
+  // how you get around: public transport or car (a region's own default until chosen)
+  const Route = window.Route;
+  const RT = (k, v = {}) => ((window.ROUTE_TEXT[lang] || window.ROUTE_TEXT.en)[k]).replace(/\{(\w)\}/g, (_, x) => v[x]);
+  const tripMode = () => state.mode || (REGIONS[region].car ? 'car' : 'transit');
+  // door-to-door time: real lines and roads (route.js) once loaded, a rough guess from the distance before that
   function travel(a, b) {
+    const real = Route.leg(region, a, b, tripMode());
+    if (real) return real;
     const d = km(a, b);
     if (d < 0.05) return { min: 0, mode: '' };
     const r5 = m => Math.round(m / 5) * 5;
-    if (REGIONS[region].car) return d < 0.8 ? { min: Math.max(5, r5(d * 14)), mode: 'walk' } : { min: r5(10 + d * 1.6), mode: 'car' };
+    if (tripMode() === 'car') return d < 0.8 ? { min: Math.max(5, r5(d * 14)), mode: 'walk' } : { min: r5(10 + d * 1.6), mode: 'car' };
     if (d < 1.3) return { min: Math.max(5, Math.round(d * 14 / 5) * 5), mode: 'walk' };
     // long trips between cities (Hokkaido): limited express / Shinkansen pace
     if (d > 40) return { min: r5(30 + d * 0.9), mode: 'train' };
@@ -801,29 +816,44 @@
       if (after >= before) break;
       groups[hi].splice(groups[hi].indexOf(mv), 1); groups[lo].push(mv);
     }
-    return groups.filter(g => g.length).map(orderDay);
+    return groups.filter(g => g.length);
   }
 
-  // morning spots first, night spots last, nearest-neighbour inside each slot
-  function orderDay(ids) {
-    const out = [];
-    let cur = null;
-    for (const slot of [0, 1, 2, 3]) {
-      let rest = ids.filter(id => SLOT[byId[id].time] === slot);
-      while (rest.length) {
-        let nx = rest[0];
-        if (cur) nx = rest.reduce((a, b) => km(cur, byId[a]) < km(cur, byId[b]) ? a : b);
-        out.push(nx); cur = byId[nx]; rest = rest.filter(x => x !== nx);
-      }
-    }
-    return out;
+  // where a day starts and ends, when we know the spot on the map: an airport, Tokyo Station, or a station name typed in
+  const POINTS = { HND: { lat: 35.5494, lng: 139.7798 }, NRT: { lat: 35.7720, lng: 140.3929 }, TYO: { lat: 35.6812, lng: 139.7671 } };
+  function pointOf(p) {
+    if (!p) return null;
+    const c = { lat: REGIONS[region].center[0], lng: REGIONS[region].center[1] };
+    if (p.k) { const q = { id: p.k, ...POINTS[p.k] }; return km(q, c) < 200 ? q : null; }
+    return Route.station(region, p.gq, c);
   }
+  const dayRules = di => ({
+    start: startOf(di), from: pointOf(dayFrom(di)), to: pointOf(dayTo(di)), spot: id => byId[id],
+    min: (a, b) => travel(a, b).min, cost: (a, b) => { const x = travel(a, b); return x.felt ?? x.min; },
+    extra: id => [0, 25, 40, 400][closure(id, dateOf(di))]
+  });
+  // the best order for a day: least travel, night places after 18:00, morning places before noon, starting and ending where you stay
+  const orderDay = (ids, di = 0) => Route.order(ids, dayRules(di));
+  // travel minutes of a day, with the way from and back to where you stay
+  function dayTravel(ids, di) {
+    const o = dayRules(di), L = [o.from, ...ids.map(id => byId[id]), o.to].filter(Boolean);
+    return L.slice(1).reduce((n, p, i) => n + travel(L[i], p).min, 0);
+  }
+  // the lines and roads of a region load once; planning waits for them (and still works without)
+  function withRoutes(fn) {
+    if (Route.ready(region)) return fn();
+    const r = region; toast(RT('wait'));
+    Route.load(r).then(() => { if (region === r) fn(); });
+  }
+  function warmRoutes() { const r = region; if (!Route.ready(r)) Route.load(r).then(ok => { if (ok && region === r && (tab === 'trip' || tab === 'plans')) render(); }); }
 
   function makePlan() {
     state.plan = cluster(state.picked, state.days);
     while (state.plan.length < state.days) state.plan.push([]);
     state.starts = state.plan.map(() => 9);
+    if (state.picked.length > state.days) state.plan = Route.split(state.plan, dayRules);
     avoidClosures();
+    state.plan = state.plan.map((d, di) => orderDay(d, di));
     save();
   }
 
@@ -893,7 +923,7 @@
         });
         if (to < 0) continue;
         state.plan[di] = state.plan[di].filter(x => x !== id);
-        state.plan[to] = orderDay([...state.plan[to], id]);
+        state.plan[to] = orderDay([...state.plan[to], id], to);
       }
     });
   }
@@ -941,7 +971,7 @@
         const next = SPOTS.filter(s => !state.picked.includes(s.id) && s.time === 'any' && closure(s.id, dateOf(di)) < 2 && fits(s, who) && !skip(s.id))
           .map(s => [near(s), s.id]).sort((a, b) => a[0] - b[0])[0];
         if (!next || next[0] > 2.5) break;
-        state.plan[di] = orderDay([...state.plan[di], next[1]]); state.picked.push(next[1]);
+        state.plan[di] = orderDay([...state.plan[di], next[1]], di); state.picked.push(next[1]);
       }
       // a day that ends early gets the evening outing closest to where it ends
       if (endOf(di) > 17 * 60 || who === 'kids') return;   // no late nights with kids
@@ -955,10 +985,11 @@
       if (state.picked.includes(id) || !byId[id]) continue;
       let to = 0, bd = Infinity;
       state.plan.forEach((d, j) => { const v = d.length ? km(centroid(d), byId[id]) : 50; if (v < bd) { bd = v; to = j; } });
-      state.plan[to] = orderDay([...state.plan[to], id]); state.picked.push(id);
+      state.plan[to] = orderDay([...state.plan[to], id], to); state.picked.push(id);
     }
     state.days = state.plan.length;
     avoidClosures();
+    state.plan = state.plan.map((d, di) => orderDay(d, di));
     tab = 'trip'; save(); render(true);
     toast(t('autoDone', { n: state.plan.length }) + (who ? ' · ' + WHO_ICON[who] + ' ' + t('who_' + who) : ''));
   }
@@ -988,7 +1019,7 @@
       let bd = Infinity;
       days.forEach((d, i) => { const v = km(centroid(d), byId[id]) + load(d) / 240; if (v < bd) { bd = v; bestDay = i; } });
     }
-    days[bestDay] = orderDay([...days[bestDay], id]);
+    days[bestDay] = orderDay([...days[bestDay], id], bestDay);
   }
 
   function toggle(id) {
@@ -1030,7 +1061,7 @@
   // where each day starts and ends: the place you stay, an airport, Tokyo Station or anything typed in
   const FIXED_PLACES = { HND: { gq: '羽田空港', ic: '✈️' }, NRT: { gq: '成田空港', ic: '✈️' }, TYO: { gq: '東京駅', ic: '🚉' } };
   function placeOf(k, text) {
-    if (FIXED_PLACES[k]) return { ...FIXED_PLACES[k], label: t('pl_' + k) };
+    if (FIXED_PLACES[k]) return { ...FIXED_PLACES[k], k, label: t('pl_' + k) };
     if (k === 'stay') return state.stay ? { gq: state.stay, ic: '🏨', label: t('pl_stay') } : null;
     if (k === 'custom') return text ? { gq: text, ic: '📍', label: text } : null;
     return null;
@@ -1054,10 +1085,19 @@
   // real door-to-door directions in Google Maps (trains, transfers, exits); no origin = from where you are now
   const gdir = (from, to, mode) => 'https://www.google.com/maps/dir/?api=1' +
     (from ? `&origin=${encodeURIComponent(gq(from))}` : '') +
-    `&destination=${encodeURIComponent(gq(to))}&travelmode=${mode === 'walk' ? 'walking' : mode === 'car' ? 'driving' : 'transit'}`;
-  const defMode = () => REGIONS[region].car ? 'car' : 'train';
-  const moveIc = m => m === 'walk' ? '🚶' : m === 'car' ? '🚗' : '🚃';
-  const moveTx = m => moveIc(m) + ' ' + t(m === 'walk' ? 'walk' : m === 'car' ? 'car' : 'train');
+    `&destination=${encodeURIComponent(gq(to))}&travelmode=${mode === 'walk' ? 'walking' : mode === 'car' || mode === 'taxi' ? 'driving' : 'transit'}`;
+  const defMode = () => tripMode() === 'car' ? 'car' : 'train';
+  const moveIc = m => ({ walk: '🚶', car: '🚗', bus: '🚌', taxi: '🚕', sea: '⛴️' })[m] || '🚃';
+  const moveTx = m => moveIc(m) + ' ' + (m === 'sea' ? '' : RT(({ walk: 'walk', car: 'car', bus: 'bus', taxi: 'taxi' })[m] || 'transit'));
+  // one line per ride: which line, from where to where, how long
+  const LINE_IC = ['🚃', '🚇', '🚊', '🚠', '🚌', '🚄', '🚅'];
+  const stName = s => lang === 'ja' ? s.ja : s.en;
+  function legText(l) {
+    if (typeof l.k !== 'number') return `${({ walk: '🚶', car: '🚗', park: '🅿️', taxi: '🚕', ferry: '⛴️', plane: '✈️' })[l.k]} ${RT(l.k)}${l.min ? ' ' + RT('about', { n: l.min }) : ''}`;
+    const name = lang === 'ja' ? l.line : l.lineEn, bus = l.k === 4;
+    return `${LINE_IC[l.k]} ${bus && /^[\w-]+番?$/.test(name) ? RT('busN', { l: name }) : name} ${RT('arrow', { a: stName(l.from), b: stName(l.to) })} ${RT('about', { n: l.min })} (${RT(bus ? 'bstops' : 'stops', { n: l.stops })}${l.k > 4 ? ' · ' + RT('extra') : ''})`;
+  }
+  const legsHtml = mv => (mv.legs && (mv.legs.length > 1 || mv.mode === 'sea') ? `<ol class="legs">${mv.legs.map(l => `<li>${esc(legText(l))}</li>`).join('')}</ol>` : '') + (mv.hard ? `<div class="hard">⚠ ${esc(RT('hard'))}</div>` : '');
   const mainIcon = s => ICON[s.cats[0]];
   let toastT;
   function toast(msg) {
@@ -1437,6 +1477,8 @@
     const hard = hardCount();
     if (hard) html += `<div class="fixbar">⚠ ${t('conflictsN', { n: hard })}<button class="btn small" id="fixClosed">${t('fixClosed')}</button></div>`;
     html += placeBox();
+    html += `<div class="box how"><div class="row"><label>${esc(RT('how'))}</label><span class="sw">${['transit', 'car'].map(m => `<button data-tripmode="${m}" class="${tripMode() === m ? 'on' : ''}">${m === 'car' ? '🚗' : '🚃'} ${esc(RT(m))}</button>`).join('')}</span></div>
+      <p class="find-note">${esc(RT('note'))}<br>${esc(RT('data'))}</p></div>`;
     if (state.view === 'grid') html += timetable();
     const startOpts = di => [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(n => `<option value="${n}" ${n === startOf(di) ? 'selected' : ''}>${n}:00</option>`).join('');
     if (state.view !== 'grid') state.plan.forEach((day, di) => {
@@ -1445,19 +1487,25 @@
       const last = di === state.plan.length - 1;
       const end = sch.length ? sch[sch.length - 1].leave : startOf(di) * 60;
       const areas = [...new Set(day.map(id => sp(id).area))].join(', ');
-      const route = 'https://www.google.com/maps/dir/' + day.map(id => `${byId[id].lat},${byId[id].lng}`).join('/');
+      const LL = id => `${byId[id].lat},${byId[id].lng}`;
+      const route = tripMode() === 'car' && day.length > 1 ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${LL(day[0])}&destination=${LL(day[day.length - 1])}${day.length > 2 ? '&waypoints=' + encodeURIComponent(day.slice(1, -1).map(LL).join('|')) : ''}` : 'https://www.google.com/maps/dir/' + day.map(LL).join('/');
       html += `<div class="day"><div class="day-h" style="background:${color}"><b>${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}</b>
         <span class="sum">${day.length ? esc(areas) : t('freeDay')}</span>
         ${day.length ? `<button class="open3d" data-go3d="day:${di}">▶ ${esc(Journey.text('tryDay'))}</button><select data-start="${di}" title="${t('startLabel')}">${startOpts(di)}</select>` : ''}
         ${day.length > 1 ? `<a href="${route}" target="_blank" rel="noopener">${t('route')}</a>` : ''}
         ${state.plan.length > 1 ? `<button class="dmv" data-dayl="${di}" title="${t('dayEarlier')}" ${di === 0 ? 'disabled' : ''}>◀</button><button class="dmv" data-dayr="${di}" title="${t('dayLater')}" ${last ? 'disabled' : ''}>▶</button>` : ''}</div>`;
       if (!day.length) html += `<div class="day-f">${t('freeDayNote')}</div>`;
+      // is there a better order? say how much travel it saves
+      if (day.length > 1 && Route.ready(region)) {
+        const o = dayRules(di), alt = orderDay(day, di), gain = Route.value(day, o).v - Route.value(alt, o).v, cut = dayTravel(day, di) - dayTravel(alt, di);
+        html += gain > 4 ? `<div class="better"><span>🔀 ${esc(cut >= 5 ? RT('better', { n: cut }) : RT('better0'))}</span><button class="btn small" data-opt="${di}">${esc(RT('opt'))}</button></div>` : `<div class="better ok">${esc(RT('best'))}</div>`;
+      }
       sch.forEach((x, i) => {
         const nm = sp(x.id);
-        if (i === 0 && dayFrom(di)) { const f = dayFrom(di); html += `<div class="move air">${f.ic} ${esc(t('fromAir', { a: f.label }))} <a class="dir" href="${gdir(f, x.s, defMode())}" target="_blank" rel="noopener">${t('directions')}</a></div>`; }
+        if (i === 0 && dayFrom(di)) { const f = dayFrom(di), p = pointOf(f), mv = p && Route.ready(region) ? travel(p, x.s) : null; html += `<div class="move air">${f.ic} ${mv && mv.min ? hm(x.arrive - mv.min) + ' ' : ''}${esc(t('fromAir', { a: f.label }))}${mv && mv.min ? ` ${moveTx(mv.mode)} ${esc(RT('about', { n: mv.min }))}` : ''} <a class="dir" href="${gdir(f, x.s, defMode())}" target="_blank" rel="noopener">${t('directions')}</a>${mv ? legsHtml(mv) : ''}</div>`; }
         else if (i === 0) html += `<div class="move"><a class="dir" href="${gdir(null, x.s, defMode())}" target="_blank" rel="noopener">📍 ${t('dirFromHere')}</a></div>`;
         else if (x.mv && x.mv.min) html += `<div class="move">${moveTx(x.mv.mode)} ~${t('min', { n: x.mv.min })}
-          <a class="dir" href="${gdir(sch[i - 1].s, x.s, x.mv.mode)}" target="_blank" rel="noopener">${t('directions')}</a></div>`;
+          <a class="dir" href="${gdir(sch[i - 1].s, x.s, x.mv.mode)}" target="_blank" rel="noopener">${t('directions')}</a>${legsHtml(x.mv)}</div>`;
         if (x.gap >= 30) html += `<div class="move free">☕ ${t('freeTime', { d: durTxt(x.gap) })}</div>`;
         const moveOpts = state.plan.map((_, j) => `<option value="${j}" ${j === di ? 'selected' : ''}>${t('day', { n: j + 1 })}</option>`).join('');
         html += `<div class="stop"><div class="tm" style="color:${color}">${hm(x.arrive)}</div>
@@ -1470,7 +1518,7 @@
             <button class="must ${state.must.includes(x.id) ? 'on' : ''}" data-must="${x.id}" title="${t('mustTip')}">★</button>
             <button data-toggle="${x.id}" title="${t('remove')}">✕</button></div></div>`;
       });
-      if (dayTo(di) && day.length) { const to = dayTo(di); html += `<div class="move air">${to.ic} ${esc(t('toAir', { a: to.label }))} <a class="dir" href="${gdir(byId[day[day.length - 1]], to, defMode())}" target="_blank" rel="noopener">${t('directions')}</a></div>`; }
+      if (dayTo(di) && day.length) { const to = dayTo(di), lastS = byId[day[day.length - 1]], p = pointOf(to), mv = p && Route.ready(region) ? travel(lastS, p) : null; html += `<div class="move air">${to.ic} ${esc(t('toAir', { a: to.label }))}${mv && mv.min ? ` ${moveTx(mv.mode)} ${esc(RT('about', { n: mv.min }))} → ${hm(end + mv.min)}` : ''} <a class="dir" href="${gdir(lastS, to, defMode())}" target="_blank" rel="noopener">${t('directions')}</a>${mv ? legsHtml(mv) : ''}</div>`; }
       if (day.length) {
         const packed = end > 21 * 60 + 30;
         const mv = sch.reduce((n, x) => n + (x.mv ? x.mv.min : 0), 0), see = sch.reduce((n, x) => n + x.s.dur, 0);
@@ -1499,13 +1547,16 @@
   // start / stay / end, folded up with a one-line summary
   function placeBox() {
     const opts = (v, first) => [first, 'stay', 'HND', 'NRT', 'TYO', 'custom'].map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${t('pl_' + (k === '' ? 'here' : k === '-' ? 'none' : k))}</option>`).join('');
-    const inp = (key, ph) => `<input type="text" data-place="${key}" value="${esc(state[key] || '')}" placeholder="${esc(ph)}" style="flex:1;min-width:160px">`;
+    const inp = (key, ph) => `<input type="text" data-place="${key}" value="${esc(state[key] || '')}" placeholder="${esc(ph)}" list="stns" style="flex:1;min-width:160px">`;
+    const lost = Route.ready(region) && [state.stay, state.arr === 'custom' && state.arrText, state.dep === 'custom' && state.depText].some(x => x && !pointOf({ gq: x }));
     const f = placeOf(state.arr, state.arrText), st = placeOf('stay'), to = placeOf(state.dep, state.depText);
     const sum = [f ? f.label : t('pl_here'), st ? '🏨 ' + st.label : '', to ? to.label : ''].filter(Boolean).join(' → ');
     const noStay = !state.stay && (state.arr === 'stay' || state.dep === 'stay');
     return `<details class="box places" ${state.placesOpen ? 'open' : ''}><summary><b>📍 ${t('placeTitle')}</b> <span>${esc(sum)}</span></summary>
       <p style="font-size:12px;color:var(--sub);margin:8px 0">${t('placeSub')}</p>
       <div class="row"><label>🏨 ${t('pl_stay')}</label>${inp('stay', t('stayPh'))}<button class="btn ghost small" data-gsec="stay">${esc(sx('pick'))}</button></div>
+      <p class="find-note" style="margin:0 0 8px">${lost ? '⚠ ' + esc(RT('unknown')) : esc(RT('stay'))}</p>
+      <datalist id="stns">${state.placesOpen ? Route.stations(region).map(x => `<option value="${esc(lang === 'ja' ? x.ja + '駅' : x.en)}">`).join('') : ''}</datalist>
       <div class="row"><label>${t('arrFrom')}</label><select data-air="arr">${opts(state.arr, '')}</select>${state.arr === 'custom' ? inp('arrText', t('customPh')) : ''}</div>
       <div class="row"><label>${t('depTo')}</label><select data-air="dep">${opts(state.dep, '-')}</select>${state.dep === 'custom' ? inp('depText', t('customPh')) : ''}</div>
       ${noStay ? `<div class="warn" style="font-size:12px;color:#b45309">⚠ ${t('stayEmpty')}</div>` : ''}</details>`;
@@ -1552,7 +1603,7 @@
   function tripText() {
     return t('tripTextTitle') + '\n' + state.plan.map((day, di) => {
       const sch = schedule(day, startOf(di));
-      return `\n${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}\n` + (sch.map(x => `${hm(x.arrive)}  ${sp(x.id).name} (${byId[x.id].ja})`).join('\n') || t('freeDay'));
+      return `\n${t('day', { n: di + 1 })}${dateOf(di) ? ' · ' + dayLabel(dateOf(di)) : ''}\n` + (sch.map(x => `${x.mv && x.mv.min ? `   ↓ ${moveTx(x.mv.mode).trim()} ${RT('about', { n: x.mv.min })}${x.mv.legs && x.mv.legs.length > 1 ? ': ' + x.mv.legs.map(legText).join(' / ') : ''}\n` : ''}${hm(x.arrive)}  ${sp(x.id).name} (${byId[x.id].ja})`).join('\n') || t('freeDay'));
     }).join('\n');
   }
 
@@ -1776,9 +1827,11 @@
   document.addEventListener('click', e => {
     if (e.target.id === 'overlay') return closeDetail();
     if (e.target.closest('[data-credits]')) { e.preventDefault(); openCredits(); return; }
-    const el = e.target.closest('[data-go3d],[data-region],#ics,[data-view],[data-must],[data-dayl],[data-dayr],#undo,[data-autowho],[data-closecard],[data-gsec],[data-ff],[data-food],[data-dcard],[data-gotrails],[data-who],[data-welcome],#autoGo,#fixClosed,#mapbtn,[data-tab],[data-cat],[data-scene],[data-addshort],[data-toggle],[data-open],[data-up],[data-down],[data-close],[data-useplan],[data-addplan],[data-preview],#mk,#share,#copytxt');
+    const el = e.target.closest('[data-tripmode],[data-opt],[data-go3d],[data-region],#ics,[data-view],[data-must],[data-dayl],[data-dayr],#undo,[data-autowho],[data-closecard],[data-gsec],[data-ff],[data-food],[data-dcard],[data-gotrails],[data-who],[data-welcome],#autoGo,#fixClosed,#mapbtn,[data-tab],[data-cat],[data-scene],[data-addshort],[data-toggle],[data-open],[data-up],[data-down],[data-close],[data-useplan],[data-addplan],[data-preview],#mk,#share,#copytxt');
     if (!el) return;
     const d = el.dataset;
+    if (d.tripmode) { state.mode = d.tripmode; save(); render(); return; }
+    if (d.opt) { state.plan[+d.opt] = orderDay(state.plan[+d.opt], +d.opt); save(); render(true); toast(RT('opted')); return; }
     if (d.go3d) {
       const [k, v] = d.go3d.split(':');
       closeDetail();
@@ -1797,7 +1850,7 @@
       const box = el.closest('.auto');
       state.date = box.querySelector('#autoDate').value || '';
       localStorage.setItem('tokyo-trip-welcomed', '1');
-      autoTrip(+box.querySelector('#autoDays').value); return;
+      const n = +box.querySelector('#autoDays').value; withRoutes(() => autoTrip(n)); return;
     }
     if (el.id === 'fixClosed') { avoidClosures(); save(); render(true); toast(t('fixedT')); return; }
     if (el.id === 'mapbtn') { document.querySelector('.app').classList.toggle('small'); renderMapBtn(); return; }
@@ -1853,9 +1906,9 @@
     }
     if (d.open) { openDetail(d.open); return; }
     if (d.preview) { previewPlan = d.preview; drawMap(true); return; }
-    if (el.id === 'mk') { makePlan(); render(true); toast(t('ready')); return; }
+    if (el.id === 'mk') { withRoutes(() => { makePlan(); render(true); toast(t('ready')); }); return; }
     if (el.id === 'share') {
-      const url = location.origin + location.pathname + '#trip=' + state.plan.map((day, di) => day.join('.') + (startOf(di) !== 9 ? '@' + startOf(di) : '')).join('~') + (state.date ? '&date=' + state.date : '') + (region !== 'tokyo' ? '&r=' + region : '');
+      const url = location.origin + location.pathname + '#trip=' + state.plan.map((day, di) => day.join('.') + (startOf(di) !== 9 ? '@' + startOf(di) : '')).join('~') + (state.date ? '&date=' + state.date : '') + (region !== 'tokyo' ? '&r=' + region : '') + (state.mode ? '&m=' + state.mode : '');
       navigator.clipboard.writeText(url).then(() => toast(t('linkCopied')), () => prompt(t('copyPrompt'), url));
       return;
     }
@@ -1886,17 +1939,17 @@
     if (el.dataset.air) { state[el.dataset.air] = el.value === '-' ? '' : el.value; save(); render(); return; }
     if (el.dataset.place) { state[el.dataset.place] = el.value.trim(); save(); render(); return; }
     if (el.id === 'tripDate') { state.date = el.value || ''; save(); render(); return; }
-    if (el.id === 'days') { state.days = +el.value; if (state.plan) makePlan(); else save(); render(true); return; }
+    if (el.id === 'days') { state.days = +el.value; if (state.plan) withRoutes(() => { makePlan(); render(true); }); else { save(); render(true); } return; }
     if (el.dataset.start) { state.starts[+el.dataset.start] = +el.value; save(); render(); return; }
     if (el.dataset.moveday) {
       const [di, i] = el.dataset.moveday.split(':').map(Number);
       const to = +el.value, id = state.plan[di][i];
       state.plan[di].splice(i, 1);
-      state.plan[to] = orderDay([...state.plan[to], id]);
+      state.plan[to] = orderDay([...state.plan[to], id], to);
       save(); render(); toast(t('moved', { n: to + 1 }));
     }
   });
-  document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('places')) state.placesOpen = e.target.open; }, true);
+  document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('places') && state.placesOpen !== e.target.open) { state.placesOpen = e.target.open; if (e.target.open) renderTrip(); } }, true);
   document.getElementById('q').addEventListener('input', e => { filter.q = e.target.value; renderList(); drawMap(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
 
@@ -1907,7 +1960,7 @@
     loadState(); undoStack.length = 0; lastSaved = JSON.stringify(state);
     filter = { cat: null, scene: null, who: null, q: '' }; document.getElementById('q').value = '';
     previewPlan = null; guide.ff = null; closeDetail();
-    renderStatic(); render(true);
+    renderStatic(); render(true); warmRoutes();
     document.getElementById('badge').textContent = state.picked.length;
   }
   function setLang(l) {
@@ -1920,7 +1973,7 @@
   const first = pickLang();
   loadLang(first).catch(() => {}).then(() => {
     lang = window.I18N[first] ? first : 'en';
-    renderStatic(); save(); render(true);
+    renderStatic(); save(); render(true); setTimeout(warmRoutes, sharedTrip || state.plan ? 0 : 2500);
     // first screen: Japan from above — not when opening a shared trip
     if (World.map && !sharedTrip && !new URLSearchParams(location.search).has('plan')) Journey.gate();
   });
