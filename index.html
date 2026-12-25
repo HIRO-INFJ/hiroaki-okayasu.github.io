@@ -2,6 +2,13 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    // 入り口は 3D の部屋。HiroOS を開くときは ?os を付ける
+    if (!new URLSearchParams(location.search).has('os')) {
+      try { sessionStorage.setItem('entry-ref', document.referrer); } catch (e) {}   // 流入元を部屋の集計に引き継ぐ
+      location.replace('designs/room.html' + location.search + location.hash);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HiroOS — Hiroaki Okayasu</title>
   <meta name="description" content="Hiroaki Okayasu — Developer & Creator. HiroOS edition: a desktop in your browser." />

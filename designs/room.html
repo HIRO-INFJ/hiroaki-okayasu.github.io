@@ -144,6 +144,7 @@
     @media (min-width: 761px) { .flat .sheet { max-height: calc(100dvh - 112px); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; } }
   </style>
+<script>window.goatcounter = { referrer: (r) => { try { const e = sessionStorage.getItem('entry-ref'); sessionStorage.removeItem('entry-ref'); return e === null ? r : e; } catch (x) { return r; } } };</script>
 <script data-goatcounter="https://hiro-infj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -245,7 +246,7 @@
     const workRow = (w) => `
       <div class="w" data-id="${w.id}"><button aria-expanded="false"><span class="cv" style="background:${w.c[1]}">${svg(w.ic)}</span><b>${esc(w.name)}</b><small>${esc(w.kind)}</small></button>
         <div class="more"><p>${esc(w.desc)}</p><p class="muted">${w.tech.map(esc).join('、')}</p>
-          <div class="row">${w.locked ? '<a class="btn" href="../index.html">HiroOS で合言葉を入れて開く</a>' : w.url ? `<a class="btn main" href="${w.url}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.name)}を開く</a>` : '<button class="btn" data-go="mail">非公開の作品です。詳しく聞く</button>'}</div></div></div>`;
+          <div class="row">${w.locked ? '<a class="btn" href="../index.html?os">HiroOS で合言葉を入れて開く</a>' : w.url ? `<a class="btn main" href="${w.url}" ${w.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(w.name)}を開く</a>` : '<button class="btn" data-go="mail">非公開の作品です。詳しく聞く</button>'}</div></div></div>`;
     const item = (t, d, x = '') => `<div class="item"><h3>${t}</h3><p>${d}</p>${x ? `<p class="muted">${x}</p>` : ''}</div>`;
 
     const SPOTS = {

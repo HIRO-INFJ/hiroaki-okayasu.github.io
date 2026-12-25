@@ -13,11 +13,11 @@
   const root = new URL('..', dir);                                  // サイトルート
 
   const DESIGNS = [
-    { id: 'os',     name: 'HiroOS',    jp: 'デフォルト',       desc: 'ブラウザの中で動くデスクトップOS。',           href: new URL('index.html', root).href, dot: '#7c6cff' },
+    { id: 'room',   name: 'Room',      jp: 'デフォルト',       desc: '立体の部屋を眺めて、物を選んで読む。',           href: new URL('room.html', dir).href,   dot: '#6f9d92' },
+    { id: 'os',     name: 'HiroOS',    jp: 'デスクトップ',     desc: 'ブラウザの中で動くデスクトップOS。',           href: new URL('index.html?os', root).href, dot: '#7c6cff' },
     { id: 'pop',    name: 'Pop Clay',  jp: 'ポップ',           desc: 'オレンジのクレイモーフィズム。オリジナル版。', href: new URL('pop.html', dir).href,     dot: '#F05A00' },
     { id: 'matrix', name: 'Matrix',    jp: 'プログラマー',     desc: 'デジタルレインと対話型ターミナル。',             href: new URL('matrix.html', dir).href, dot: '#00ff41' },
     { id: 'noir',   name: 'Noir',      jp: 'シック',           desc: 'モノトーンで仕立てたミニマルなダーク。',     href: new URL('noir.html', dir).href,   dot: '#d4d4d8' },
-    { id: 'room',   name: 'Room',      jp: '3D の部屋',        desc: '立体の部屋を眺めて、物を選んで読む。',           href: new URL('room.html', dir).href,   dot: '#6f9d92' },
   ];
 
   const host = document.createElement('div');
