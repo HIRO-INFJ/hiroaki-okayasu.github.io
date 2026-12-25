@@ -331,7 +331,7 @@
       App.now = id; App.work = null;
       $('#sheet-t').textContent = s.title; body.innerHTML = s.html(); body.scrollTop = 0;
       document.body.classList.add('open'); mark();
-      history.replaceState(null, '', '#' + id);
+      history.replaceState(null, '', location.pathname + location.search);   // #works などは残さない。開き直すと部屋だけになる
       if (id === 'music') bindRadio();
       if (id === 'camera') App.see(App.shot);
       App.onspot(id); App.onwork(null);
